@@ -23,8 +23,8 @@ function GuestResult({ answers }: { answers: AssessmentAnswers }) {
     <QueryView query={result} lines={10}>
       {(data) => (
         <ResultView result={data}>
-          <section className="rounded-card bg-lavender p-7 sm:p-10">
-            <h2 className="text-2xl font-medium">Keep this result</h2>
+          <section className="rounded-card bg-lilac p-7 sm:p-10">
+            <h2 className="text-h3">Keep this result</h2>
             <p className="mt-3 mb-6 max-w-xl">
               Without an account it disappears when you close this tab. Create one to save it, take
               the courses and compare results later.
@@ -36,7 +36,7 @@ function GuestResult({ answers }: { answers: AssessmentAnswers }) {
               <span>
                 Already with us?{' '}
                 <TextLink to="/login" state={returnHere}>
-                  Log in
+                  Sign in
                 </TextLink>
               </span>
             </div>

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { LessonOutline, ManagedCourse } from '@wta/shared';
 import { moduleInputSchema } from '@wta/shared';
-import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
+import { Icon } from '../../components/ui/icon.tsx';
 import type { ComponentProps, ReactNode } from 'react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -23,7 +23,7 @@ function IconButton({ label, children, ...props }: ComponentProps<'button'> & { 
       type="button"
       aria-label={label}
       title={label}
-      className="inline-flex size-11 cursor-pointer items-center justify-center rounded-control hover:bg-lavender disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4"
+      className="inline-flex size-11 cursor-pointer items-center justify-center rounded-control hover:bg-lilac disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4"
       {...props}
     >
       {children}
@@ -55,14 +55,14 @@ function MoveButtons({ name, items, index, disabled, onMove }: MoveButtonsProps)
         disabled={disabled || index === 0}
         onClick={() => onMove(moved(items, index, -1))}
       >
-        <ArrowUp aria-hidden />
+        <Icon name="arrow_upward" />
       </IconButton>
       <IconButton
         label={`Move "${name}" down`}
         disabled={disabled || index === items.length - 1}
         onClick={() => onMove(moved(items, index, 1))}
       >
-        <ArrowDown aria-hidden />
+        <Icon name="arrow_downward" />
       </IconButton>
     </>
   );
@@ -154,7 +154,7 @@ function ModuleCard({ course, module, index, change }: ModuleCardProps) {
   return (
     <li className="rounded-card border border-line bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xl font-semibold">{module.title}</h3>
+        <h3 className="text-h4">{module.title}</h3>
         <div className="flex">
           <MoveButtons
             name={module.title}
@@ -164,10 +164,10 @@ function ModuleCard({ course, module, index, change }: ModuleCardProps) {
             onMove={reorder('/modules/order')}
           />
           <IconButton label={`Rename "${module.title}"`} onClick={() => setRenaming(true)}>
-            <Pencil aria-hidden />
+            <Icon name="edit" />
           </IconButton>
           <IconButton label={`Delete "${module.title}"`} onClick={() => setDeleting({})}>
-            <Trash2 aria-hidden />
+            <Icon name="delete" />
           </IconButton>
         </div>
       </div>
@@ -196,7 +196,7 @@ function ModuleCard({ course, module, index, change }: ModuleCardProps) {
                   label={`Delete "${lesson.title}"`}
                   onClick={() => setDeleting({ lesson })}
                 >
-                  <Trash2 aria-hidden />
+                  <Icon name="delete" />
                 </IconButton>
               </div>
             </li>
@@ -245,7 +245,7 @@ export function CourseStructure({ course }: { course: ManagedCourse }) {
   const add = useCourseChange(course.id);
   return (
     <section aria-labelledby="programme-heading">
-      <h2 id="programme-heading" className="text-2xl font-medium">
+      <h2 id="programme-heading" className="text-h3">
         Programme
       </h2>
       <p className="mt-2 mb-6 text-sm text-muted">

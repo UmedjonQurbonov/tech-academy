@@ -28,7 +28,7 @@ export function RegisterPage() {
         <>
           Already have an account?{' '}
           <TextLink to="/login" state={state}>
-            Log in
+            Sign in
           </TextLink>
         </>
       }

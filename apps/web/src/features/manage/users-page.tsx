@@ -53,7 +53,7 @@ function AccessDialog({ user, onClose }: { user: AdminUserListItem; onClose: () 
         />
         <SelectField
           label="Status"
-          hint="A suspended person is logged out at once and cannot log in."
+          hint="A suspended person is signed out at once and cannot sign in."
           options={toOptions(USER_STATUSES)}
           {...form.register('status')}
         />

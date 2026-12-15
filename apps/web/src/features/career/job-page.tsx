@@ -118,7 +118,7 @@ function Apply({ job }: { job: JobDetail }) {
         <span>
           Already with us?{' '}
           <TextLink to="/login" state={from}>
-            Log in
+            Sign in
           </TextLink>
         </span>
       </div>
@@ -142,8 +142,8 @@ function JobView({ job }: { job: JobDetail }) {
         <p className="text-sm">
           <TextLink to="/career-center">All positions</TextLink>
         </p>
-        <h1 className="mt-3 text-4xl font-medium sm:text-5xl">{job.title}</h1>
-        <p className="mt-3 text-lg font-semibold">{job.company}</p>
+        <h1 className="mt-3 text-h1">{job.title}</h1>
+        <p className="mt-3 text-h5">{job.company}</p>
         <p className="mt-4 max-w-2xl text-lg text-muted">{job.summary}</p>
         {job.isDemo && (
           <p className="mt-5 flex flex-wrap items-center gap-3 text-sm">
@@ -173,11 +173,11 @@ function JobView({ job }: { job: JobDetail }) {
       </aside>
       <div className="space-y-12">
         <section>
-          <h2 className="mb-5 text-2xl font-medium">About the job</h2>
+          <h2 className="mb-5 text-h3">About the job</h2>
           <Markdown>{job.description}</Markdown>
         </section>
         <Card aria-labelledby="apply-heading">
-          <h2 id="apply-heading" className="mb-5 text-2xl font-medium">
+          <h2 id="apply-heading" className="mb-5 text-h3">
             {job.appliedAt ? 'Your application' : 'Apply'}
           </h2>
           <Apply job={job} />

@@ -23,7 +23,7 @@ export function LoginPage() {
   return (
     <AuthPage
       title="Welcome back"
-      intro="Log in to continue where you left off."
+      intro="Sign in to continue where you left off."
       footer={
         <>
           New to the academy?{' '}
@@ -41,7 +41,7 @@ export function LoginPage() {
         )}
       >
         {state?.passwordChanged && !errors.root && (
-          <Alert tone="success">Your password was changed. Log in with the new one.</Alert>
+          <Alert tone="success">Your password was changed. Sign in with the new one.</Alert>
         )}
         {errors.root?.message && <Alert tone="error">{errors.root.message}</Alert>}
         <TextField
@@ -61,7 +61,7 @@ export function LoginPage() {
           <TextLink to="/forgot-password">Forgot your password?</TextLink>
         </p>
         <Button type="submit" className="w-full" pending={form.formState.isSubmitting}>
-          Log in
+          Sign in
         </Button>
       </form>
     </AuthPage>

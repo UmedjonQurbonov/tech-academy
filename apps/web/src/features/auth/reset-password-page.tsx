@@ -38,7 +38,7 @@ export function ResetPasswordPage() {
   return (
     <AuthPage
       title="Choose a new password"
-      intro="You will be signed out on every device and can log in with the new password."
+      intro="You will be signed out on every device and can sign in with the new password."
       footer={<TextLink to="/forgot-password">Request a new link</TextLink>}
     >
       <form

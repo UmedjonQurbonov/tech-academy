@@ -16,13 +16,13 @@ function PathView({ path }: { path: CareerPathDetail }) {
       <p className="text-sm">
         <TextLink to="/paths">All career paths</TextLink>
       </p>
-      <h1 className="mt-3 text-4xl font-medium sm:text-5xl">{path.title}</h1>
+      <h1 className="mt-3 text-h1">{path.title}</h1>
       <p className="mt-5 max-w-2xl text-lg text-muted">{path.summary}</p>
 
       <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-20">
         <Markdown>{path.description}</Markdown>
-        <section className="rounded-card bg-lavender p-7">
-          <h2 className="text-xl font-semibold">Skills you would grow</h2>
+        <section className="rounded-card bg-lilac p-7">
+          <h2 className="text-h4">Skills you would grow</h2>
           <ul className="mt-4 space-y-2">
             {path.skills.map((skill) => (
               <li key={skill}>{skill}</li>
@@ -32,7 +32,7 @@ function PathView({ path }: { path: CareerPathDetail }) {
       </div>
 
       <section className="mt-14">
-        <h2 className="text-2xl font-medium">An ordinary week might include</h2>
+        <h2 className="text-h3">An ordinary week might include</h2>
         <ul className="mt-6 grid gap-x-12 border-t border-line sm:grid-cols-2">
           {path.tasks.map((task) => (
             <li key={task} className="border-b border-line py-4">
@@ -43,7 +43,7 @@ function PathView({ path }: { path: CareerPathDetail }) {
       </section>
 
       <section className="mt-14">
-        <h2 className="mb-6 text-2xl font-medium">Courses on this path</h2>
+        <h2 className="mb-6 text-h3">Courses on this path</h2>
         {path.courses.length > 0 ? (
           <CourseGrid courses={path.courses} />
         ) : (

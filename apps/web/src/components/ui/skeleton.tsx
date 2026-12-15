@@ -4,7 +4,7 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
     <div role="status" className="space-y-4">
       <span className="sr-only">Loading</span>
       {Array.from({ length: lines }, (_, i) => (
-        <div key={i} className="h-5 animate-pulse rounded bg-lavender/70" />
+        <div key={i} className="h-5 animate-pulse rounded bg-lilac/70" />
       ))}
     </div>
   );

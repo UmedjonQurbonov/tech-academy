@@ -5,6 +5,7 @@ import { Pagination } from '../../components/shared/pagination.tsx';
 import { QueryView } from '../../components/shared/query-view.tsx';
 import { Button } from '../../components/ui/button.tsx';
 import { SelectField } from '../../components/ui/select.tsx';
+import { text } from '../../i18n/index.ts';
 import { toOptions } from '../../lib/format.ts';
 import { useFilters } from '../../lib/use-filters.ts';
 import { EventList } from './event-list.tsx';
@@ -27,7 +28,7 @@ export function EventsPage() {
   return (
     <div className="container-page py-12">
       <PageMeta {...PUBLIC_PAGES['/events']} />
-      <PageHeader title="Events">
+      <PageHeader eyebrow={text.home.events.eyebrow} title={text.home.events.title}>
         Workshops, webinars and meetups. Come to learn something or simply to meet others.
       </PageHeader>
       <search className="mb-10 grid gap-4 rounded-card border border-line bg-white p-5 sm:grid-cols-3 sm:p-6">
@@ -50,7 +51,10 @@ export function EventsPage() {
         {(data) =>
           data.items.length > 0 ? (
             <>
-              <EventList events={data.items} />
+              <EventList
+                events={data.items}
+                action={filters.params.get('when') === 'past' ? undefined : text.events.register}
+              />
               <Pagination
                 data={data}
                 noun="event"

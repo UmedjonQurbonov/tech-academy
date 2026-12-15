@@ -8,8 +8,8 @@ import { resultUrl, useAssessmentOverview } from './queries.ts';
 export function PathsSummary() {
   return (
     <Card aria-labelledby="paths-heading">
-      <h2 id="paths-heading" className="mb-4 text-2xl font-medium">
-        Paths to explore
+      <h2 id="paths-heading" className="mb-4 text-h4">
+        Career Matches
       </h2>
       <QueryView query={useAssessmentOverview()} lines={3}>
         {({ history: [latest], answeredCount, questionCount }) => {

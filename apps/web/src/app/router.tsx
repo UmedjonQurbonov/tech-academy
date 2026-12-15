@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router';
-import { RootLayout } from '../components/layout/root-layout.tsx';
+import { AppShell } from '../components/layout/app-shell.tsx';
+import { SiteLayout } from '../components/layout/site-layout.tsx';
 import { GuestOnly, RequireAuth } from '../features/auth/guards.tsx';
 import { HomePage } from '../features/home/home-page.tsx';
 import { NotFoundPage } from './not-found-page.tsx';
@@ -18,120 +19,146 @@ const page = <K extends string>(
 
 export const router = createBrowserRouter([
   {
-    element: <RootLayout />,
+    element: <AppShell />,
     errorElement: <RouteErrorPage />,
     hydrateFallbackElement: <></>,
     children: [
-      { index: true, element: <HomePage /> },
-      page('about', () => import('../features/info/about-page.tsx'), 'AboutPage'),
-      page('privacy', () => import('../features/info/privacy-page.tsx'), 'PrivacyPage'),
-      page('terms', () => import('../features/info/terms-page.tsx'), 'TermsPage'),
-      page('discover', () => import('../features/assessment/discover-page.tsx'), 'DiscoverPage'),
-      page(
-        'discover/questions',
-        () => import('../features/assessment/questions-page.tsx'),
-        'QuestionsPage',
-      ),
-      page(
-        'discover/result',
-        () => import('../features/assessment/guest-result-page.tsx'),
-        'GuestResultPage',
-      ),
-      page('paths', () => import('../features/paths/paths-page.tsx'), 'PathsPage'),
-      page('paths/:slug', () => import('../features/paths/path-page.tsx'), 'PathPage'),
-      page('courses', () => import('../features/courses/catalog-page.tsx'), 'CatalogPage'),
-      page('courses/:slug', () => import('../features/courses/course-page.tsx'), 'CoursePage'),
-      page('events', () => import('../features/events/events-page.tsx'), 'EventsPage'),
-      page('events/:slug', () => import('../features/events/event-page.tsx'), 'EventPage'),
-      page(
-        'career-center',
-        () => import('../features/career/career-center-page.tsx'),
-        'CareerCenterPage',
-      ),
-      page('career-center/:guide', () => import('../features/career/guide-page.tsx'), 'GuidePage'),
-      page('career-center/jobs/:slug', () => import('../features/career/job-page.tsx'), 'JobPage'),
       {
-        element: <GuestOnly />,
+        element: <SiteLayout />,
         children: [
-          page('login', () => import('../features/auth/login-page.tsx'), 'LoginPage'),
-          page('register', () => import('../features/auth/register-page.tsx'), 'RegisterPage'),
-        ],
-      },
-      page(
-        'forgot-password',
-        () => import('../features/auth/forgot-password-page.tsx'),
-        'ForgotPasswordPage',
-      ),
-      page(
-        'reset-password',
-        () => import('../features/auth/reset-password-page.tsx'),
-        'ResetPasswordPage',
-      ),
-      {
-        path: 'dashboard',
-        element: <RequireAuth />,
-        children: [
+          { index: true, element: <HomePage /> },
+          page('about', () => import('../features/info/about-page.tsx'), 'AboutPage'),
+          page('privacy', () => import('../features/info/privacy-page.tsx'), 'PrivacyPage'),
+          page('terms', () => import('../features/info/terms-page.tsx'), 'TermsPage'),
+          page(
+            'discover',
+            () => import('../features/assessment/discover-page.tsx'),
+            'DiscoverPage',
+          ),
+          page(
+            'discover/questions',
+            () => import('../features/assessment/questions-page.tsx'),
+            'QuestionsPage',
+          ),
+          page(
+            'discover/result',
+            () => import('../features/assessment/guest-result-page.tsx'),
+            'GuestResultPage',
+          ),
+          page('paths', () => import('../features/paths/paths-page.tsx'), 'PathsPage'),
+          page('paths/:slug', () => import('../features/paths/path-page.tsx'), 'PathPage'),
+          page('courses', () => import('../features/courses/catalog-page.tsx'), 'CatalogPage'),
+          page('courses/:slug', () => import('../features/courses/course-page.tsx'), 'CoursePage'),
+          page('events', () => import('../features/events/events-page.tsx'), 'EventsPage'),
+          page('events/:slug', () => import('../features/events/event-page.tsx'), 'EventPage'),
+          page(
+            'career-center',
+            () => import('../features/career/career-center-page.tsx'),
+            'CareerCenterPage',
+          ),
+          page(
+            'career-center/:guide',
+            () => import('../features/career/guide-page.tsx'),
+            'GuidePage',
+          ),
+          page(
+            'career-center/jobs/:slug',
+            () => import('../features/career/job-page.tsx'),
+            'JobPage',
+          ),
           {
-            lazy: async () => ({
-              Component: (await import('../features/dashboard/dashboard-layout.tsx'))
-                .DashboardLayout,
-            }),
+            element: <GuestOnly />,
             children: [
-              page('', () => import('../features/dashboard/dashboard-page.tsx'), 'DashboardPage'),
+              page('login', () => import('../features/auth/login-page.tsx'), 'LoginPage'),
+              page('register', () => import('../features/auth/register-page.tsx'), 'RegisterPage'),
+            ],
+          },
+          page(
+            'forgot-password',
+            () => import('../features/auth/forgot-password-page.tsx'),
+            'ForgotPasswordPage',
+          ),
+          page(
+            'reset-password',
+            () => import('../features/auth/reset-password-page.tsx'),
+            'ResetPasswordPage',
+          ),
+          {
+            path: 'dashboard',
+            element: <RequireAuth />,
+            children: [
+              {
+                lazy: async () => ({
+                  Component: (await import('../features/dashboard/dashboard-layout.tsx'))
+                    .DashboardLayout,
+                }),
+                children: [
+                  page(
+                    '',
+                    () => import('../features/dashboard/dashboard-page.tsx'),
+                    'DashboardPage',
+                  ),
+                  page(
+                    'profile',
+                    () => import('../features/dashboard/profile-page.tsx'),
+                    'ProfilePage',
+                  ),
+                  page(
+                    'assessment',
+                    () => import('../features/assessment/history-page.tsx'),
+                    'HistoryPage',
+                  ),
+                  page(
+                    'assessment/:resultId',
+                    () => import('../features/assessment/result-page.tsx'),
+                    'ResultPage',
+                  ),
+                  page(
+                    'courses',
+                    () => import('../features/learning/my-courses-page.tsx'),
+                    'MyCoursesPage',
+                  ),
+                  page(
+                    'events',
+                    () => import('../features/events/my-events-page.tsx'),
+                    'MyEventsPage',
+                  ),
+                  page(
+                    'career',
+                    () => import('../features/career/applications-page.tsx'),
+                    'ApplicationsPage',
+                  ),
+                  page(
+                    'bookmarks',
+                    () => import('../features/bookmarks/bookmarks-page.tsx'),
+                    'BookmarksPage',
+                  ),
+                ],
+              },
+              // Lessons have their own navigation and no tabs.
               page(
-                'profile',
-                () => import('../features/dashboard/profile-page.tsx'),
-                'ProfilePage',
+                'courses/:courseId',
+                () => import('../features/learning/learning-page.tsx'),
+                'LearningPage',
               ),
               page(
-                'assessment',
-                () => import('../features/assessment/history-page.tsx'),
-                'HistoryPage',
-              ),
-              page(
-                'assessment/:resultId',
-                () => import('../features/assessment/result-page.tsx'),
-                'ResultPage',
-              ),
-              page(
-                'courses',
-                () => import('../features/learning/my-courses-page.tsx'),
-                'MyCoursesPage',
-              ),
-              page('events', () => import('../features/events/my-events-page.tsx'), 'MyEventsPage'),
-              page(
-                'career',
-                () => import('../features/career/applications-page.tsx'),
-                'ApplicationsPage',
-              ),
-              page(
-                'bookmarks',
-                () => import('../features/bookmarks/bookmarks-page.tsx'),
-                'BookmarksPage',
+                'courses/:courseId/lessons/:lessonId',
+                () => import('../features/learning/learning-page.tsx'),
+                'LearningPage',
               ),
             ],
           },
-          // Lessons have their own navigation and no tabs.
-          page(
-            'courses/:courseId',
-            () => import('../features/learning/learning-page.tsx'),
-            'LearningPage',
-          ),
-          page(
-            'courses/:courseId/lessons/:lessonId',
-            () => import('../features/learning/learning-page.tsx'),
-            'LearningPage',
-          ),
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
       {
         path: 'admin',
-        element: <RequireAuth roles={['TEACHER', 'ADMIN']} />,
+        lazy: async () => ({
+          Component: (await import('../features/manage/manage-layout.tsx')).ManageLayout,
+        }),
         children: [
           {
-            lazy: async () => ({
-              Component: (await import('../features/manage/manage-layout.tsx')).ManageLayout,
-            }),
+            element: <RequireAuth roles={['TEACHER', 'ADMIN']} />,
             children: [
               page('', () => import('../features/manage/manage-layout.tsx'), 'ManageIndex'),
               page('courses', () => import('../features/manage/courses-page.tsx'), 'CoursesPage'),
@@ -179,7 +206,6 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ]);

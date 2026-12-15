@@ -89,12 +89,7 @@ function Flow({ questions, initialAnswers, onAnswer, onFinish }: FlowProps) {
         label="Assessment progress"
         text={`Question ${index + 1} of ${questions.length}`}
       />
-      <h1
-        ref={heading}
-        id="question"
-        tabIndex={-1}
-        className="mt-10 text-2xl font-medium outline-none sm:text-3xl"
-      >
+      <h1 ref={heading} id="question" tabIndex={-1} className="mt-10 text-h3 outline-none">
         {text}
       </h1>
       <div
@@ -106,7 +101,7 @@ function Flow({ questions, initialAnswers, onAnswer, onFinish }: FlowProps) {
         {options.map((option) => (
           <label
             key={`${id}-${option.id}`}
-            className="flex min-h-14 cursor-pointer items-center gap-4 rounded-control border border-field bg-white px-5 py-3.5 transition-colors hover:border-violet has-checked:border-violet has-checked:bg-lavender"
+            className="flex min-h-14 cursor-pointer items-center gap-4 rounded-control border border-field bg-white px-5 py-3.5 transition-colors hover:border-primary has-checked:border-primary has-checked:bg-lilac"
           >
             <input
               type="radio"
@@ -117,7 +112,7 @@ function Flow({ questions, initialAnswers, onAnswer, onFinish }: FlowProps) {
                 setAnswers({ ...answers, [id]: option.id });
                 setError(undefined);
               }}
-              className="size-5 shrink-0 accent-violet"
+              className="size-5 shrink-0 accent-primary"
             />
             {option.text}
           </label>

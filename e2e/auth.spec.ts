@@ -52,13 +52,13 @@ test('a visitor registers, edits the profile, logs out and returns', async ({ pa
   // Logging out of a protected page ends on the home page, not on a login form that remembers it.
   await page.goto('/dashboard/profile');
   await logOut(page);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Your Potential');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Your future');
   await page.goto('/dashboard');
   await expect(page).toHaveURL('/login');
   await logIn(page, email, 'wrong-password');
   await expect(page.getByRole('alert')).toHaveText('The email or password is incorrect.');
   await logIn(page, email, PASSWORD);
-  await expect(page.getByRole('heading', { name: 'Hello, Amina' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back, Amina.' })).toBeVisible();
 });
 
 test('a taken email is explained next to the field', async ({ page, email }) => {
@@ -83,7 +83,7 @@ test('a forgotten password is reset through the emailed link', async ({ page, re
   await page.getByRole('button', { name: 'Save new password' }).click();
   await expect(page.getByText('Your password was changed.')).toBeVisible();
   await logIn(page, email, 'a-brand-new-password');
-  await expect(page.getByRole('heading', { name: 'Hello, Amina' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back, Amina.' })).toBeVisible();
 
   await page.goto(link);
   await page.reload();

@@ -42,7 +42,7 @@ export function createAuthService({
       const user = await repository.createUser(input, passwordHash).catch((error: unknown) => {
         // The unique index decides, so two simultaneous registrations cannot both succeed.
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-          const message = 'An account with this email already exists. Log in instead.';
+          const message = 'An account with this email already exists. Sign in instead.';
           throw new AppError(409, 'EMAIL_TAKEN', message, { email: message });
         }
         throw error;

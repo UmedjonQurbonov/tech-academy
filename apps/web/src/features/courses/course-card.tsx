@@ -1,31 +1,43 @@
 import type { CourseCard as Course } from '@wta/shared';
-import { Link } from 'react-router';
+import { ActionLink } from '../../components/ui/action-link.tsx';
+import { Avatar } from '../../components/ui/avatar.tsx';
 import { Badge } from '../../components/ui/badge.tsx';
+import { text } from '../../i18n/index.ts';
 import { formatDuration, formatEnum, plural } from '../../lib/format.ts';
-import { CourseCover } from './course-cover.tsx';
 
 export function CourseCard({ course }: { course: Course }) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-white transition-colors focus-within:border-violet hover:border-violet">
-      <CourseCover seed={course.slug} className="aspect-video w-full" />
-      <div className="flex flex-1 flex-col p-6">
-        <p className="text-sm text-muted">{course.careerPath.title}</p>
-        <h3 className="mt-1.5 text-xl font-semibold">
-          {/* The link covers the whole card, and screen readers hear only the title. */}
-          <Link
+    <article className="relative flex h-full flex-col rounded-card border border-line bg-white p-6 transition-colors focus-within:border-primary hover:border-primary">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <span className="flex flex-wrap gap-2">
+          <Badge>{course.careerPath.title}</Badge>
+          {course.isDemo && <Badge tone="dark">Demo</Badge>}
+        </span>
+        <span className="mono text-muted">{formatDuration(course.durationMinutes)}</span>
+      </div>
+      <h3 className="mt-5 text-h4">{course.title}</h3>
+      <p className="mt-2 mb-6 text-sm text-muted">{course.summary}</p>
+      <div className="mt-auto">
+        {course.teacherName && (
+          <p className="mb-5 flex items-center gap-3 text-sm text-muted">
+            <Avatar name={course.teacherName} size="sm" />
+            <span className="min-w-0 wrap-anywhere">
+              {text.programs.teacher}: {course.teacherName}
+            </span>
+          </p>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+          <span className="text-xs text-muted">
+            {formatEnum(course.level)} • {plural(course.lessonCount, 'lesson')}
+          </span>
+          <ActionLink
             to={`/courses/${course.slug}`}
-            className="decoration-rose decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0"
+            aria-label={`${text.programs.learnMore}: ${course.title}`}
+            className="text-primary after:absolute after:inset-0"
           >
-            {course.title}
-          </Link>
-        </h3>
-        <p className="mt-3 mb-5 text-sm">{course.summary}</p>
-        <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-4 text-sm text-muted">
-          {course.isDemo && <Badge>Demo</Badge>}
-          <span>{formatEnum(course.level)}</span>
-          <span>{formatDuration(course.durationMinutes)}</span>
-          <span>{plural(course.lessonCount, 'lesson')}</span>
-        </p>
+            {text.programs.learnMore}
+          </ActionLink>
+        </div>
       </div>
     </article>
   );

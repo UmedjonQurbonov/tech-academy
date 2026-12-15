@@ -1,6 +1,6 @@
 import type { LearningCourse } from '@wta/shared';
 import { parseVideoUrl } from '@wta/shared';
-import { ChevronDown, Circle, CircleCheckBig } from 'lucide-react';
+import { Icon } from '../../components/ui/icon.tsx';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { Markdown } from '../../components/shared/markdown.tsx';
@@ -29,9 +29,9 @@ function Outline({ course, currentId }: { course: LearningCourse; currentId: str
         onClick={() => setOpen(!open)}
       >
         All lessons
-        <ChevronDown
+        <Icon
+          name="keyboard_arrow_down"
           className={`size-5 transition-transform ${open ? 'rotate-180' : ''}`}
-          aria-hidden
         />
       </button>
       <ol className={`${open ? 'block' : 'hidden'} space-y-6 pt-3 lg:block lg:pt-0`}>
@@ -39,24 +39,24 @@ function Outline({ course, currentId }: { course: LearningCourse; currentId: str
           <li key={module.id}>
             <p className="mb-2 text-sm font-semibold">{module.title}</p>
             <ol>
-              {module.lessons.map((lesson) => {
-                const Icon = lesson.completed ? CircleCheckBig : Circle;
-                return (
-                  <li key={lesson.id}>
-                    <Link
-                      to={lessonUrl(course.id, lesson.id)}
-                      aria-current={lesson.id === currentId ? 'page' : undefined}
-                      className="flex items-start gap-3 rounded-control px-3 py-2.5 text-sm hover:bg-lavender/50 aria-[current=page]:bg-lavender aria-[current=page]:font-semibold"
-                    >
-                      <Icon className="mt-0.5 size-4 shrink-0 text-violet" aria-hidden />
-                      <span>
-                        {lesson.title}
-                        {lesson.completed && <span className="sr-only"> (completed)</span>}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
+              {module.lessons.map((lesson) => (
+                <li key={lesson.id}>
+                  <Link
+                    to={lessonUrl(course.id, lesson.id)}
+                    aria-current={lesson.id === currentId ? 'page' : undefined}
+                    className="flex items-start gap-3 rounded-control px-3 py-2.5 text-sm hover:bg-lilac/50 aria-[current=page]:bg-lilac aria-[current=page]:font-semibold"
+                  >
+                    <Icon
+                      name={lesson.completed ? 'check_circle' : 'radio_button_unchecked'}
+                      className={`mt-0.5 size-4 ${lesson.completed ? 'text-success' : 'text-primary'}`}
+                    />
+                    <span>
+                      {lesson.title}
+                      {lesson.completed && <span className="sr-only"> (completed)</span>}
+                    </span>
+                  </Link>
+                </li>
+              ))}
             </ol>
           </li>
         ))}
@@ -88,7 +88,7 @@ function LessonView({ course, lessonId }: { course: LearningCourse; lessonId: st
               <p className="text-sm text-muted">
                 Lesson {index + 1} of {lessons.length}, {formatDuration(durationMinutes)}
               </p>
-              <h1 className="mt-2 mb-8 text-3xl font-medium sm:text-4xl">{title}</h1>
+              <h1 className="mt-2 mb-8 text-h1">{title}</h1>
               {embedUrl && (
                 <iframe
                   src={embedUrl}
@@ -97,13 +97,13 @@ function LessonView({ course, lessonId }: { course: LearningCourse; lessonId: st
                   allow="fullscreen; picture-in-picture"
                   // The video sites refuse to play without knowing which site embeds them.
                   referrerPolicy="strict-origin-when-cross-origin"
-                  className="mb-8 aspect-video w-full rounded-card bg-plum"
+                  className="mb-8 aspect-video w-full rounded-card bg-ink"
                 />
               )}
               {content && <Markdown>{content}</Markdown>}
               {task && (
-                <section className="mt-10 max-w-[44rem] rounded-card bg-lavender p-6 sm:p-7">
-                  <h2 className="mb-3 text-xl font-semibold">Try it yourself</h2>
+                <section className="mt-10 max-w-[44rem] rounded-card bg-lilac p-6 sm:p-7">
+                  <h2 className="mb-3 text-h4">Try it yourself</h2>
                   <Markdown>{task}</Markdown>
                 </section>
               )}

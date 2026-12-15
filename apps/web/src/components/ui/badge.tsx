@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
 
 const tones = {
-  neutral: 'bg-lavender text-plum',
+  neutral: 'bg-lilac text-ink',
+  muted: 'bg-sand text-muted',
+  dark: 'bg-ink text-white',
+  onDark: 'bg-primary-deep text-lilac-bright',
   danger: 'bg-danger-soft text-danger',
   success: 'bg-success-soft text-success',
 };

@@ -1,0 +1,34 @@
+import { useEffect, useRef } from 'react';
+import { Outlet, ScrollRestoration, useLocation } from 'react-router';
+
+const MAIN_ID = 'main';
+
+/** Props of the <main> element, which every layout provides. */
+export const mainProps = { id: MAIN_ID, tabIndex: -1 } as const;
+
+/** What all layouts share: the skip link, and focus and scroll position on navigation. */
+export function AppShell() {
+  const { pathname } = useLocation();
+  const previousPath = useRef(pathname);
+
+  // Without a page load, keyboard and screen reader users need focus moved to the new page.
+  useEffect(() => {
+    if (previousPath.current !== pathname) {
+      document.getElementById(MAIN_ID)?.focus({ preventScroll: true });
+    }
+    previousPath.current = pathname;
+  }, [pathname]);
+
+  return (
+    <>
+      <a
+        href={`#${MAIN_ID}`}
+        className="sr-only z-50 rounded-control bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
+      <Outlet />
+      <ScrollRestoration />
+    </>
+  );
+}

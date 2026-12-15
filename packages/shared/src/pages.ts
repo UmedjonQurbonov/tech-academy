@@ -63,7 +63,7 @@ export const PUBLIC_PAGES = {
     description:
       'Where to look for internships, how to write to a company and how to spot a bad offer.',
   },
-  '/login': { title: 'Log in', description: 'Log in to Women in Tech Academy.' },
+  '/login': { title: 'Sign in', description: 'Sign in to Women in Tech Academy.' },
   '/register': {
     title: 'Create your account',
     description: 'Join Women in Tech Academy and start learning at your own pace.',

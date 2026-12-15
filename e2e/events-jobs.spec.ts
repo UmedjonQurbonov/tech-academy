@@ -32,7 +32,7 @@ test('a visitor finds an event, creates an account and registers', async ({ page
   await checkPage(page, 'event-registered');
 
   await page.goto('/dashboard');
-  await expect(page.getByRole('heading', { name: 'Your next events' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Registered Events' })).toBeVisible();
   await checkPage(page, 'dashboard-events');
   await page.goto('/dashboard/events');
   await expect(page.getByRole('heading', { name: 'Coming up' })).toBeVisible();
@@ -83,7 +83,7 @@ test('a guest who wants to save a course logs in and returns to it', async ({ pa
   await register(page, email);
   await logOut(page);
   await page.goto('/courses/demo-first-steps-in-web-development');
-  await page.getByRole('link', { name: 'Log in to save' }).click();
+  await page.getByRole('link', { name: 'Sign in to save' }).click();
   await logIn(page, email, PASSWORD);
   await page.getByRole('button', { name: 'Save for later' }).click();
   await expect(page.getByRole('button', { name: 'Saved', exact: true })).toBeVisible();

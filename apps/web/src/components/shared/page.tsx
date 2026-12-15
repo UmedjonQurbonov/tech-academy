@@ -11,11 +11,20 @@ export function PageMeta({ title, description }: { title: string; description?: 
   );
 }
 
-export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
+export function PageHeader({
+  eyebrow,
+  title,
+  children,
+}: {
+  eyebrow?: string;
+  title: string;
+  children?: ReactNode;
+}) {
   return (
     <header className="mb-8">
-      <h1 className="text-3xl font-medium sm:text-4xl">{title}</h1>
-      {children && <p className="mt-3 max-w-2xl text-muted">{children}</p>}
+      {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
+      <h1 className="text-h1">{title}</h1>
+      {children && <p className="mt-4 max-w-2xl text-lg text-muted">{children}</p>}
     </header>
   );
 }

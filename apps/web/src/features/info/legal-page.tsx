@@ -13,7 +13,7 @@ export function LegalPage({ path, text }: LegalPageProps) {
     <div className="container-page py-12">
       <PageMeta {...PUBLIC_PAGES[path]} />
       <PageHeader title={PUBLIC_PAGES[path].title} />
-      <p className="mb-10 max-w-[44rem] rounded-control bg-lavender px-5 py-4 text-sm">
+      <p className="mb-10 max-w-[44rem] rounded-control bg-lilac px-5 py-4 text-sm">
         This is a working draft. It describes how the site works today and has not been reviewed by
         a lawyer. A reviewed version with contact details will replace it before the academy opens
         to the public.

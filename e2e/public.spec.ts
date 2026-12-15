@@ -1,4 +1,4 @@
-import { checkPage, expect, test } from './helpers.ts';
+import { checkPage, expect, expectNoOverflow, openMenu, test } from './helpers.ts';
 
 const DEMO = 'First Steps in Web Development';
 
@@ -43,7 +43,9 @@ test('public pages are accessible, titled and fit the screen', async ({ page }) 
 test('the catalogue filters, searches and remembers both in the address', async ({ page }) => {
   await page.goto('/courses');
   await expect(page.getByRole('link', { name: DEMO })).toBeVisible();
-  await page.getByLabel('Career path').selectOption('Data Analytics');
+  const path = page.getByRole('button', { name: 'Data Analytics' });
+  await path.click();
+  await expect(path).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('link', { name: DEMO })).toBeHidden();
   await expect(page).toHaveURL(/path=data-analytics/);
   await page.goBack();
@@ -60,4 +62,46 @@ test('the catalogue filters, searches and remembers both in the address', async 
   await expect(page.getByText('No courses found')).toBeVisible();
   await page.getByRole('button', { name: 'Clear all filters' }).click();
   await expect(page.getByRole('link', { name: DEMO })).toBeVisible();
+});
+
+test('pages fit every screen width', async ({ page }) => {
+  test.skip(test.info().project.name === 'mobile', 'The test sets its own widths.');
+  for (const path of ['/', '/courses', '/events', '/career-center', '/paths/data-analytics']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText('Loading')).toHaveCount(0);
+    for (const width of [320, 768, 1024, 1100, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectNoOverflow(page);
+    }
+  }
+});
+
+test('the mobile menu opens, closes with Escape and leads to pages', async ({ page }) => {
+  test.skip(test.info().project.name === 'desktop', 'Wide screens have no menu button.');
+  await page.goto('/');
+  await openMenu(page);
+  await checkPage(page, 'menu');
+  const programs = page.getByRole('banner').getByRole('link', { name: 'Programs', exact: true });
+  await page.keyboard.press('Escape');
+  await expect(programs).toBeHidden();
+  await openMenu(page);
+  await programs.click();
+  await expect(page).toHaveURL('/courses');
+  await expect(programs).toBeHidden();
+});
+
+test('keyboard focus is always visible', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  for (let step = 0; step < 12; step++) {
+    await page.keyboard.press('Tab');
+    const outline = await page.evaluate(() => {
+      const { outlineStyle, outlineWidth } = getComputedStyle(
+        document.activeElement ?? document.body,
+      );
+      return `${outlineStyle} ${outlineWidth}`;
+    });
+    expect(outline).toBe('solid 2px');
+  }
 });

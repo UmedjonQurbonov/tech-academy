@@ -8,6 +8,8 @@ apps/web          React, Vite, Tailwind
   src/components    ui (примитивы), layout, shared
   src/features      код по функциям: home, info, assessment, paths, courses, learning, events, career, bookmarks, dashboard, manage, auth
   src/lib           HTTP-клиент, кэш запросов, форматирование
+  src/i18n          тексты интерфейса
+  src/styles        дизайн-токены
 apps/api          Express, Prisma
   prisma            схема, миграции, начальные данные
   scripts           создание администратора, seed, подготовка тестовых баз
@@ -17,6 +19,12 @@ apps/api          Express, Prisma
 packages/shared   Zod-схемы и типы, общие для сайта и API
 e2e               сценарии Playwright
 ```
+
+## Интерфейс
+
+- Цвета, размеры текста, радиусы и шрифты заданы в `apps/web/src/styles/index.css` (`@theme`). Значений мимо токенов в компонентах быть не должно.
+- `AppShell` держит общее: ссылку к содержимому, фокус и прокрутку при переходах. Внутри него `SiteLayout` (шапка и футер) или `ManageLayout` (боковое меню управления). Посетитель без прав на `/admin` видит обычный сайт с ответом о доступе.
+- Иконки: контуры Material Symbols лежат в `components/ui/icon-paths.ts`, в сборку попадают только используемые.
 
 ## Слои API
 

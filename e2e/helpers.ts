@@ -46,12 +46,16 @@ export async function checkPage(page: Page, name: string) {
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([]);
+  await expectNoOverflow(page);
+  const path = `test-results/screens/${test.info().project.name}-${name}.png`;
+  await page.screenshot({ path, fullPage: true });
+}
+
+export async function expectNoOverflow(page: Page) {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
-  expect(overflow, 'horizontal overflow').toBe(0);
-  const path = `test-results/screens/${test.info().project.name}-${name}.png`;
-  await page.screenshot({ path, fullPage: true });
+  expect(overflow, `sideways scrolling on ${page.url()}`).toBe(0);
 }
 
 export async function fill(page: Page, fields: Record<string, string>) {
@@ -61,8 +65,8 @@ export async function fill(page: Page, fields: Record<string, string>) {
 }
 
 export async function openMenu(page: Page) {
-  // isVisible() does not wait, so the header must be there first.
-  await page.getByRole('banner').waitFor();
+  // isVisible() does not wait, so the header of the site or the admin sidebar must be there first.
+  await page.getByRole('banner').or(page.getByRole('complementary')).first().waitFor();
   const toggle = page.getByRole('button', { name: 'Open menu' });
   if (await toggle.isVisible()) await toggle.click();
 }
@@ -76,18 +80,18 @@ export async function submitRegistration(page: Page, email: string, name = 'Amin
 export async function register(page: Page, email: string, name = 'Amina') {
   await page.goto('/register');
   await submitRegistration(page, email, name);
-  await expect(page.getByRole('heading', { name: `Hello, ${name}` })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `Welcome back, ${name}.` })).toBeVisible();
 }
 
 export async function logOut(page: Page) {
   await openMenu(page);
-  await page.getByRole('button', { name: 'Log out' }).click();
+  await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL('/');
 }
 
 export async function logIn(page: Page, email: string, password: string) {
   await fill(page, { Email: email, Password: password });
-  await page.getByRole('main').getByRole('button', { name: 'Log in' }).click();
+  await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click();
 }
 
 export function makeAdmin(email: string) {

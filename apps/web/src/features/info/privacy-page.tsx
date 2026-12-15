@@ -8,7 +8,7 @@ const text = `
 - **Password:** only a one-way hash made with Argon2id. Nobody, including us, can read your password.
 - **Profile:** the text about yourself, if you write one.
 - **Learning:** the courses you enroll in, the lessons you complete and when.
-- **Assessment:** your answers and results, if you take it while logged in or save a result to your account.
+- **Assessment:** your answers and results, if you take it while signed in or save a result to your account.
 - **Events:** the events you register for.
 - **Job applications:** what you write about yourself, the link you add and when you applied.
 - **Saved items:** the courses and jobs you save for later.
@@ -19,7 +19,7 @@ We do not ask for your age, address, phone number or payment details.
 
 ## Why we store it
 
-We use this data to let you log in, show your courses, suggest career paths, keep your progress, hold your seat at an event and pass on your job applications. If an event you registered for changes or is cancelled, we write to your email address. We do not sell it or use it for advertising.
+We use this data to let you sign in, show your courses, suggest career paths, keep your progress, hold your seat at an event and pass on your job applications. If an event you registered for changes or is cancelled, we write to your email address. We do not sell it or use it for advertising.
 
 ## Who can see it
 
@@ -33,7 +33,7 @@ We use this data to let you log in, show your courses, suggest career paths, kee
 
 ## Cookies
 
-We set one cookie. It keeps you logged in, and scripts on the page cannot read it. There are no analytics or advertising cookies.
+We set one cookie. It keeps you signed in, and scripts on the page cannot read it. There are no analytics or advertising cookies.
 
 Some lessons include a video from YouTube or Vimeo. When you open such a lesson, the video site receives your IP address and may set its own cookies.
 

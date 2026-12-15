@@ -71,7 +71,7 @@ test('an administrator appoints a teacher, who publishes a course', async ({ pag
 
   await page.goto('/login');
   await logIn(page, teacherEmail, PASSWORD);
-  await expect(page.getByRole('heading', { name: 'Hello, Zarina' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back, Zarina.' })).toBeVisible();
   await page.goto('/admin');
   await expect(page.getByText('No courses here')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Users' })).toHaveCount(0);
@@ -121,7 +121,7 @@ test('an administrator appoints a teacher, who publishes a course', async ({ pag
   await page.getByRole('link', { name: 'View public page' }).waitFor();
   await checkPage(page, 'manage-course');
   await page.getByRole('link', { name: 'View public page' }).click();
-  await expect(page.getByText('Zarina')).toBeVisible();
+  await expect(page.getByRole('definition').filter({ hasText: 'Zarina' })).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'Phishing' }).last()).toBeVisible();
 
   await page.goto('/admin/courses');

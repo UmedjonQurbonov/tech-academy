@@ -49,7 +49,7 @@ function EventEditor({ event }: { event: ManagedEvent }) {
   return (
     <div className="max-w-3xl">
       <PageMeta title={`Edit: ${event.title}`} />
-      <h1 className="mb-4 text-3xl font-medium sm:text-4xl">{event.title}</h1>
+      <h1 className="mb-4 text-h1">{event.title}</h1>
       <StatusPanel
         badge={<StatusBadge status={event.status} />}
         info={`${plural(event.registrationCount, 'person', 'people')} registered`}
@@ -75,7 +75,7 @@ function EventEditor({ event }: { event: ManagedEvent }) {
         <p>A cancelled event cannot be changed. Create a new one if you plan it again.</p>
       ) : (
         <Card aria-labelledby="details-heading">
-          <h2 id="details-heading" className="text-2xl font-medium">
+          <h2 id="details-heading" className="text-h3">
             Event details
           </h2>
           <p className="mt-2 mb-6 text-sm text-muted">

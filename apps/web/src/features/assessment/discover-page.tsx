@@ -49,7 +49,7 @@ export function DiscoverPage() {
     <>
       <PageMeta {...PUBLIC_PAGES['/discover']} />
       <header className="container-page py-14 lg:py-20">
-        <h1 className="max-w-3xl text-4xl font-medium sm:text-6xl">Discover yourself</h1>
+        <h1 className="max-w-3xl text-display">Discover yourself</h1>
         <p className="mt-6 max-w-2xl text-lg text-muted">
           Tell us what you would do in everyday situations. We will show which strengths appear in
           your answers and where in digital work they are useful.
@@ -60,7 +60,7 @@ export function DiscoverPage() {
       <div className="border-y border-line bg-white">
         <div className="container-page grid gap-14 py-16 lg:grid-cols-2 lg:gap-20">
           <section>
-            <h2 className="text-2xl font-medium sm:text-3xl">What it explores</h2>
+            <h2 className="text-h2">What it explores</h2>
             <dl className="mt-6 divide-y divide-line">
               {explored.map(([title, text]) => (
                 <div key={title} className="py-5 first:pt-0">
@@ -71,8 +71,8 @@ export function DiscoverPage() {
             </dl>
           </section>
           <section>
-            <h2 className="text-2xl font-medium sm:text-3xl">How the result is made</h2>
-            <ol className="mt-6 list-decimal space-y-4 pl-5 marker:font-semibold marker:text-violet">
+            <h2 className="text-h2">How the result is made</h2>
+            <ol className="mt-6 list-decimal space-y-4 pl-5 marker:font-semibold marker:text-primary">
               {method.map((step) => (
                 <li key={step} className="pl-2">
                   {step}
@@ -84,7 +84,7 @@ export function DiscoverPage() {
       </div>
 
       <section className="container-page grid gap-5 py-16 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-        <h2 className="text-2xl font-medium sm:text-3xl">A starting point, not a verdict</h2>
+        <h2 className="text-h2">A starting point, not a verdict</h2>
         <div className="max-w-2xl space-y-4">
           <p>
             There are no right or wrong answers. The result is based only on what you choose today.

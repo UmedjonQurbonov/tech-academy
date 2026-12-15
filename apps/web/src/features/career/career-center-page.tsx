@@ -1,5 +1,5 @@
 import { JOB_LEVELS, JOB_TYPES, JOB_WORKPLACES, PUBLIC_PAGES } from '@wta/shared';
-import { ArrowRight } from 'lucide-react';
+import { Icon } from '../../components/ui/icon.tsx';
 import { Link } from 'react-router';
 import { EmptyState } from '../../components/shared/empty-state.tsx';
 import { PageHeader, PageMeta } from '../../components/shared/page.tsx';
@@ -19,22 +19,22 @@ function Guides() {
   return (
     <section className="border-t border-line bg-white">
       <div className="container-page py-16">
-        <h2 className="text-2xl font-medium sm:text-3xl">Prepare for the next step</h2>
+        <h2 className="text-h2">Prepare for the next step</h2>
         <ul className="mt-8 grid gap-x-14 border-t border-line md:grid-cols-2">
           {guidePaths.map((path) => (
             <li key={path} className="group relative flex gap-6 border-b border-line py-6">
               <div className="flex-1">
-                <h3 className="text-xl font-semibold">
+                <h3 className="text-h4">
                   <Link
                     to={path}
-                    className="decoration-rose decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0"
+                    className="decoration-pink decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0"
                   >
                     {PUBLIC_PAGES[path].title}
                   </Link>
                 </h3>
                 <p className="mt-2 text-sm text-muted">{PUBLIC_PAGES[path].description}</p>
               </div>
-              <ArrowRight className="mt-1 size-5 shrink-0 text-violet" aria-hidden />
+              <Icon name="arrow_forward" className="mt-1 size-5 text-primary" />
             </li>
           ))}
         </ul>
@@ -102,7 +102,7 @@ export function CareerCenterPage() {
             />
           </div>
         </search>
-        <h2 className="mb-6 text-2xl font-medium">Open positions</h2>
+        <h2 className="mb-6 text-h3">Open positions</h2>
         <QueryView query={jobs} lines={8}>
           {(data) =>
             data.items.length > 0 ? (

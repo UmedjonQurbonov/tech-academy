@@ -59,7 +59,7 @@ function Applications({ job }: { job: ManagedJob }) {
   });
   return (
     <section aria-labelledby="applications-heading">
-      <h2 id="applications-heading" className="mb-6 text-2xl font-medium">
+      <h2 id="applications-heading" className="mb-6 text-h3">
         Applications
       </h2>
       <QueryView query={applications} lines={5}>
@@ -69,7 +69,7 @@ function Applications({ job }: { job: ManagedJob }) {
               <ul className="divide-y divide-line border-y border-line">
                 {data.items.map((item) => (
                   <li key={item.id} className="py-6">
-                    <h3 className="text-lg font-semibold wrap-anywhere">{item.name}</h3>
+                    <h3 className="text-h5 wrap-anywhere">{item.name}</h3>
                     <p className="mt-1 text-sm wrap-anywhere text-muted">
                       <a href={`mailto:${item.email}`} className="underline underline-offset-4">
                         {item.email}
@@ -109,7 +109,7 @@ function JobEditor({ job }: { job: ManagedJob }) {
   return (
     <>
       <PageMeta title={`Edit: ${job.title}`} />
-      <h1 className="mb-4 text-3xl font-medium sm:text-4xl">{job.title}</h1>
+      <h1 className="mb-4 text-h1">{job.title}</h1>
       <StatusPanel
         badge={<StatusBadge status={job.status} />}
         info={`${job.company}, ${plural(job.applicationCount, 'application')}`}
@@ -132,7 +132,7 @@ function JobEditor({ job }: { job: ManagedJob }) {
       />
       <div className="grid items-start gap-12 xl:grid-cols-2">
         <Card aria-labelledby="details-heading">
-          <h2 id="details-heading" className="mb-6 text-2xl font-medium">
+          <h2 id="details-heading" className="mb-6 text-h3">
             Job details
           </h2>
           <QueryView query={paths} lines={8}>

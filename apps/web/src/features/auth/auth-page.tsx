@@ -12,8 +12,8 @@ export function AuthPage({ title, intro, children, footer }: AuthPageProps) {
   return (
     <div className="container-page grid gap-12 py-10 sm:py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
       <PageMeta title={title} />
-      <aside className="hidden flex-col justify-end rounded-card bg-plum p-12 text-lavender lg:flex">
-        <p className="font-serif text-4xl leading-tight text-white">
+      <aside className="hidden flex-col justify-end rounded-panel bg-ink p-12 text-lilac lg:flex">
+        <p className="font-serif text-h1 text-white">
           Your Potential.
           <br />
           Your Path.
@@ -26,7 +26,7 @@ export function AuthPage({ title, intro, children, footer }: AuthPageProps) {
         </p>
       </aside>
       <div className="w-full max-w-md justify-self-center lg:py-10">
-        <h1 className="text-3xl font-medium sm:text-4xl">{title}</h1>
+        <h1 className="text-h1">{title}</h1>
         <p className="mt-3 mb-8 text-muted">{intro}</p>
         {children}
         {footer && <p className="mt-8 text-sm text-muted">{footer}</p>}

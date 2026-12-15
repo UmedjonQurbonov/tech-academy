@@ -91,7 +91,7 @@ function RegisterAction({ event }: { event: EventDetail }) {
         <p className="mt-4 text-center text-sm text-muted">
           Already with us?{' '}
           <TextLink to="/login" state={from}>
-            Log in
+            Sign in
           </TextLink>
         </p>
       </>
@@ -119,7 +119,7 @@ function EventView({ event }: { event: EventDetail }) {
         <p className="text-sm">
           <TextLink to="/events">All events</TextLink>
         </p>
-        <h1 className="mt-3 text-4xl font-medium sm:text-5xl">{event.title}</h1>
+        <h1 className="mt-3 text-h1">{event.title}</h1>
         <p className="mt-5 max-w-2xl text-lg text-muted">{event.summary}</p>
         {event.isDemo && (
           <p className="mt-5 flex flex-wrap items-center gap-3 text-sm">
@@ -127,7 +127,7 @@ function EventView({ event }: { event: EventDetail }) {
           </p>
         )}
         <section className="mt-12">
-          <h2 className="mb-5 text-2xl font-medium">About the event</h2>
+          <h2 className="mb-5 text-h3">About the event</h2>
           <Markdown>{event.description}</Markdown>
         </section>
       </div>

@@ -23,10 +23,10 @@ export function ProgressBar({
         aria-valuemax={total}
         aria-valuenow={done}
         aria-valuetext={text}
-        className="h-2 overflow-hidden rounded-full bg-lavender"
+        className="h-2 overflow-hidden rounded-full bg-sand"
       >
         <div
-          className="h-full rounded-full bg-violet transition-[width]"
+          className="h-full rounded-full bg-primary transition-[width]"
           style={{ width: `${total ? (done / total) * 100 : 0}%` }}
         />
       </div>

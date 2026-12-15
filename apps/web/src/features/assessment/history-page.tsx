@@ -32,7 +32,7 @@ function History({
         {history.map(({ id, completedAt, paths }) => (
           <li key={id} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-6">
             <div className="min-w-0">
-              <h2 className="text-xl font-semibold">{formatDate(completedAt)}</h2>
+              <h2 className="text-h4">{formatDate(completedAt)}</h2>
               <p className="mt-1 text-muted">{paths.map((path) => path.title).join(', ')}</p>
             </div>
             <TextLink to={resultUrl(id)}>

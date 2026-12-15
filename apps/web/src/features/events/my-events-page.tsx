@@ -16,7 +16,7 @@ export function MyEventsPage() {
         {({ upcoming, past }) => (
           <div className="space-y-14">
             <section>
-              <h2 className="mb-5 text-2xl font-medium">Coming up</h2>
+              <h2 className="mb-5 text-h3">Coming up</h2>
               {upcoming.length > 0 ? (
                 <EventList events={upcoming} />
               ) : (
@@ -28,7 +28,7 @@ export function MyEventsPage() {
             </section>
             {past.length > 0 && (
               <section>
-                <h2 className="mb-5 text-2xl font-medium">Past events</h2>
+                <h2 className="mb-5 text-h3">Past events</h2>
                 <EventList events={past} />
               </section>
             )}

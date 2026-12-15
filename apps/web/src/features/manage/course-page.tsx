@@ -64,7 +64,7 @@ function CourseEditor({ course }: { course: ManagedCourse }) {
   return (
     <>
       <PageMeta title={`Edit: ${course.title}`} />
-      <h1 className="mb-4 text-3xl font-medium sm:text-4xl">{course.title}</h1>
+      <h1 className="mb-4 text-h1">{course.title}</h1>
       <StatusPanel
         badge={<StatusBadge status={course.status} />}
         info={`${plural(course.studentCount, 'student')}, teacher: ${course.teacherName}`}
@@ -90,7 +90,7 @@ function CourseEditor({ course }: { course: ManagedCourse }) {
       <div className="grid items-start gap-12 xl:grid-cols-2">
         <CourseStructure course={course} />
         <Card aria-labelledby="details-heading">
-          <h2 id="details-heading" className="mb-6 text-2xl font-medium">
+          <h2 id="details-heading" className="mb-6 text-h3">
             Course details
           </h2>
           <QueryView query={paths} lines={8}>

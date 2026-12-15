@@ -1,12 +1,12 @@
 import type { BookmarkKind } from '@wta/shared';
-import { Bookmark } from 'lucide-react';
+import { Icon } from '../../components/ui/icon.tsx';
 import { useLocation } from 'react-router';
 import { Alert } from '../../components/ui/alert.tsx';
 import { Button, ButtonLink } from '../../components/ui/button.tsx';
 import { useSession } from '../auth/session.ts';
 import { useBookmarkChange, useBookmarks } from './queries.ts';
 
-/** Saves a page for later. Visitors without an account are asked to log in and come back. */
+/** Saves a page for later. Visitors without an account are asked to sign in and come back. */
 export function SaveButton({ kind, id }: { kind: BookmarkKind; id: string }) {
   const user = useSession().data?.user;
   const { pathname } = useLocation();
@@ -16,8 +16,8 @@ export function SaveButton({ kind, id }: { kind: BookmarkKind; id: string }) {
   if (!user) {
     return (
       <ButtonLink to="/login" state={{ from: pathname }} variant="secondary" className="w-full">
-        <Bookmark className="size-4" aria-hidden />
-        Log in to save
+        <Icon name="bookmark" className="size-4" />
+        Sign in to save
       </ButtonLink>
     );
   }
@@ -33,7 +33,10 @@ export function SaveButton({ kind, id }: { kind: BookmarkKind; id: string }) {
         onClick={() => change.mutate(!saved)}
       >
         {!change.isPending && (
-          <Bookmark className={`size-4 ${saved ? 'fill-violet text-violet' : ''}`} aria-hidden />
+          <Icon
+            name={saved ? 'bookmark_fill' : 'bookmark'}
+            className={`size-4 ${saved ? 'text-primary' : ''}`}
+          />
         )}
         {saved ? 'Saved' : 'Save for later'}
       </Button>

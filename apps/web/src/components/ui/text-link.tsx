@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Link } from 'react-router';
 
-const style = 'font-semibold text-violet underline underline-offset-4 hover:text-plum';
+const style = 'font-semibold text-primary underline underline-offset-4 hover:text-ink';
 
 export const TextLink = (props: ComponentProps<typeof Link>) => (
   <Link className={style} {...props} />

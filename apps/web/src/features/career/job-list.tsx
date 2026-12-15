@@ -9,13 +9,13 @@ export function JobList({ jobs }: { jobs: JobCard[] }) {
       {jobs.map((job) => (
         <li
           key={job.id}
-          className="group relative rounded-card border border-line bg-white p-6 transition-colors focus-within:border-violet hover:border-violet"
+          className="group relative rounded-card border border-line bg-white p-6 transition-colors focus-within:border-primary hover:border-primary"
         >
           <p className="text-sm text-muted">{job.company}</p>
-          <h3 className="mt-1 text-xl font-semibold">
+          <h3 className="mt-1 text-h4">
             <Link
               to={`/career-center/jobs/${job.slug}`}
-              className="decoration-rose decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0"
+              className="decoration-pink decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0"
             >
               {job.title}
             </Link>

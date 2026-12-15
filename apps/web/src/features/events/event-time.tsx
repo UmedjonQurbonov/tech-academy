@@ -23,16 +23,17 @@ function formatRange({ startsAt, endsAt }: Times, timeZone: string) {
 
 const cityOf = (timeZone: string) => (timeZone.split('/').at(-1) ?? timeZone).replaceAll('_', ' ');
 
+const isElsewhere = ({ startsAt, timeZone }: Times) =>
+  toWallTime(startsAt, timeZone) !== toWallTime(startsAt, ownTimeZone);
+
 /** The time where the event was planned, and the visitor's own time when it differs. */
 export function EventTime({ event }: { event: Times }) {
-  const differs =
-    toWallTime(event.startsAt, event.timeZone) !== toWallTime(event.startsAt, ownTimeZone);
   return (
     <>
       <span className="block">
         {formatRange(event, event.timeZone)} ({cityOf(event.timeZone)} time)
       </span>
-      {differs && (
+      {isElsewhere(event) && (
         <span className="mt-1 block text-sm text-muted">
           In your time zone: {formatRange(event, ownTimeZone)}
         </span>
@@ -45,19 +46,18 @@ export function EventTime({ event }: { event: Times }) {
 export const formatStart = ({ startsAt, timeZone }: Omit<Times, 'endsAt'>) =>
   `${format(startsAt, timeZone, { dateStyle: 'medium', timeStyle: 'short' })} (${cityOf(timeZone)} time)`;
 
-/** A calendar leaf with the day and month of the event. Its time is always written out next to it. */
-export function EventDay({ event }: { event: Times }) {
+/** The start on a card: "DEC 19 • 16:00", the place it counts for, and the visitor's own time. */
+export function EventStart({ event }: { event: Times }) {
+  const start = (timeZone: string) =>
+    `${format(event.startsAt, timeZone, { month: 'short', day: '2-digit' })} • ${format(event.startsAt, timeZone, clock)}`;
   return (
-    <div
-      className="flex size-20 shrink-0 flex-col items-center justify-center rounded-control bg-lavender"
-      aria-hidden
-    >
-      <span className="font-serif text-3xl leading-none font-semibold">
-        {format(event.startsAt, event.timeZone, { day: 'numeric' })}
+    <p>
+      <span className="mono block text-primary">
+        <span className="uppercase">{start(event.timeZone)}</span> ({cityOf(event.timeZone)} time)
       </span>
-      <span className="mt-1 text-xs font-semibold uppercase">
-        {format(event.startsAt, event.timeZone, { month: 'short' })}
-      </span>
-    </div>
+      {isElsewhere(event) && (
+        <span className="mt-1 block text-xs text-muted">Your time: {start(ownTimeZone)}</span>
+      )}
+    </p>
   );
 }

@@ -27,13 +27,13 @@ export function BookmarksPage() {
             <div className="space-y-14">
               {courses.length > 0 && (
                 <section>
-                  <h2 className="mb-6 text-2xl font-medium">Courses</h2>
+                  <h2 className="mb-6 text-h3">Courses</h2>
                   <CourseGrid courses={courses} />
                 </section>
               )}
               {jobs.length > 0 && (
                 <section>
-                  <h2 className="mb-6 text-2xl font-medium">Jobs</h2>
+                  <h2 className="mb-6 text-h3">Jobs</h2>
                   <JobList jobs={jobs} />
                 </section>
               )}

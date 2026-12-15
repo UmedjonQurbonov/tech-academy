@@ -1,6 +1,8 @@
-import { PageHeader, PageMeta } from '../../components/shared/page.tsx';
+import type { SessionUser } from '@wta/shared';
+import { PageMeta } from '../../components/shared/page.tsx';
 import { QueryView } from '../../components/shared/query-view.tsx';
-import { Badge } from '../../components/ui/badge.tsx';
+import { ActionLink } from '../../components/ui/action-link.tsx';
+import { Avatar } from '../../components/ui/avatar.tsx';
 import { ButtonLink } from '../../components/ui/button.tsx';
 import { Card } from '../../components/ui/card.tsx';
 import { TextLink } from '../../components/ui/text-link.tsx';
@@ -13,7 +15,7 @@ import { useMyEvents } from '../events/queries.ts';
 import { MyCourses } from '../learning/my-courses.tsx';
 import { useMyCourses } from '../learning/queries.ts';
 
-const SHOWN = 3;
+const SHOWN = 4;
 
 /** Events and saved items take space only when there are some. Their tabs are always there. */
 function ComingUp() {
@@ -21,8 +23,8 @@ function ComingUp() {
   if (upcoming.length === 0) return null;
   return (
     <section>
-      <h2 className="mb-5 text-2xl font-medium">Your next events</h2>
-      <EventList events={upcoming.slice(0, SHOWN)} />
+      <h2 className="mb-5 text-h4">Registered Events</h2>
+      <EventList compact events={upcoming.slice(0, SHOWN)} />
       {upcoming.length > SHOWN && (
         <p className="mt-5">
           <TextLink to="/dashboard/events">See all {upcoming.length} events</TextLink>
@@ -41,7 +43,7 @@ function SavedItems() {
   ];
   return (
     <Card aria-labelledby="saved-heading">
-      <h2 id="saved-heading" className="mb-4 text-2xl font-medium">
+      <h2 id="saved-heading" className="mb-4 text-h4">
         Saved for later
       </h2>
       <ul className="divide-y divide-line">
@@ -58,18 +60,61 @@ function SavedItems() {
   );
 }
 
+function Welcome({ user }: { user: SessionUser }) {
+  const courses = useMyCourses().data;
+  const saved = useBookmarks().data;
+  const events = useMyEvents().data;
+  const progress = (courses ?? []).map(({ completedLessons, course }) =>
+    course.lessonCount ? completedLessons / course.lessonCount : 0,
+  );
+  const average = progress.reduce((sum, value) => sum + value, 0) / (progress.length || 1);
+  const facts = [
+    [courses && progress.filter((value) => value < 1).length, 'Active Courses'],
+    [courses && `${Math.round(average * 100)}%`, 'Avg. Progress'],
+    [saved && saved.courses.length + saved.jobs.length, 'Saved Items'],
+    [events?.upcoming.length, 'Upcoming Events'],
+  ] as const;
+  return (
+    <header className="flex flex-col gap-x-10 gap-y-8 rounded-panel border border-line bg-white p-6 sm:p-8 lg:flex-row lg:items-center">
+      <div className="flex min-w-0 flex-1 items-center gap-5">
+        <Avatar name={user.displayName} size="lg" />
+        <div className="min-w-0">
+          <p className="eyebrow mb-2">Student dashboard</p>
+          <h1 className="text-h3 wrap-anywhere">Welcome back, {user.displayName}.</h1>
+          {user.bio && <p className="mt-2 text-sm whitespace-pre-line wrap-anywhere">{user.bio}</p>}
+          <p className="mt-1 text-sm text-muted">
+            Member since {formatDate(user.createdAt)}
+            {user.role !== 'STUDENT' && `, ${formatEnum(user.role).toLowerCase()}`}
+          </p>
+        </div>
+      </div>
+      <dl className="grid grid-cols-2 gap-x-8 gap-y-5 border-line sm:grid-cols-4 lg:border-l lg:pl-10">
+        {facts.map(([value, label]) => (
+          <div key={label} className="flex flex-col-reverse justify-end">
+            <dt className="text-xs text-muted">{label}</dt>
+            <dd className="font-serif text-h3">{value ?? '–'}</dd>
+          </div>
+        ))}
+      </dl>
+    </header>
+  );
+}
+
 export function DashboardPage() {
   const user = useSession().data?.user;
   const courses = useMyCourses();
   if (!user) return null;
   return (
-    <div className="container-page py-12">
+    <div className="container-page space-y-12 py-10">
       <PageMeta title="Dashboard" />
-      <PageHeader title={`Hello, ${user.displayName}`}>Pick up where you left off.</PageHeader>
-      <div className="grid items-start gap-12 lg:grid-cols-[1.9fr_1fr]">
-        <div className="min-w-0 space-y-14">
+      <Welcome user={user} />
+      <div className="grid items-start gap-x-8 gap-y-12 lg:grid-cols-[800fr_384fr]">
+        <div className="min-w-0 space-y-12">
           <section>
-            <h2 className="mb-5 text-2xl font-medium">Your learning</h2>
+            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+              <h2 className="text-h4">Enrolled Courses</h2>
+              <ActionLink to="/courses">Browse Catalog</ActionLink>
+            </div>
             <QueryView query={courses} lines={6}>
               {(items) => (
                 <>
@@ -88,35 +133,6 @@ export function DashboardPage() {
         <div className="space-y-6">
           <PathsSummary />
           <SavedItems />
-          <Card aria-labelledby="account-heading">
-            <h2 id="account-heading" className="text-2xl font-medium">
-              Your account
-            </h2>
-            <dl className="mt-5 space-y-4">
-              <div>
-                <dt className="text-sm text-muted">Email</dt>
-                <dd className="font-medium wrap-anywhere">{user.email}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted">Member since</dt>
-                <dd className="font-medium">{formatDate(user.createdAt)}</dd>
-              </div>
-              {user.role !== 'STUDENT' && (
-                <div>
-                  <dt className="text-sm text-muted">Role</dt>
-                  <dd>
-                    <Badge>{formatEnum(user.role)}</Badge>
-                  </dd>
-                </div>
-              )}
-            </dl>
-            {user.bio && (
-              <p className="mt-5 border-t border-line pt-5 whitespace-pre-line">{user.bio}</p>
-            )}
-            <ButtonLink to="/dashboard/profile" variant="secondary" className="mt-6">
-              Edit profile
-            </ButtonLink>
-          </Card>
         </div>
       </div>
     </div>

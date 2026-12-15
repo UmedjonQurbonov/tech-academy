@@ -20,7 +20,7 @@ export function GuidePage() {
       <PageHeader title={PUBLIC_PAGES[path].title}>{PUBLIC_PAGES[path].description}</PageHeader>
       <Markdown>{guides[path]}</Markdown>
       <nav aria-label="More guides" className="mt-14 border-t border-line pt-8">
-        <h2 className="text-xl font-semibold">More guides</h2>
+        <h2 className="text-h4">More guides</h2>
         <ul className="mt-4 space-y-3">
           {guidePaths
             .filter((item) => item !== path)

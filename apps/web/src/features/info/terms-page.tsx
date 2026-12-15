@@ -31,7 +31,7 @@ Publish only materials you have the right to use. You stay the author of your te
 
 ## Suspended accounts
 
-An administrator can suspend an account that breaks these rules. A suspended account cannot log in.
+An administrator can suspend an account that breaks these rules. A suspended account cannot sign in.
 
 ## Changes
 

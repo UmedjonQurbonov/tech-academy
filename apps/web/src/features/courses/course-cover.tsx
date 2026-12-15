@@ -1,9 +1,9 @@
 /** Brand artwork in place of photos. The same course always gets the same picture. */
 const palettes = [
-  ['fill-lavender', 'fill-rose', 'fill-plum'],
-  ['fill-plum', 'fill-violet', 'fill-lavender'],
-  ['fill-violet', 'fill-lavender', 'fill-plum'],
-  ['fill-rose', 'fill-lavender', 'fill-violet'],
+  ['fill-lilac', 'fill-pink', 'fill-ink'],
+  ['fill-ink', 'fill-primary', 'fill-lilac'],
+  ['fill-primary', 'fill-lilac', 'fill-ink'],
+  ['fill-pink', 'fill-lilac', 'fill-primary'],
 ] as const;
 
 const shapes = [

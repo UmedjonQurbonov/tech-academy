@@ -20,7 +20,7 @@ function Application({
         {job.isDemo && <Badge>Demo</Badge>}
         {!job.isOpen && <Badge>Closed</Badge>}
       </p>
-      <h2 className="mt-2 text-xl font-semibold">{job.title}</h2>
+      <h2 className="mt-2 text-h4">{job.title}</h2>
       <p>{job.company}</p>
       <p className="mt-4 max-w-3xl whitespace-pre-line wrap-anywhere text-muted">{message}</p>
       <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2">

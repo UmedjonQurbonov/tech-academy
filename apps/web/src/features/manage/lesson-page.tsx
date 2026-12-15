@@ -109,8 +109,8 @@ function LessonForm({ lesson, onSave, onSaved }: LessonFormProps) {
         <section aria-label="Preview" className="space-y-8 border-t border-line pt-8">
           <Markdown>{preview.content || '*No text yet.*'}</Markdown>
           {preview.task && (
-            <div className="rounded-card bg-lavender p-6">
-              <h2 className="mb-3 text-xl font-semibold">Try it yourself</h2>
+            <div className="rounded-card bg-lilac p-6">
+              <h2 className="mb-3 text-h4">Try it yourself</h2>
               <Markdown>{preview.task}</Markdown>
             </div>
           )}

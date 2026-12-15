@@ -3,7 +3,7 @@ import { ApiError } from './api.ts';
 
 export const SESSION_KEY = ['session'] as const;
 
-/** A 401 means the session ended elsewhere: forget the user, and the route guard asks to log in. */
+/** A 401 means the session ended elsewhere: forget the user, and the route guard asks to sign in. */
 function onError(error: Error) {
   if (error instanceof ApiError && error.code === 'UNAUTHENTICATED') {
     queryClient.setQueryData(SESSION_KEY, { user: null });

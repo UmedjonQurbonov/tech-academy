@@ -24,13 +24,13 @@ export function Dialog({ title, onCancel, children }: DialogProps) {
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-card bg-white p-6 text-plum backdrop:bg-plum/50 sm:p-8"
+      className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-card bg-white p-6 text-ink backdrop:bg-ink/50 sm:p-8"
       onCancel={(event) => {
         event.preventDefault();
         onCancel();
       }}
     >
-      <h2 id={titleId} className="text-2xl font-medium">
+      <h2 id={titleId} className="text-h3">
         {title}
       </h2>
       {children}
