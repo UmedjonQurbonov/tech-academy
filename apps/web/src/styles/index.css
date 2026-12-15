@@ -88,6 +88,16 @@
     @apply bg-cream font-sans text-base text-ink lining-nums antialiased;
   }
 
+  @media print {
+    html {
+      print-color-adjust: exact;
+    }
+
+    body {
+      @apply bg-white;
+    }
+  }
+
   h1,
   h2,
   h3 {

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { httpsUrlSchema, paginationSchema, searchSchema } from './api.ts';
+import { currentPathSlug } from './career-paths.ts';
 
 export const JOB_TYPES = ['FULL_TIME', 'PART_TIME', 'INTERNSHIP', 'CONTRACT'] as const;
 export type JobType = (typeof JOB_TYPES)[number];
@@ -16,7 +17,7 @@ export type JobStatus = (typeof JOB_STATUSES)[number];
 export const jobListQuerySchema = paginationSchema.extend({
   pageSize: z.coerce.number().int().min(1).max(50).default(10),
   search: searchSchema,
-  path: z.string().max(80).optional(),
+  path: z.string().max(80).transform(currentPathSlug).optional(),
   type: z.enum(JOB_TYPES).optional(),
   level: z.enum(JOB_LEVELS).optional(),
   workplace: z.enum(JOB_WORKPLACES).optional(),

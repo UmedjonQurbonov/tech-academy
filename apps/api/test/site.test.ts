@@ -60,8 +60,18 @@ it('answers 404 for pages that do not exist and hides private ones from search',
     expect((await open(path).expect(404)).text).toContain('noindex');
   }
   await open('/index.html').expect(301).expect('Location', '/');
-  for (const path of ['/dashboard/courses', '/discover/questions', '/discover/result']) {
+  for (const path of [
+    '/dashboard/courses',
+    '/discover/questions',
+    '/discover/result',
+    '/discover/example',
+  ]) {
     expect((await open(path).expect(200)).text).toContain('noindex');
   }
   expect((await open('/assets/nope.js').expect(404)).type).toBe('application/json');
+});
+
+it('leads from the former address of a career path to the new one', async () => {
+  await open('/paths/cybersecurity').expect(301).expect('Location', '/paths/it-administration');
+  await open('/paths/it-administration').expect(200);
 });

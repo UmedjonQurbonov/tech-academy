@@ -8,7 +8,7 @@ interface SectionNavProps {
 /** Tabs below the header. On narrow screens the row scrolls sideways. */
 export function SectionNav({ label, links }: SectionNavProps) {
   return (
-    <nav aria-label={label} className="overflow-x-auto border-b border-line bg-cream">
+    <nav aria-label={label} className="overflow-x-auto border-b border-line bg-cream print:hidden">
       <div className="container-page">
         <ul className="flex w-max gap-8 pr-5">
           {links.map(({ to, label: text, end }) => (

@@ -31,7 +31,7 @@ const link =
 
 export function Footer() {
   return (
-    <footer className="on-dark bg-ink text-lilac-text">
+    <footer className="print:hidden on-dark bg-ink text-lilac-text">
       <div className="container-page pt-16">
         <div className="grid gap-12 pb-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_1fr_1fr]">
           <div className="sm:col-span-2 lg:col-span-1">

@@ -2,6 +2,7 @@ export * from './api.ts';
 export * from './assessment.ts';
 export * from './auth.ts';
 export * from './bookmarks.ts';
+export * from './career-paths.ts';
 export * from './courses.ts';
 export * from './events.ts';
 export * from './jobs.ts';

@@ -80,7 +80,7 @@ test('an administrator appoints a teacher, who publishes a course', async ({ pag
   await page.getByRole('button', { name: 'Create draft' }).click();
   await expect(page.getByLabel('Career path')).toHaveAccessibleDescription('Choose a career path.');
   await fill(page, { Title: title, Summary: 'A course made by a test.' });
-  await page.getByLabel('Career path').selectOption('Cybersecurity');
+  await page.getByLabel('Career path').selectOption('IT Administration');
   await page.getByRole('button', { name: 'Create draft' }).click();
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
 

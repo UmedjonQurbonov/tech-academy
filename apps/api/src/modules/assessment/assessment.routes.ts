@@ -11,6 +11,10 @@ export function createAssessmentRoutes(assessment: AssessmentService): Router {
     res.json(assessment.questions);
   });
 
+  router.get('/example', async (_req, res) => {
+    res.json(await assessment.example());
+  });
+
   router.post('/preview', async (req, res) => {
     res.json(await assessment.preview(previewSchema.parse(req.body).answers));
   });

@@ -18,8 +18,14 @@ export function PathsSummary() {
               <>
                 <ol className="divide-y divide-line">
                   {latest.paths.map((path) => (
-                    <li key={path.slug} className="py-3 first:pt-0">
+                    <li
+                      key={path.slug}
+                      className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0"
+                    >
                       <TextLink to={`/paths/${path.slug}`}>{path.title}</TextLink>
+                      {path.match !== undefined && (
+                        <span className="mono text-muted">{path.match}% match</span>
+                      )}
                     </li>
                   ))}
                 </ol>
@@ -35,7 +41,7 @@ export function PathsSummary() {
               <p className="mb-6 text-muted">
                 {unfinished
                   ? `You have answered ${answeredCount} of ${questionCount} questions.`
-                  : 'Fifteen short questions show where your strengths are useful.'}
+                  : 'Twenty short questions show where your strengths are useful.'}
               </p>
               <ButtonLink to={unfinished ? '/discover/questions' : '/discover'} variant="secondary">
                 {unfinished ? 'Continue the questions' : 'Discover your strengths'}

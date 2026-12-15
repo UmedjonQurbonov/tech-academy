@@ -39,7 +39,7 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-cream">
+    <header className="sticky top-0 z-40 print:hidden border-b border-line bg-cream">
       <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between gap-x-6 px-4 sm:px-6">
         <Wordmark />
         <button

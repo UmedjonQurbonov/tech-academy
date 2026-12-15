@@ -23,7 +23,7 @@ export const PUBLIC_PAGES = {
   '/discover': {
     title: 'Discover yourself',
     description:
-      'Fifteen short questions about what you enjoy, and digital careers where it is useful. Free, without an account.',
+      'Twenty short questions about how you think and what you enjoy, and digital careers where it is useful. Free, without an account.',
   },
   '/paths': {
     title: 'Career paths',

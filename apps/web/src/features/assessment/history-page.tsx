@@ -20,7 +20,7 @@ function History({
         <p>
           {unfinished
             ? progress
-            : 'Fifteen short questions show which strengths appear in your answers.'}
+            : 'Twenty short questions show your strengths and the career paths where they are useful.'}
         </p>
         <ButtonLink to="/discover/questions">{unfinished ? 'Continue' : 'Start'}</ButtonLink>
       </EmptyState>
@@ -33,7 +33,11 @@ function History({
           <li key={id} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-6">
             <div className="min-w-0">
               <h2 className="text-h4">{formatDate(completedAt)}</h2>
-              <p className="mt-1 text-muted">{paths.map((path) => path.title).join(', ')}</p>
+              <p className="mt-1 text-muted">
+                {paths
+                  .map(({ title, match }) => (match === undefined ? title : `${title} ${match}%`))
+                  .join(', ')}
+              </p>
             </div>
             <TextLink to={resultUrl(id)}>
               See the result<span className="sr-only"> of {formatDate(completedAt)}</span>

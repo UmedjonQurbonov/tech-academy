@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { currentPathSlug } from '@wta/shared';
 import express, { Router } from 'express';
 import { handleNotFound } from '../../middleware/error-handler.ts';
 import type { PageSources } from './page-meta.ts';
@@ -24,6 +25,12 @@ export function createSiteRoutes({ webDist, origin, ...sources }: SiteOptions): 
   // The raw template must not be served under its file name.
   router.get('/index.html', (_req, res) => res.redirect(301, '/'));
   router.use(express.static(webDist, { index: false }));
+
+  router.get('/paths/:slug', (req, res, next) => {
+    const current = currentPathSlug(req.params.slug);
+    if (current === req.params.slug) next();
+    else res.redirect(301, `/paths/${current}`);
+  });
 
   router.get('/{*path}', async (req, res) => {
     const page = await resolvePage(req.path, sources);

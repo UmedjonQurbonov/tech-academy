@@ -36,9 +36,9 @@ export const router = createBrowserRouter([
             'DiscoverPage',
           ),
           page(
-            'discover/questions',
-            () => import('../features/assessment/questions-page.tsx'),
-            'QuestionsPage',
+            'discover/example',
+            () => import('../features/assessment/example-page.tsx'),
+            'ExamplePage',
           ),
           page(
             'discover/result',
@@ -151,6 +151,12 @@ export const router = createBrowserRouter([
           { path: '*', element: <NotFoundPage /> },
         ],
       },
+      // The questions have their own frame without the site menu.
+      page(
+        'discover/questions',
+        () => import('../features/assessment/questions-page.tsx'),
+        'QuestionsPage',
+      ),
       {
         path: 'admin',
         lazy: async () => ({

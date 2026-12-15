@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Paginated } from './api.ts';
 import { paginationSchema, searchSchema } from './api.ts';
+import { currentPathSlug } from './career-paths.ts';
 import { parseVideoUrl } from './video.ts';
 
 export const COURSE_LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'] as const;
@@ -28,7 +29,7 @@ const durations = Object.keys(COURSE_DURATIONS) as [CourseDuration, ...CourseDur
 export const courseListQuerySchema = paginationSchema.extend({
   pageSize: z.coerce.number().int().min(1).max(48).default(12),
   search: searchSchema,
-  path: z.string().max(80).optional(),
+  path: z.string().max(80).transform(currentPathSlug).optional(),
   level: z.enum(COURSE_LEVELS).optional(),
   format: z.enum(COURSE_FORMATS).optional(),
   duration: z.enum(durations).optional(),
@@ -113,6 +114,8 @@ export interface CareerPathDetail extends CareerPathSummary {
   description: string;
   tasks: string[];
   skills: string[];
+  /** Where to begin learning, in order. */
+  steps: string[];
   courses: CourseCard[];
 }
 

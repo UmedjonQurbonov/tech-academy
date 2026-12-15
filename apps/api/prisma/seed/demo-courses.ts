@@ -17,7 +17,7 @@ export const demoCourses: {
   {
     slug: 'demo-first-steps-in-web-development',
     title: 'First Steps in Web Development',
-    path: 'software-development',
+    path: 'frontend-development',
     level: 'BEGINNER',
     format: 'PRACTICE',
     summary: 'Understand how a web page works and build a small one yourself, with no experience.',

@@ -1,7 +1,7 @@
 import type { AssessmentAnswers } from '@wta/shared';
 import { useState } from 'react';
 import { Navigate } from 'react-router';
-import { PageHeader, PageMeta } from '../../components/shared/page.tsx';
+import { PageMeta } from '../../components/shared/page.tsx';
 import { QueryView } from '../../components/shared/query-view.tsx';
 import { ButtonLink } from '../../components/ui/button.tsx';
 import { TextLink } from '../../components/ui/text-link.tsx';
@@ -19,34 +19,41 @@ const isIncomplete = (error: unknown) => error instanceof ApiError && error.code
 function GuestResult({ answers }: { answers: AssessmentAnswers }) {
   const result = useGuestResult(answers);
   if (isIncomplete(result.error)) return <Navigate to="/discover/questions" replace />;
+  if (!result.data) {
+    return (
+      <div className="container-page py-12">
+        <QueryView query={result} lines={10}>
+          {() => null}
+        </QueryView>
+      </div>
+    );
+  }
   return (
-    <QueryView query={result} lines={10}>
-      {(data) => (
-        <ResultView result={data}>
-          <section className="rounded-card bg-lilac p-7 sm:p-10">
-            <h2 className="text-h3">Keep this result</h2>
-            <p className="mt-3 mb-6 max-w-xl">
-              Without an account it disappears when you close this tab. Create one to save it, take
-              the courses and compare results later.
-            </p>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-              <ButtonLink to="/register" state={returnHere}>
-                Create an account
-              </ButtonLink>
-              <span>
-                Already with us?{' '}
-                <TextLink to="/login" state={returnHere}>
-                  Sign in
-                </TextLink>
-              </span>
-            </div>
-          </section>
-          <p>
-            <TextLink to="/discover/questions">Change my answers</TextLink>
-          </p>
-        </ResultView>
-      )}
-    </QueryView>
+    <ResultView
+      result={result.data}
+      actions={
+        <ButtonLink to="/discover/questions" variant="outline">
+          Change my answers
+        </ButtonLink>
+      }
+    >
+      <h2 className="text-h4">Keep this result</h2>
+      <p className="mt-2 mb-6 max-w-2xl text-sm">
+        Without an account it disappears when you close this tab. Create one to save it, take the
+        courses and compare results later.
+      </p>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <ButtonLink to="/register" state={returnHere} variant="dark">
+          Create an account
+        </ButtonLink>
+        <span className="text-sm">
+          Already with us?{' '}
+          <TextLink to="/login" state={returnHere}>
+            Sign in
+          </TextLink>
+        </span>
+      </div>
+    </ResultView>
   );
 }
 
@@ -54,9 +61,11 @@ function SaveResult({ answers }: { answers: AssessmentAnswers }) {
   const saved = useSaveGuestResult(answers);
   if (isIncomplete(saved.error)) return <Navigate to="/discover/questions" replace />;
   return (
-    <QueryView query={saved} lines={10}>
-      {(id) => <Navigate to={resultUrl(id)} replace />}
-    </QueryView>
+    <div className="container-page py-12">
+      <QueryView query={saved} lines={10}>
+        {(id) => <Navigate to={resultUrl(id)} replace />}
+      </QueryView>
+    </div>
   );
 }
 
@@ -65,14 +74,21 @@ export function GuestResultPage() {
   const [answers] = useState(readGuestAnswers);
   if (Object.keys(answers).length === 0) return <Navigate to="/discover" replace />;
   return (
-    <div className="container-page py-12">
+    <>
       <PageMeta title="Your result" />
-      <PageHeader title="Your result" />
-      <QueryView query={session} lines={10}>
-        {({ user }) =>
-          user ? <SaveResult answers={answers} /> : <GuestResult answers={answers} />
-        }
-      </QueryView>
-    </div>
+      {session.data ? (
+        session.data.user ? (
+          <SaveResult answers={answers} />
+        ) : (
+          <GuestResult answers={answers} />
+        )
+      ) : (
+        <div className="container-page py-12">
+          <QueryView query={session} lines={10}>
+            {() => null}
+          </QueryView>
+        </div>
+      )}
+    </>
   );
 }

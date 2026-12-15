@@ -73,6 +73,13 @@ export function useCompleteAttempt(attemptId: string) {
   });
 }
 
+export const useExampleResult = () =>
+  useQuery({
+    queryKey: ['assessment', 'example'],
+    queryFn: () => api<AssessmentResult>('/assessment/example'),
+    staleTime: 10 * 60_000,
+  });
+
 export const useGuestResult = (answers: AssessmentAnswers) =>
   useQuery({
     queryKey: ['assessment', 'preview', answers],

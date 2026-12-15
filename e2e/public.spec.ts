@@ -8,6 +8,7 @@ test('public pages are accessible, titled and fit the screen', async ({ page }) 
     ['/', /^Your Potential/],
     ['/about', /^About the academy/],
     ['/discover', /^Discover yourself/],
+    ['/discover/example', /^Sample result/],
     ['/paths', /^Career paths/],
     ['/paths/data-analytics', /^Data Analytics/],
     ['/courses', /^Courses/],
@@ -64,9 +65,23 @@ test('the catalogue filters, searches and remembers both in the address', async 
   await expect(page.getByRole('link', { name: DEMO })).toBeVisible();
 });
 
+test('a former address of a career path leads to the new one', async ({ page }) => {
+  await page.goto('/paths/software-development');
+  await expect(page).toHaveURL('/paths/frontend-development');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frontend Development');
+});
+
 test('pages fit every screen width', async ({ page }) => {
   test.skip(test.info().project.name === 'mobile', 'The test sets its own widths.');
-  for (const path of ['/', '/courses', '/events', '/career-center', '/paths/data-analytics']) {
+  for (const path of [
+    '/',
+    '/discover',
+    '/discover/example',
+    '/courses',
+    '/events',
+    '/career-center',
+    '/paths/data-analytics',
+  ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByText('Loading')).toHaveCount(0);

@@ -1,5 +1,6 @@
 import type { CareerPathDetail } from '@wta/shared';
-import { useParams } from 'react-router';
+import { currentPathSlug } from '@wta/shared';
+import { Navigate, useParams } from 'react-router';
 import { NotFoundPage } from '../../app/not-found-page.tsx';
 import { Markdown } from '../../components/shared/markdown.tsx';
 import { PageMeta } from '../../components/shared/page.tsx';
@@ -43,6 +44,20 @@ function PathView({ path }: { path: CareerPathDetail }) {
       </section>
 
       <section className="mt-14">
+        <h2 className="text-h3">Where to begin</h2>
+        <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+          {path.steps.map((step, index) => (
+            <li key={step} className="rounded-card border border-line bg-white p-6">
+              <span className="mono text-primary" aria-hidden>
+                0{index + 1}
+              </span>
+              <p className="mt-3 font-semibold">{step}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mt-14">
         <h2 className="mb-6 text-h3">Courses on this path</h2>
         {path.courses.length > 0 ? (
           <CourseGrid courses={path.courses} />
@@ -59,7 +74,9 @@ function PathView({ path }: { path: CareerPathDetail }) {
 
 export function PathPage() {
   const { slug = '' } = useParams();
-  const path = useCareerPath(slug);
+  const current = currentPathSlug(slug);
+  const path = useCareerPath(current);
+  if (current !== slug) return <Navigate to={`/paths/${current}`} replace />;
   if (isNotFound(path.error)) return <NotFoundPage />;
   return (
     <div className="container-page py-12">

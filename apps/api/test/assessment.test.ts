@@ -4,6 +4,7 @@ import type {
   AssessmentQuestion,
   SavedAssessmentResult,
 } from '@wta/shared';
+import { DIMENSIONS } from '@wta/shared';
 import { beforeEach, expect, it } from 'vitest';
 import { createTestApp, signInAs } from './helpers.ts';
 
@@ -27,7 +28,7 @@ const start = async (agent: Agent, given: AssessmentAnswers = {}) =>
 
 it('shows questions without revealing what each option counts towards', () => {
   expect(questions.length).toBeGreaterThan(10);
-  expect(JSON.stringify(questions)).not.toContain('traits');
+  expect(JSON.stringify(questions)).not.toMatch(/points|scale/);
 });
 
 it('gives a guest a result without storing anything', async () => {
@@ -35,7 +36,9 @@ it('gives a guest a result without storing anything', async () => {
   const { body } = await t.agent().post(`${API}/preview`).send({ answers }).expect(200);
   expect(body.paths).toHaveLength(3);
   expect(body.paths[0].reasons.length).toBeGreaterThan(0);
-  expect(body.strengths[0]).toMatchObject({ title: expect.any(String), picks: expect.any(Number) });
+  expect(body.dimensions.map((item: { id: string }) => item.id)).toEqual(DIMENSIONS);
+  expect(body.interests).toHaveLength(5);
+  expect(body.paths[0].steps).toHaveLength(3);
   expect(await t.db.assessmentAttempt.count()).toBe(before);
 
   await t.agent().post(`${API}/preview`).send({ answers: {} }).expect(409);
@@ -140,11 +143,48 @@ it('recommends only published courses on the recommended paths', async () => {
       teacherId: teacher.id,
     },
   });
-  const ids = async () => (await preview()).body.courses.map((course: { id: string }) => course.id);
-  expect(await ids()).not.toContain(id);
+  const recommended = async () => (await preview()).body.paths[0].course;
+  expect(await recommended()).toBeNull();
   await t.db.course.update({
     where: { id },
     data: { status: 'PUBLISHED', publishedAt: new Date() },
   });
-  expect(await ids()).toContain(id);
+  expect(await recommended()).toMatchObject({ id });
+});
+
+it('shows an example calculated like any other result', async () => {
+  const { body } = await t.agent().get(`${API}/example`).expect(200);
+  expect(body.dimensions).toHaveLength(5);
+  expect(body.paths).toHaveLength(3);
+});
+
+it('still opens results of the first version, with paths under their new addresses', async () => {
+  const { agent, id: userId } = await signInAs(t, 'STUDENT');
+  const { id } = await t.db.assessmentAttempt.create({
+    data: {
+      userId,
+      completedAt: new Date(),
+      outcome: {
+        strengths: [{ trait: 'organisation', picks: 4, chances: 9 }],
+        paths: [{ slug: 'software-development', reasons: [{ trait: 'logic', why: 'Why.' }] }],
+      },
+    },
+  });
+  const { body } = await agent.get(`${API}/results/${id}`).expect(200);
+  expect(body).toMatchObject({
+    dimensions: [],
+    strengths: [{ title: 'Organising and planning', picks: 4, chances: 9 }],
+    paths: [
+      {
+        slug: 'frontend-development',
+        title: 'Frontend Development',
+        reasons: [{ title: 'Logical thinking', text: 'Why.' }],
+      },
+    ],
+  });
+  expect(body.paths[0]).not.toHaveProperty('match');
+  const overview = (await agent.get(`${API}/results`).expect(200)).body as AssessmentOverview;
+  expect(overview.history[0]?.paths).toEqual([
+    { slug: 'frontend-development', title: 'Frontend Development' },
+  ]);
 });

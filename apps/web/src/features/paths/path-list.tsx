@@ -14,6 +14,7 @@ const spans = { 1: '', 2: 'lg:col-span-2', 3: 'lg:col-span-3', 4: 'lg:col-span-4
 
 /** A few cards stand out to give the grid a rhythm. */
 const tones: Record<string, { card: string; body: string; link?: string }> = {
+  'product-management': { card: 'border-line bg-lilac/40', body: 'text-ink', link: 'text-ink' },
   'ux-ui-design': { card: 'border-line bg-lilac/50', body: 'text-ink', link: 'text-ink' },
   'data-analytics': {
     card: 'on-dark border-ink bg-ink text-white',
@@ -44,7 +45,9 @@ export function PathList({ paths, headingLevel: Heading }: PathListProps) {
             className={`relative flex flex-col rounded-card border p-6 transition-colors hover:border-primary ${spans[span]} ${tone.card}`}
           >
             {wide ? (
-              <span className="flex size-11 items-center justify-center rounded-control bg-lilac text-ink">
+              <span
+                className={`flex size-11 items-center justify-center rounded-control text-ink ${tone.link ? 'bg-white' : 'bg-lilac'}`}
+              >
                 <Icon name={pathIcon(slug)} className="size-[1.375rem]" />
               </span>
             ) : (

@@ -18,6 +18,7 @@ export const createCareerPathsRepository = (db: Db) => ({
         description: true,
         tasks: true,
         skills: true,
+        steps: true,
         courses: {
           where: { status: 'PUBLISHED' },
           select: courseCardSelect,

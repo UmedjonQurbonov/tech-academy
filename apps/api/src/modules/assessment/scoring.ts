@@ -1,24 +1,27 @@
-import type { AssessmentAnswers, Trait } from '@wta/shared';
-import { TRAITS } from '@wta/shared';
+import type { AssessmentAnswers } from '@wta/shared';
+import { ASSESSMENT_SCALES } from '@wta/shared';
 import { z } from 'zod';
 import type { PathProfile } from './profiles.ts';
 import { pathProfiles } from './profiles.ts';
 import type { Question } from './questionnaire.ts';
 import { questions } from './questionnaire.ts';
 
-const STRENGTHS = 5;
 const PATHS = 3;
-const REASONS = 3;
+const REASONS = 2;
 
-/** Stored with a completed attempt. Trait and path titles are looked up when it is shown. */
+const percent = z.number().int().min(0).max(100);
+
+/** Stored with a completed attempt. Titles and texts are looked up when it is shown. */
 export const outcomeSchema = z.object({
-  strengths: z.array(
-    z.object({ trait: z.enum(TRAITS), picks: z.number().int(), chances: z.number().int() }),
-  ),
+  version: z.literal(2),
+  /** One per scale, in the order of ASSESSMENT_SCALES. */
+  scores: z.array(z.object({ scale: z.enum(ASSESSMENT_SCALES), score: percent })),
+  /** Best match first. */
   paths: z.array(
     z.object({
       slug: z.string(),
-      reasons: z.array(z.object({ trait: z.enum(TRAITS), why: z.string() })),
+      match: percent,
+      reasons: z.array(z.object({ scale: z.enum(ASSESSMENT_SCALES), why: z.string() })),
     }),
   ),
 });
@@ -39,49 +42,49 @@ export const knownAnswers = (answers: AssessmentAnswers): AssessmentAnswers =>
 export const isComplete = (answers: AssessmentAnswers) =>
   questions.every((question) => chosenOption(question, answers));
 
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+
 /**
- * 1. A trait's score is the share of questions offering it in which it was chosen (0 to 1), so
- *    traits that are offered more often have no advantage.
- * 2. A path's score is the average of its traits' scores, weighted by its profile.
- * 3. The reasons are the path's traits that added most to its score.
+ * 1. A scale's score is the points of the chosen answers as a percentage of the most points its
+ *    questions can give.
+ * 2. A path's match is the average of its scales' scores, weighted by its profile.
+ * 3. The reasons are the path's scales that added most to its match.
  *
- * Sorting is stable: equal scores keep the order of TRAITS and pathProfiles.
+ * Sorting is stable: equal matches keep the order of pathProfiles.
  */
 export function evaluate(answers: AssessmentAnswers): Outcome {
-  const scores = TRAITS.map((trait) => {
-    const offering = questions.filter((q) => q.options.some((o) => o.traits.includes(trait)));
-    const chances = offering.length;
-    const picks = offering.filter((q) => chosenOption(q, answers)?.traits.includes(trait)).length;
-    return { trait, picks, chances, score: chances === 0 ? 0 : picks / chances };
+  const scores = ASSESSMENT_SCALES.map((scale) => {
+    const own = questions.filter((question) => question.scale === scale);
+    const points = sum(own.map((question) => chosenOption(question, answers)?.points ?? 0));
+    const most = sum(own.map(({ options }) => Math.max(...options.map((o) => o.points))));
+    return { scale, score: Math.round((points / most) * 100) };
   });
-  const scoreOf = (trait: Trait) => scores.find((s) => s.trait === trait)?.score ?? 0;
 
-  const rankPath = ({ slug, traits }: PathProfile) => {
-    const parts = traits.map(({ trait, weight, why }) => ({
-      trait,
+  const rankPath = ({ slug, scales }: PathProfile) => {
+    const parts = scales.map(({ scale, weight, why }) => ({
+      scale,
       why,
-      points: weight * scoreOf(trait),
+      points: weight * (scores.find((item) => item.scale === scale)?.score ?? 0),
     }));
-    const points = parts.reduce((sum, part) => sum + part.points, 0);
-    const weights = traits.reduce((sum, { weight }) => sum + weight, 0);
-    const reasons = parts
-      .filter((part) => part.points > 0)
-      .sort((a, b) => b.points - a.points)
-      .slice(0, REASONS)
-      .map(({ trait, why }) => ({ trait, why }));
-    return { slug, score: points / weights, reasons };
+    return {
+      slug,
+      match: Math.round(
+        sum(parts.map((part) => part.points)) / sum(scales.map(({ weight }) => weight)),
+      ),
+      reasons: parts
+        .filter((part) => part.points > 0)
+        .sort((a, b) => b.points - a.points)
+        .slice(0, REASONS)
+        .map(({ scale, why }) => ({ scale, why })),
+    };
   };
 
   return {
-    strengths: scores
-      .filter(({ picks }) => picks > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, STRENGTHS)
-      .map(({ trait, picks, chances }) => ({ trait, picks, chances })),
+    version: 2,
+    scores,
     paths: pathProfiles
       .map(rankPath)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, PATHS)
-      .map(({ slug, reasons }) => ({ slug, reasons })),
+      .sort((a, b) => b.match - a.match)
+      .slice(0, PATHS),
   };
 }

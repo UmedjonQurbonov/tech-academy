@@ -5,23 +5,33 @@ import type {
   AssessmentOverview,
   AssessmentQuestion,
   AssessmentResult,
+  AssessmentScale,
+  RecommendedPath,
   SavedAssessmentResult,
 } from '@wta/shared';
+import { DIMENSIONS, INTERESTS } from '@wta/shared';
 import { conflict, notFound } from '../../lib/errors.ts';
 import { toCourseCard } from '../courses/course.mapper.ts';
 import type { AssessmentRepository } from './assessment.repository.ts';
 import { toAnswerRows } from './assessment.repository.ts';
-import { traitTexts } from './profiles.ts';
+import { exampleAnswers } from './example.ts';
+import type { FirstVersionOutcome } from './first-version.ts';
+import { isCurrent, storedOutcomeSchema, traitTitle } from './first-version.ts';
+import { scaleTexts } from './profiles.ts';
 import { questions } from './questionnaire.ts';
 import type { Outcome } from './scoring.ts';
-import { evaluate, isComplete, knownAnswers, outcomeSchema } from './scoring.ts';
+import { evaluate, isComplete, knownAnswers } from './scoring.ts';
+
+/** From here on a score is described as high. */
+const HIGH_SCORE = 60;
 
 const fromRows = (rows: AnswerInput[]): AssessmentAnswers =>
   knownAnswers(Object.fromEntries(rows.map((row) => [row.questionId, row.optionId])));
 
-/** The traits behind each option stay out, so that people answer for themselves, not for a score. */
-const publicQuestions: AssessmentQuestion[] = questions.map(({ id, text, options }) => ({
+/** The points behind each option stay out, so that people answer for themselves, not for a score. */
+const publicQuestions: AssessmentQuestion[] = questions.map(({ id, section, text, options }) => ({
   id,
+  section,
   text,
   options: options.map((option) => ({ id: option.id, text: option.text })),
 }));
@@ -32,24 +42,56 @@ function requireComplete(answers: AssessmentAnswers) {
   }
 }
 
+const toScores = <Id extends AssessmentScale>(ids: readonly Id[], scores: Outcome['scores']) =>
+  ids.map((id) => {
+    const score = scores.find((item) => item.scale === id)?.score ?? 0;
+    const { title, high, low } = scaleTexts[id];
+    return { id, title, text: score >= HIGH_SCORE ? high : low, score };
+  });
+
 export function createAssessmentService(repository: AssessmentRepository) {
-  async function present({ strengths, paths }: Outcome): Promise<AssessmentResult> {
-    const found = await repository.findPaths(paths.map((path) => path.slug));
-    // In the order of the recommendation. A path removed from the site since then is left out.
-    const recommended = paths.flatMap(({ slug, reasons }) => {
-      const path = found.find((item) => item.slug === slug);
-      return path ? [{ ...path, reasons }] : [];
+  /** Looks up the paths in the order given. A path removed from the site since is left out. */
+  async function presentPaths(
+    items: Pick<RecommendedPath, 'slug' | 'match' | 'reasons'>[],
+  ): Promise<RecommendedPath[]> {
+    const found = await repository.findPaths(items.map((item) => item.slug));
+    return items.flatMap((item) => {
+      const path = found.find(({ slug }) => slug === item.slug);
+      if (!path) return [];
+      const { courses, ...texts } = path;
+      const [course] = courses;
+      return [{ ...texts, ...item, course: course ? toCourseCard(course) : null }];
     });
+  }
+
+  async function present(outcome: Outcome | FirstVersionOutcome): Promise<AssessmentResult> {
+    if (!isCurrent(outcome)) {
+      return {
+        dimensions: [],
+        interests: [],
+        strengths: outcome.strengths.map(({ trait, ...counts }) => ({
+          title: traitTitle(trait),
+          ...counts,
+        })),
+        paths: await presentPaths(
+          outcome.paths.map(({ slug, reasons }) => ({
+            slug,
+            reasons: reasons.map(({ trait, why }) => ({ title: traitTitle(trait), text: why })),
+          })),
+        ),
+      };
+    }
     return {
-      strengths: strengths.map((item) => ({ ...item, ...traitTexts[item.trait] })),
-      paths: recommended.map(({ slug, title, summary, skills, reasons }) => ({
-        slug,
-        title,
-        summary,
-        skills,
-        reasons: reasons.map(({ trait, why }) => ({ title: traitTexts[trait].title, text: why })),
-      })),
-      courses: recommended.flatMap((path) => path.courses.map(toCourseCard)),
+      dimensions: toScores(DIMENSIONS, outcome.scores),
+      interests: toScores(INTERESTS, outcome.scores),
+      strengths: [],
+      paths: await presentPaths(
+        outcome.paths.map(({ slug, match, reasons }) => ({
+          slug,
+          match,
+          reasons: reasons.map(({ scale, why }) => ({ title: scaleTexts[scale].title, text: why })),
+        })),
+      ),
     };
   }
 
@@ -88,13 +130,15 @@ export function createAssessmentService(repository: AssessmentRepository) {
       return present(evaluate(answers));
     },
 
+    example: (): Promise<AssessmentResult> => present(evaluate(exampleAnswers)),
+
     async getResult(userId: string, attemptId: string): Promise<SavedAssessmentResult> {
       const attempt = await repository.findCompleted(userId, attemptId);
       if (!attempt?.completedAt) throw notFound('Result');
       return {
         id: attempt.id,
         completedAt: attempt.completedAt.toISOString(),
-        ...(await present(outcomeSchema.parse(attempt.outcome))),
+        ...(await present(storedOutcomeSchema.parse(attempt.outcome))),
       };
     },
 
@@ -106,15 +150,27 @@ export function createAssessmentService(repository: AssessmentRepository) {
       const history = completed.map(({ id, completedAt, outcome }) => ({
         id,
         completedAt: completedAt?.toISOString() ?? '',
-        slugs: outcomeSchema.parse(outcome).paths.map((path) => path.slug),
+        paths: storedOutcomeSchema.parse(outcome).paths.map((path) => ({
+          slug: path.slug,
+          match: 'match' in path ? path.match : undefined,
+        })),
       }));
-      const titles = await repository.findPathTitles([...new Set(history.flatMap((h) => h.slugs))]);
+      const slugs = history.flatMap((item) => item.paths.map((path) => path.slug));
+      const titles = new Map(
+        (await repository.findPathTitles([...new Set(slugs)])).map((path) => [
+          path.slug,
+          path.title,
+        ]),
+      );
       return {
         questionCount: questions.length,
         answeredCount: unfinished ? Object.keys(fromRows(unfinished.answers)).length : 0,
-        history: history.map(({ slugs, ...item }) => ({
+        history: history.map((item) => ({
           ...item,
-          paths: slugs.flatMap((slug) => titles.filter((path) => path.slug === slug)),
+          paths: item.paths.flatMap((path) => {
+            const title = titles.get(path.slug);
+            return title ? [{ ...path, title }] : [];
+          }),
         })),
       };
     },

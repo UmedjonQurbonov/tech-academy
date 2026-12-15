@@ -1,5 +1,5 @@
 import type { CourseSort } from '@wta/shared';
-import { COURSE_FORMATS, COURSE_LEVELS, PUBLIC_PAGES } from '@wta/shared';
+import { COURSE_FORMATS, COURSE_LEVELS, currentPathSlug, PUBLIC_PAGES } from '@wta/shared';
 import { Icon } from '../../components/ui/icon.tsx';
 import { EmptyState } from '../../components/shared/empty-state.tsx';
 import { Lines } from '../../components/shared/lines.tsx';
@@ -57,7 +57,7 @@ export function CatalogPage() {
           label="Career path"
           all={text.programs.all}
           options={(paths.data ?? []).map((path) => ({ value: path.slug, label: path.title }))}
-          value={params.get('path') ?? ''}
+          value={currentPathSlug(params.get('path') ?? '')}
           onChange={(value) => filters.set('path', value)}
         />
         <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_repeat(4,1fr)]">

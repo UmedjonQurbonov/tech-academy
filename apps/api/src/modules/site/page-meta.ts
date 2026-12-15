@@ -41,7 +41,7 @@ async function unlessMissing(load: () => Promise<PageInfo>): Promise<ResolvedPag
 export async function resolvePage(path: string, sources: PageSources): Promise<ResolvedPage> {
   const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
   if (isPublicPage(clean)) return { status: 200, info: PUBLIC_PAGES[clean] };
-  if (/^\/((dashboard|admin)(\/|$)|discover\/(questions|result)$)/.test(clean))
+  if (/^\/((dashboard|admin)(\/|$)|discover\/(questions|result|example)$)/.test(clean))
     return { status: 200 };
   const { courses, careerPaths, events, jobs } = sources;
   const sections = new Map<string | undefined, (slug: string) => Promise<PageContent>>([
