@@ -12,7 +12,8 @@
     "db:deploy": "prisma migrate deploy",
     "admin:create": "tsx scripts/create-admin.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",

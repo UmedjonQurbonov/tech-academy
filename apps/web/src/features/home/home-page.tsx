@@ -1,6 +1,14 @@
+import { PUBLIC_PAGES } from '@wta/shared';
 import { PageMeta } from '../../components/shared/page.tsx';
+import { QueryView } from '../../components/shared/query-view.tsx';
 import { ButtonLink } from '../../components/ui/button.tsx';
+import { TextLink } from '../../components/ui/text-link.tsx';
 import { useSession } from '../auth/session.ts';
+import { CourseGrid } from '../courses/course-card.tsx';
+import { useCareerPaths, useCourses } from '../courses/queries.ts';
+import { PathList } from '../paths/path-list.tsx';
+
+const latestCourses = new URLSearchParams({ pageSize: '3' });
 
 const principles = [
   {
@@ -13,7 +21,7 @@ const principles = [
   },
   {
     title: 'You choose the pace',
-    text: 'Change direction, pause or go deeper. Suggestions come with reasons, and the decision is yours.',
+    text: 'Change direction, pause or go deeper. Your progress waits for you.',
   },
 ];
 
@@ -32,12 +40,12 @@ function PathsIllustration() {
 
 export function HomePage() {
   const signedIn = Boolean(useSession().data?.user);
+  const paths = useCareerPaths();
+  const courses = useCourses(latestCourses);
+
   return (
     <>
-      <PageMeta
-        title="Your Potential. Your Path. Your Future"
-        description="An academy that helps women explore their strengths, choose a digital career path and learn at their own pace."
-      />
+      <PageMeta {...PUBLIC_PAGES['/']} />
       <section className="container-page grid items-center gap-12 py-14 lg:grid-cols-[1.35fr_1fr] lg:gap-20 lg:py-24">
         <div>
           <h1 className="text-5xl font-medium sm:text-6xl xl:text-7xl">
@@ -49,12 +57,11 @@ export function HomePage() {
             Women in Tech Academy helps you find your own place in the digital world: understand
             what suits you, learn the skills and take the next step with support.
           </p>
-          <div className="mt-9">
-            {signedIn ? (
-              <ButtonLink to="/dashboard">Go to your dashboard</ButtonLink>
-            ) : (
-              <ButtonLink to="/register">Create your account</ButtonLink>
-            )}
+          <div className="mt-9 flex flex-wrap gap-3">
+            <ButtonLink to="/paths">Explore career paths</ButtonLink>
+            <ButtonLink to="/courses" variant="secondary">
+              Browse courses
+            </ButtonLink>
           </div>
         </div>
         <PathsIllustration />
@@ -62,9 +69,14 @@ export function HomePage() {
 
       <section className="border-t border-line bg-white">
         <div className="container-page grid gap-12 py-16 lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:py-24">
-          <h2 className="text-3xl font-medium sm:text-4xl">
-            A path that fits you, not a mould to fit into
-          </h2>
+          <div>
+            <h2 className="text-3xl font-medium sm:text-4xl">
+              A path that fits you, not a mould to fit into
+            </h2>
+            <p className="mt-6">
+              <TextLink to="/about">About the academy</TextLink>
+            </p>
+          </div>
           <dl className="divide-y divide-line">
             {principles.map(({ title, text }) => (
               <div key={title} className="py-6 first:pt-0 last:pb-0">
@@ -76,13 +88,43 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="bg-lavender">
-        <div className="container-page py-16">
-          <h2 className="text-3xl font-medium">We are opening step by step</h2>
-          <p className="mt-4 max-w-2xl">
-            Accounts and profiles are open today. Courses come next, followed by the career
-            assessment. Each part appears here once it is ready to use.
+      <section className="container-page py-16 lg:py-24">
+        <h2 className="text-3xl font-medium sm:text-4xl">Which of these sounds like you?</h2>
+        <p className="mt-4 mb-10 max-w-2xl text-muted">
+          Some paths are technical, others are about people, words, images or order.
+        </p>
+        <QueryView query={paths} lines={8}>
+          {(items) => <PathList paths={items} headingLevel="h3" />}
+        </QueryView>
+      </section>
+
+      {/* Without published courses there is nothing to preview, so the section stays out. */}
+      {!(courses.isSuccess && courses.data.total === 0) && (
+        <section className="bg-lavender/60">
+          <div className="container-page py-16 lg:py-24">
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <h2 className="text-3xl font-medium sm:text-4xl">Begin with a small step</h2>
+              <TextLink to="/courses">See all courses</TextLink>
+            </div>
+            <QueryView query={courses} lines={6}>
+              {(data) => <CourseGrid courses={data.items} />}
+            </QueryView>
+          </div>
+        </section>
+      )}
+
+      <section className="on-dark bg-plum text-lavender">
+        <div className="container-page py-16 text-center lg:py-24">
+          <h2 className="text-3xl font-medium text-white sm:text-5xl">
+            You do not need to have it all figured out
+          </h2>
+          <p className="mx-auto mt-5 mb-9 max-w-xl">
+            Start with one lesson and see how it feels. The rest of the path shows itself on the
+            way.
           </p>
+          <ButtonLink to={signedIn ? '/dashboard' : '/register'} variant="light">
+            {signedIn ? 'Go to your dashboard' : 'Create your account'}
+          </ButtonLink>
         </div>
       </section>
     </>

@@ -16,7 +16,7 @@ const isErrorBody = (body: unknown): body is ApiErrorBody =>
 
 export async function api<T>(
   path: string,
-  options: { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown } = {},
+  options: { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown } = {},
 ): Promise<T> {
   const { method = 'GET', body } = options;
   let response: Response;
@@ -43,3 +43,6 @@ export async function api<T>(
   }
   return data as T;
 }
+
+export const isNotFound = (error: unknown) =>
+  error instanceof ApiError && error.code === 'NOT_FOUND';

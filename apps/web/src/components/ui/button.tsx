@@ -10,6 +10,7 @@ const variants = {
   primary: 'bg-violet text-white hover:bg-violet-dark',
   secondary: 'border border-field bg-white text-plum hover:bg-lavender/50',
   light: 'bg-lavender text-plum hover:bg-white',
+  danger: 'bg-danger text-white hover:bg-plum',
 };
 
 type Variant = keyof typeof variants;

@@ -16,7 +16,11 @@ export function useSessionMutation<T>(method: 'POST' | 'PATCH', path: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: T) => api<SessionResponse>(path, { method, body }),
-    onSuccess: (session) => queryClient.setQueryData(SESSION_KEY, session),
+    onSuccess: (session) => {
+      queryClient.setQueryData(SESSION_KEY, session);
+      // Course pages say whether this visitor is enrolled.
+      void queryClient.invalidateQueries({ queryKey: ['courses'] });
+    },
   });
 }
 
@@ -26,8 +30,9 @@ export function useLogout() {
   return useMutation({
     mutationFn: () => api('/auth/logout', { method: 'POST' }),
     onSuccess: async () => {
-      // Leave the protected page first, or its guard would redirect to the login form.
-      await navigate('/');
+      // Leave the protected page first. Without flushSync its guard could still be on screen when
+      // the session is cleared, and would send the next person who logs in back to this page.
+      await navigate('/', { flushSync: true });
       // Drop everything cached so the next person on this device sees none of it.
       queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] });
       queryClient.setQueryData(SESSION_KEY, { user: null });

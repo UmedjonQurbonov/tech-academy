@@ -1,7 +1,7 @@
 import type { UserRole } from '@wta/shared';
 import { USER_ROLES } from '@wta/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createTestApp, PASSWORD, uniqueEmail } from './helpers.ts';
+import { createTestApp, signInAs as signIn } from './helpers.ts';
 
 let t: ReturnType<typeof createTestApp>;
 beforeEach(() => {
@@ -9,16 +9,7 @@ beforeEach(() => {
   return () => t.db.$disconnect();
 });
 
-async function signInAs(role: UserRole) {
-  const email = uniqueEmail();
-  const agent = t.agent();
-  await agent
-    .post('/api/v1/auth/register')
-    .send({ displayName: 'Test User', email, password: PASSWORD })
-    .expect(201);
-  await t.db.user.update({ where: { email }, data: { role } });
-  return { agent, email };
-}
+const signInAs = (role: UserRole) => signIn(t, role);
 
 describe('GET /admin/users', () => {
   it('rejects guests with 401', async () => {
@@ -84,5 +75,53 @@ describe('PATCH /me/profile', () => {
       .send({ displayName: '', bio: 'x'.repeat(501) })
       .expect(400);
     expect(Object.keys(body.error.fields).sort()).toEqual(['bio', 'displayName']);
+  });
+});
+
+describe('PATCH /admin/users/:id', () => {
+  const change = (agent: Awaited<ReturnType<typeof signInAs>>['agent'], id: string, body: object) =>
+    agent.patch(`/api/v1/admin/users/${id}`).send(body);
+
+  it('lets an administrator change a role, and nobody else', async () => {
+    const admin = await signInAs('ADMIN');
+    const user = await signInAs('STUDENT');
+    const teacher = await signInAs('TEACHER');
+    const body = { role: 'TEACHER', status: 'ACTIVE' };
+    await change(user.agent, user.id, body).expect(403);
+    await change(teacher.agent, user.id, body).expect(403);
+    const response = await change(admin.agent, user.id, body).expect(200);
+    expect(response.body).toMatchObject({ id: user.id, role: 'TEACHER' });
+    await change(admin.agent, 'not-an-id', body).expect(404);
+    await change(admin.agent, user.id, { role: 'OWNER', status: 'ACTIVE' }).expect(400);
+  });
+
+  it('suspension ends sessions for good', async () => {
+    const admin = await signInAs('ADMIN');
+    const user = await signInAs('STUDENT');
+    await change(admin.agent, user.id, { role: 'STUDENT', status: 'SUSPENDED' }).expect(200);
+    await change(admin.agent, user.id, { role: 'STUDENT', status: 'ACTIVE' }).expect(200);
+    expect((await user.agent.get('/api/v1/auth/me')).body.user).toBeNull();
+  });
+
+  it('never leaves the academy without an administrator', async () => {
+    const one = await signInAs('ADMIN');
+    const two = await signInAs('ADMIN');
+    const body = { role: 'STUDENT', status: 'ACTIVE' };
+    await change(one.agent, one.id, body).expect(409);
+    const results = await Promise.all([
+      change(one.agent, two.id, body),
+      change(two.agent, one.id, body),
+    ]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 403]);
+  });
+
+  it('filters by search, role and status', async () => {
+    const admin = await signInAs('ADMIN');
+    const user = await signInAs('MODERATOR');
+    const find = async (query: string) =>
+      (await admin.agent.get(`/api/v1/admin/users?search=${user.email}${query}`)).body.total;
+    expect(await find('&role=MODERATOR&status=ACTIVE')).toBe(1);
+    expect(await find('&role=STUDENT')).toBe(0);
+    expect(await find('&status=SUSPENDED')).toBe(0);
   });
 });

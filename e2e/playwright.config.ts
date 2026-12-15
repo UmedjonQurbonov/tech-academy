@@ -24,7 +24,8 @@ export default defineConfig({
   webServer: [
     {
       name: 'api',
-      command: 'npx tsx scripts/prepare-test-db.ts --run && npx tsx src/server.ts',
+      command:
+        'npx tsx scripts/prepare-test-db.ts --run && npx tsx scripts/seed.ts --demo && npx tsx src/server.ts',
       cwd: '../apps/api',
       url: `http://127.0.0.1:${API_PORT}/api/v1/health`,
       env: {

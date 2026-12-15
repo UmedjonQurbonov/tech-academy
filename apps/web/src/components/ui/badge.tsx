@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react';
 
-const tones = { neutral: 'bg-lavender text-plum', danger: 'bg-danger-soft text-danger' };
+const tones = {
+  neutral: 'bg-lavender text-plum',
+  danger: 'bg-danger-soft text-danger',
+  success: 'bg-success-soft text-success',
+};
 
 export function Badge({
   tone = 'neutral',

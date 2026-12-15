@@ -65,3 +65,61 @@
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 4vw, 2.5rem);
 }
+
+@layer components {
+  .prose-academy {
+    max-width: 44rem;
+
+    > * + * {
+      margin-top: 1.1rem;
+    }
+
+    h3,
+    h4,
+    h5 {
+      @apply mt-9 font-serif text-2xl font-medium first:mt-0;
+    }
+
+    h4,
+    h5 {
+      @apply text-xl;
+    }
+
+    ul,
+    ol {
+      @apply space-y-2 pl-6;
+    }
+
+    ul {
+      @apply list-disc marker:text-rose;
+    }
+
+    ol {
+      @apply list-decimal marker:font-semibold marker:text-violet;
+    }
+
+    a {
+      @apply font-medium text-violet underline underline-offset-4 hover:text-plum;
+    }
+
+    strong {
+      @apply font-semibold;
+    }
+
+    blockquote {
+      @apply bg-lavender/50 px-5 py-4 font-serif text-lg italic;
+    }
+
+    code {
+      @apply rounded bg-lavender/70 px-1.5 py-0.5 text-[0.9em];
+    }
+
+    pre {
+      @apply overflow-x-auto rounded-control bg-plum p-5 text-sm leading-relaxed text-lavender;
+
+      code {
+        @apply bg-transparent p-0 text-inherit;
+      }
+    }
+  }
+}

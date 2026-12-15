@@ -1,10 +1,11 @@
+import { pageTitle } from '@wta/shared';
 import type { ReactNode } from 'react';
 
 /** Sets the document title and description. React moves both tags into <head>. */
 export function PageMeta({ title, description }: { title: string; description?: string }) {
   return (
     <>
-      <title>{`${title} | Women in Tech Academy`}</title>
+      <title>{pageTitle(title)}</title>
       {description && <meta name="description" content={description} />}
     </>
   );

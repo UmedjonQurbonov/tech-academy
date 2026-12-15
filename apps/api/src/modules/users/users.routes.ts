@@ -1,6 +1,7 @@
 import type { SessionResponse } from '@wta/shared';
-import { paginationSchema, updateProfileSchema } from '@wta/shared';
+import { updateProfileSchema, updateUserAccessSchema, userListQuerySchema } from '@wta/shared';
 import { Router } from 'express';
+import { idParam } from '../../lib/params.ts';
 import { currentUser, requireAuth, requireRole } from '../../middleware/auth.ts';
 import type { UsersService } from './users.service.ts';
 
@@ -23,8 +24,13 @@ export function createAdminUserRoutes(users: UsersService): Router {
   router.use(requireRole('ADMIN'));
 
   router.get('/', async (req, res) => {
-    const { page, pageSize } = paginationSchema.parse(req.query);
-    res.json(await users.listUsers(page, pageSize));
+    res.json(await users.listUsers(userListQuerySchema.parse(req.query)));
+  });
+
+  router.patch('/:id', async (req, res) => {
+    const input = updateUserAccessSchema.parse(req.body);
+    const userId = idParam(req.params.id, 'User');
+    res.json(await users.updateAccess(currentUser(res).id, userId, input));
   });
 
   return router;

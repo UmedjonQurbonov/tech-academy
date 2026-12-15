@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { paginationSchema, searchSchema } from './api.ts';
 
 /** A guest is a visitor without a session, so it is not a stored role. */
 export const USER_ROLES = ['STUDENT', 'TEACHER', 'MODERATOR', 'ADMIN'] as const;
@@ -31,3 +32,16 @@ export interface AdminUserListItem {
   status: UserStatus;
   createdAt: string;
 }
+
+export const userListQuerySchema = paginationSchema.extend({
+  search: searchSchema,
+  role: z.enum(USER_ROLES).optional(),
+  status: z.enum(USER_STATUSES).optional(),
+});
+export type UserListQuery = z.infer<typeof userListQuerySchema>;
+
+export const updateUserAccessSchema = z.object({
+  role: z.enum(USER_ROLES),
+  status: z.enum(USER_STATUSES),
+});
+export type UpdateUserAccessInput = z.infer<typeof updateUserAccessSchema>;

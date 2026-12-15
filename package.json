@@ -26,7 +26,8 @@
     "test": "npm run test -w @wta/shared && npm run test -w @wta/api",
     "test:e2e": "playwright test -c e2e",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
-    "postinstall": "npm run db:generate"
+    "postinstall": "npm run db:generate",
+    "db:seed": "npm run db:seed -w @wta/api --"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

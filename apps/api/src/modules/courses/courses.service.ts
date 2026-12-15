@@ -1,0 +1,82 @@
+import type {
+  CourseCard,
+  CourseDetail,
+  CourseListQuery,
+  CourseProgress,
+  LearningCourse,
+  LessonContent,
+  Paginated,
+} from '@wta/shared';
+import { notFound } from '../../lib/errors.ts';
+import type { CatalogRepository } from './catalog.repository.ts';
+import { toCourseCard } from './course.mapper.ts';
+import type { LearningRepository } from './learning.repository.ts';
+import { summariseProgress } from './progress.ts';
+
+const lessonIds = (progress: { lessonId: string }[]) => new Set(progress.map((p) => p.lessonId));
+
+export const createCoursesService = (catalog: CatalogRepository, learning: LearningRepository) => ({
+  async list(query: CourseListQuery): Promise<Paginated<CourseCard>> {
+    const [courses, total] = await catalog.listPublished(query);
+    return { items: courses.map(toCourseCard), page: query.page, pageSize: query.pageSize, total };
+  },
+
+  async getPublished(slug: string, userId: string | undefined): Promise<CourseDetail> {
+    const course = await catalog.findPublished(slug);
+    if (!course) throw notFound('Course');
+    const { description, outcomes, modules, ...card } = course;
+    return {
+      ...toCourseCard(card),
+      description,
+      outcomes,
+      // A module being prepared by the teacher has nothing to show yet.
+      modules: modules.filter((module) => module.lessons.length > 0),
+      enrolled: userId !== undefined && (await learning.isEnrolled(userId, course.id)),
+    };
+  },
+
+  async enroll(userId: string, courseId: string): Promise<void> {
+    if (!(await learning.findPublishedCourse(courseId))) throw notFound('Course');
+    await learning.enroll(userId, courseId);
+  },
+
+  async listMine(userId: string): Promise<CourseProgress[]> {
+    const enrollments = await learning.listEnrollments(userId);
+    return enrollments.map(({ course: { modules, ...card }, progress }) => ({
+      course: toCourseCard(card),
+      ...summariseProgress({ modules }, lessonIds(progress)),
+    }));
+  },
+
+  /** Also works for archived courses: closing enrollment must not lock current students out. */
+  async getLearning(userId: string, courseId: string): Promise<LearningCourse> {
+    const enrollment = await learning.findEnrollment(userId, courseId);
+    if (!enrollment) throw notFound('Course');
+    const { course, progress } = enrollment;
+    const completedIds = lessonIds(progress);
+    return {
+      ...course,
+      ...summariseProgress(course, completedIds),
+      modules: course.modules
+        .filter((module) => module.lessons.length > 0)
+        .map((module) => ({
+          ...module,
+          lessons: module.lessons.map((l) => ({ ...l, completed: completedIds.has(l.id) })),
+        })),
+    };
+  },
+
+  async getLesson(userId: string, courseId: string, lessonId: string): Promise<LessonContent> {
+    const lesson = await learning.findLesson(userId, courseId, lessonId);
+    if (!lesson) throw notFound('Lesson');
+    return { ...lesson, videoUrl: lesson.videoUrl ?? '' };
+  },
+
+  async setLessonCompleted(userId: string, lessonId: string, completed: boolean): Promise<void> {
+    const enrollment = await learning.findEnrollmentByLesson(userId, lessonId);
+    if (!enrollment) throw notFound('Lesson');
+    await learning.setCompleted(enrollment.id, lessonId, completed);
+  },
+});
+
+export type CoursesService = ReturnType<typeof createCoursesService>;

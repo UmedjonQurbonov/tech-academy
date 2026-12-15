@@ -9,6 +9,7 @@ export const ERROR_CODES = [
   'ACCOUNT_SUSPENDED',
   'FORBIDDEN',
   'NOT_FOUND',
+  'CONFLICT',
   'EMAIL_TAKEN',
   'RATE_LIMITED',
   'INTERNAL_ERROR',
@@ -38,3 +39,10 @@ export const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).max(100_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
 });
+
+export const searchSchema = z
+  .string()
+  .trim()
+  .max(100)
+  .optional()
+  .transform((value) => value || undefined);

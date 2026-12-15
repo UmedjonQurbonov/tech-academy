@@ -2,7 +2,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { useId, useState } from 'react';
 
-const control =
+export const control =
   'w-full rounded-control border border-field bg-white px-3.5 py-2.5 text-base ' +
   'aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger';
 
@@ -18,7 +18,7 @@ interface ControlProps {
   'aria-describedby': string | undefined;
 }
 
-function Field({
+export function Field({
   label,
   hint,
   error,

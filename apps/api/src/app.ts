@@ -14,6 +14,21 @@ import { createAuthRepository } from './modules/auth/auth.repository.ts';
 import { createAuthRoutes } from './modules/auth/auth.routes.ts';
 import { createAuthService } from './modules/auth/auth.service.ts';
 import { createSessionCookie } from './modules/auth/session-cookie.ts';
+import { createCareerPathsRepository } from './modules/career-paths/career-paths.repository.ts';
+import { createCareerPathRoutes } from './modules/career-paths/career-paths.routes.ts';
+import { createCareerPathsService } from './modules/career-paths/career-paths.service.ts';
+import { createCatalogRepository } from './modules/courses/catalog.repository.ts';
+import {
+  createCourseRoutes,
+  createLessonRoutes,
+  createMyCourseRoutes,
+} from './modules/courses/courses.routes.ts';
+import { createCoursesService } from './modules/courses/courses.service.ts';
+import { createLearningRepository } from './modules/courses/learning.repository.ts';
+import { createManageRepository } from './modules/courses/manage.repository.ts';
+import { createManageCourseRoutes } from './modules/courses/manage.routes.ts';
+import { createManageService } from './modules/courses/manage.service.ts';
+import { createSiteRoutes } from './modules/site/site.routes.ts';
 import { createUsersRepository } from './modules/users/users.repository.ts';
 import { createAdminUserRoutes, createMeRoutes } from './modules/users/users.routes.ts';
 import { createUsersService } from './modules/users/users.service.ts';
@@ -36,6 +51,8 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
     sessionTtlDays: env.SESSION_TTL_DAYS,
   });
   const users = createUsersService(createUsersRepository(db));
+  const courses = createCoursesService(createCatalogRepository(db), createLearningRepository(db));
+  const careerPaths = createCareerPathsService(createCareerPathsRepository(db));
 
   const app = express();
   app.set('trust proxy', env.TRUST_PROXY);
@@ -57,7 +74,14 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
         res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
       },
     }),
-    helmet(),
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          // Lesson videos. Keep in step with parseVideoUrl in packages/shared.
+          frameSrc: ['https://www.youtube-nocookie.com', 'https://player.vimeo.com'],
+        },
+      },
+    }),
   );
 
   const api = express.Router();
@@ -71,24 +95,27 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
   });
   api.use(
     requireSameOrigin(env.WEB_ORIGIN),
-    express.json({ limit: '100kb' }),
+    // A 50,000-character lesson in Cyrillic takes about 100 KB.
+    express.json({ limit: '300kb' }),
     cookieParser(),
     loadSession(auth, cookie),
   );
   api.use('/auth', createAuthRoutes(auth, cookie));
+  api.use('/career-paths', createCareerPathRoutes(careerPaths));
+  api.use('/courses', createCourseRoutes(courses));
+  api.use('/lessons', createLessonRoutes(courses));
+  api.use('/me/courses', createMyCourseRoutes(courses));
   api.use('/me', createMeRoutes(users));
   api.use('/admin/users', createAdminUserRoutes(users));
+  api.use(
+    '/admin/courses',
+    createManageCourseRoutes(createManageService(createManageRepository(db))),
+  );
   app.use('/api/v1', api);
   app.use('/api', handleNotFound);
 
   if (webDist) {
-    // Asset names contain a content hash; index.html does not and must be revalidated.
-    app.use('/assets', express.static(`${webDist}/assets`, { immutable: true, maxAge: '1y' }));
-    app.use('/assets', handleNotFound);
-    app.use(express.static(webDist));
-    app.get('/{*path}', (_req, res) => {
-      res.sendFile('index.html', { root: webDist });
-    });
+    app.use(createSiteRoutes({ webDist, origin: env.WEB_ORIGIN, courses, careerPaths }));
   }
 
   app.use(handleError);

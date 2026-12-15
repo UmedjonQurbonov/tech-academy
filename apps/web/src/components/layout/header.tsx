@@ -23,7 +23,7 @@ export function Header() {
         <Wordmark />
         <button
           type="button"
-          className="flex size-11 cursor-pointer items-center justify-center sm:hidden"
+          className="flex size-11 cursor-pointer items-center justify-center lg:hidden"
           aria-expanded={open}
           aria-controls="main-navigation"
           aria-label={open ? 'Close menu' : 'Open menu'}
@@ -34,19 +34,25 @@ export function Header() {
         <nav
           id="main-navigation"
           aria-label="Main"
-          className={`${open ? 'flex' : 'hidden'} w-full flex-col gap-2 pt-4 sm:flex sm:w-auto sm:flex-row sm:items-center sm:gap-7 sm:pt-0`}
+          className={`${open ? 'flex' : 'hidden'} w-full flex-col gap-2 pt-4 lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-7 lg:pt-0`}
         >
+          <NavLink to="/about" className={navLink}>
+            Academy
+          </NavLink>
+          <NavLink to="/paths" className={navLink}>
+            Career paths
+          </NavLink>
+          <NavLink to="/courses" className={navLink}>
+            Courses
+          </NavLink>
           {user && (
             <>
-              <NavLink to="/dashboard" end className={navLink}>
+              <NavLink to="/dashboard" className={navLink}>
                 Dashboard
               </NavLink>
-              <NavLink to="/dashboard/profile" className={navLink}>
-                Profile
-              </NavLink>
-              {user.role === 'ADMIN' && (
-                <NavLink to="/admin/users" className={navLink}>
-                  Users
+              {(user.role === 'ADMIN' || user.role === 'TEACHER') && (
+                <NavLink to="/admin" className={navLink}>
+                  Manage
                 </NavLink>
               )}
               <Button

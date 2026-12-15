@@ -1,3 +1,4 @@
+import type { UserRole } from '@wta/shared';
 import supertest from 'supertest';
 import { createApp } from '../src/app.ts';
 import { parseEnv } from '../src/config/env.ts';
@@ -12,7 +13,7 @@ export const ORIGIN = 'http://localhost:5173';
 export const PASSWORD = 'correct-horse-battery';
 
 /** A complete app on a real database. Only outgoing mail is captured instead of sent. */
-export function createTestApp(overrides: NodeJS.ProcessEnv = {}) {
+export function createTestApp(overrides: NodeJS.ProcessEnv = {}, webDist?: string) {
   const env = parseEnv({
     NODE_ENV: 'test',
     LOG_LEVEL: 'silent',
@@ -29,6 +30,7 @@ export function createTestApp(overrides: NodeJS.ProcessEnv = {}) {
     env,
     db,
     logger: createLogger(env),
+    webDist,
     mailer: {
       send: (mail) => {
         mails.push(mail);
@@ -47,3 +49,14 @@ export function createTestApp(overrides: NodeJS.ProcessEnv = {}) {
 
 let counter = 0;
 export const uniqueEmail = () => `user${++counter}-${Date.now()}@example.com`;
+
+export async function signInAs(t: ReturnType<typeof createTestApp>, role: UserRole) {
+  const email = uniqueEmail();
+  const agent = t.agent();
+  const { body } = await agent
+    .post('/api/v1/auth/register')
+    .send({ displayName: 'Test User', email, password: PASSWORD })
+    .expect(201);
+  await t.db.user.update({ where: { email }, data: { role } });
+  return { agent, email, id: body.user.id as string };
+}

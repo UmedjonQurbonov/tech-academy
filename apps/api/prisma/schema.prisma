@@ -32,6 +32,8 @@ model User {
   profile             UserProfile?
   sessions            Session[]
   passwordResetTokens PasswordResetToken[]
+  taughtCourses       Course[]
+  enrollments         Enrollment[]
 
   @@index([createdAt])
 }
@@ -69,4 +71,130 @@ model PasswordResetToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum CourseFormat {
+  READING
+  VIDEO
+  PRACTICE
+}
+
+/// DRAFT -> PUBLISHED <-> ARCHIVED. A published course never becomes a draft again.
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model CareerPath {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  slug        String   @unique @db.VarChar(80)
+  title       String   @db.VarChar(80)
+  summary     String   @db.VarChar(240)
+  /// Markdown.
+  description String
+  /// What people in this work do on an ordinary day.
+  tasks       String[]
+  skills      String[]
+  position    Int
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  courses Course[]
+}
+
+model Course {
+  id              String       @id @default(uuid(7)) @db.Uuid
+  slug            String       @unique @db.VarChar(100)
+  title           String       @db.VarChar(120)
+  summary         String       @db.VarChar(240)
+  /// Markdown.
+  description     String       @default("")
+  outcomes        String[]
+  level           CourseLevel
+  format          CourseFormat
+  status          CourseStatus @default(DRAFT)
+  /// Sample content for demonstrations. Always labelled in the interface.
+  isDemo          Boolean      @default(false)
+  /// Totals over all lessons, kept in step by the manage repository so the catalogue can filter.
+  lessonCount     Int          @default(0)
+  durationMinutes Int          @default(0)
+  publishedAt     DateTime?    @db.Timestamptz(3)
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime     @updatedAt @db.Timestamptz(3)
+  careerPathId    String       @db.Uuid
+  teacherId       String       @db.Uuid
+
+  careerPath  CareerPath     @relation(fields: [careerPathId], references: [id], onDelete: Restrict)
+  teacher     User           @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+  modules     CourseModule[]
+  enrollments Enrollment[]
+
+  @@index([status, publishedAt])
+  @@index([careerPathId])
+  @@index([teacherId])
+}
+
+model CourseModule {
+  id       String @id @default(uuid(7)) @db.Uuid
+  courseId String @db.Uuid
+  title    String @db.VarChar(120)
+  position Int
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@index([courseId, position])
+}
+
+model Lesson {
+  id              String  @id @default(uuid(7)) @db.Uuid
+  moduleId        String  @db.Uuid
+  title           String  @db.VarChar(120)
+  /// Markdown, rendered without raw HTML.
+  content         String  @default("")
+  videoUrl        String? @db.VarChar(300)
+  /// Markdown.
+  task            String  @default("")
+  durationMinutes Int
+  position        Int
+
+  module   CourseModule     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress LessonProgress[]
+
+  @@index([moduleId, position])
+}
+
+model Enrollment {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  userId         String   @db.Uuid
+  courseId       String   @db.Uuid
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  lastActivityAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course   Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress LessonProgress[]
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+/// A row means the lesson is completed.
+model LessonProgress {
+  enrollmentId String   @db.Uuid
+  lessonId     String   @db.Uuid
+  completedAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lesson     Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([enrollmentId, lessonId])
+  @@index([lessonId])
 }

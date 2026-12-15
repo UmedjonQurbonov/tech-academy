@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RootLayout } from '../components/layout/root-layout.tsx';
 import { GuestOnly, RequireAuth } from '../features/auth/guards.tsx';
@@ -5,7 +6,16 @@ import { HomePage } from '../features/home/home-page.tsx';
 import { NotFoundPage } from './not-found-page.tsx';
 import { RouteErrorPage } from './route-error-page.tsx';
 
-// Pages other than Home load on demand, which keeps admin code out of the public bundle.
+/** A page whose code loads on demand, which keeps staff pages out of the public bundle. */
+const page = <K extends string>(
+  path: string,
+  load: () => Promise<Record<K, ComponentType>>,
+  name: K,
+) => ({
+  path,
+  lazy: async () => ({ Component: (await load())[name] }),
+});
+
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
@@ -13,60 +23,91 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <></>,
     children: [
       { index: true, element: <HomePage /> },
+      page('about', () => import('../features/info/about-page.tsx'), 'AboutPage'),
+      page('privacy', () => import('../features/info/privacy-page.tsx'), 'PrivacyPage'),
+      page('terms', () => import('../features/info/terms-page.tsx'), 'TermsPage'),
+      page('paths', () => import('../features/paths/paths-page.tsx'), 'PathsPage'),
+      page('paths/:slug', () => import('../features/paths/path-page.tsx'), 'PathPage'),
+      page('courses', () => import('../features/courses/catalog-page.tsx'), 'CatalogPage'),
+      page('courses/:slug', () => import('../features/courses/course-page.tsx'), 'CoursePage'),
       {
         element: <GuestOnly />,
         children: [
-          {
-            path: 'login',
-            lazy: async () => ({
-              Component: (await import('../features/auth/login-page.tsx')).LoginPage,
-            }),
-          },
-          {
-            path: 'register',
-            lazy: async () => ({
-              Component: (await import('../features/auth/register-page.tsx')).RegisterPage,
-            }),
-          },
+          page('login', () => import('../features/auth/login-page.tsx'), 'LoginPage'),
+          page('register', () => import('../features/auth/register-page.tsx'), 'RegisterPage'),
         ],
       },
+      page(
+        'forgot-password',
+        () => import('../features/auth/forgot-password-page.tsx'),
+        'ForgotPasswordPage',
+      ),
+      page(
+        'reset-password',
+        () => import('../features/auth/reset-password-page.tsx'),
+        'ResetPasswordPage',
+      ),
       {
-        path: 'forgot-password',
-        lazy: async () => ({
-          Component: (await import('../features/auth/forgot-password-page.tsx')).ForgotPasswordPage,
-        }),
-      },
-      {
-        path: 'reset-password',
-        lazy: async () => ({
-          Component: (await import('../features/auth/reset-password-page.tsx')).ResetPasswordPage,
-        }),
-      },
-      {
+        path: 'dashboard',
         element: <RequireAuth />,
         children: [
-          {
-            path: 'dashboard',
-            lazy: async () => ({
-              Component: (await import('../features/dashboard/dashboard-page.tsx')).DashboardPage,
-            }),
-          },
-          {
-            path: 'dashboard/profile',
-            lazy: async () => ({
-              Component: (await import('../features/dashboard/profile-page.tsx')).ProfilePage,
-            }),
-          },
+          page('', () => import('../features/dashboard/dashboard-page.tsx'), 'DashboardPage'),
+          page('profile', () => import('../features/dashboard/profile-page.tsx'), 'ProfilePage'),
+          page(
+            'courses',
+            () => import('../features/learning/my-courses-page.tsx'),
+            'MyCoursesPage',
+          ),
+          page(
+            'courses/:courseId',
+            () => import('../features/learning/learning-page.tsx'),
+            'LearningPage',
+          ),
+          page(
+            'courses/:courseId/lessons/:lessonId',
+            () => import('../features/learning/learning-page.tsx'),
+            'LearningPage',
+          ),
         ],
       },
       {
-        element: <RequireAuth roles={['ADMIN']} />,
+        path: 'admin',
+        element: <RequireAuth roles={['TEACHER', 'ADMIN']} />,
         children: [
           {
-            path: 'admin/users',
             lazy: async () => ({
-              Component: (await import('../features/admin/users-page.tsx')).UsersPage,
+              Component: (await import('../features/manage/manage-layout.tsx')).ManageLayout,
             }),
+            children: [
+              page('', () => import('../features/manage/manage-layout.tsx'), 'ManageIndex'),
+              page('courses', () => import('../features/manage/courses-page.tsx'), 'CoursesPage'),
+              page(
+                'courses/new',
+                () => import('../features/manage/course-page.tsx'),
+                'NewCoursePage',
+              ),
+              page(
+                'courses/:courseId',
+                () => import('../features/manage/course-page.tsx'),
+                'CoursePage',
+              ),
+              page(
+                'courses/:courseId/modules/:moduleId/lessons/new',
+                () => import('../features/manage/lesson-page.tsx'),
+                'NewLessonPage',
+              ),
+              page(
+                'courses/:courseId/lessons/:lessonId',
+                () => import('../features/manage/lesson-page.tsx'),
+                'EditLessonPage',
+              ),
+              {
+                element: <RequireAuth roles={['ADMIN']} />,
+                children: [
+                  page('users', () => import('../features/manage/users-page.tsx'), 'UsersPage'),
+                ],
+              },
+            ],
           },
         ],
       },

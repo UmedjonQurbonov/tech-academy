@@ -64,6 +64,10 @@ export function RegisterPage() {
         <Button type="submit" className="w-full" pending={form.formState.isSubmitting}>
           Create account
         </Button>
+        <p className="text-sm text-muted">
+          By creating an account you accept the <TextLink to="/terms">Terms of Service</TextLink>.
+          The <TextLink to="/privacy">Privacy Policy</TextLink> explains how we use your data.
+        </p>
       </form>
     </AuthPage>
   );
