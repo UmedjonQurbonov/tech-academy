@@ -7,6 +7,11 @@ const day = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }
 /** For a calendar day such as "2026-03-29", which is the same everywhere. */
 export const formatDay = (value: string) => day.format(new Date(value));
 
+const shortDay = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
+
+/** The same, where there is little room: "Mar 29, 2026". */
+export const formatShortDay = (value: string) => shortDay.format(new Date(value));
+
 /** "ON_SITE" -> "On site": the names of roles, levels, types and statuses read well as they are. */
 export const formatEnum = (value: string) =>
   value.charAt(0) + value.slice(1).toLowerCase().replaceAll('_', ' ');

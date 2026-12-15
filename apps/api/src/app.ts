@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import type { Env } from './config/env.ts';
 import type { Logger } from './lib/logger.ts';
+import { createMailSender } from './lib/mail-sender.ts';
 import type { Mailer } from './lib/mailer.ts';
 import type { Db } from './lib/prisma.ts';
 import { loadSession } from './middleware/auth.ts';
@@ -23,6 +24,13 @@ import { createBookmarksService } from './modules/bookmarks/bookmarks.service.ts
 import { createCareerPathsRepository } from './modules/career-paths/career-paths.repository.ts';
 import { createCareerPathRoutes } from './modules/career-paths/career-paths.routes.ts';
 import { createCareerPathsService } from './modules/career-paths/career-paths.service.ts';
+import { createCohortsRepository } from './modules/cohorts/cohorts.repository.ts';
+import {
+  createCohortRoutes,
+  createManageCohortRoutes,
+  createMyCohortRoutes,
+} from './modules/cohorts/cohorts.routes.ts';
+import { createCohortsService } from './modules/cohorts/cohorts.service.ts';
 import { createCatalogRepository } from './modules/courses/catalog.repository.ts';
 import {
   createCourseRoutes,
@@ -49,6 +57,12 @@ import {
 } from './modules/jobs/jobs.routes.ts';
 import { createJobsService } from './modules/jobs/jobs.service.ts';
 import { createSiteRoutes } from './modules/site/site.routes.ts';
+import { createSubmissionsRepository } from './modules/submissions/submissions.repository.ts';
+import {
+  createManageSubmissionRoutes,
+  createSubmissionRoutes,
+} from './modules/submissions/submissions.routes.ts';
+import { createSubmissionsService } from './modules/submissions/submissions.service.ts';
 import { createUsersRepository } from './modules/users/users.repository.ts';
 import { createAdminUserRoutes, createMeRoutes } from './modules/users/users.routes.ts';
 import { createUsersService } from './modules/users/users.service.ts';
@@ -71,13 +85,29 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
     sessionTtlDays: env.SESSION_TTL_DAYS,
   });
   const users = createUsersService(createUsersRepository(db));
-  const courses = createCoursesService(createCatalogRepository(db), createLearningRepository(db));
+  const sendLater = createMailSender({ mailer, logger });
+  const webOrigin = env.WEB_ORIGIN;
+  const cohorts = createCohortsService({
+    repository: createCohortsRepository(db),
+    sendLater,
+    webOrigin,
+  });
+  const courses = createCoursesService(
+    createCatalogRepository(db),
+    createLearningRepository(db),
+    cohorts,
+  );
+  const submissions = createSubmissionsService({
+    repository: createSubmissionsRepository(db),
+    cohorts,
+    sendLater,
+    webOrigin,
+  });
   const careerPaths = createCareerPathsService(createCareerPathsRepository(db));
   const events = createEventsService({
     repository: createEventsRepository(db),
-    mailer,
-    logger,
-    webOrigin: env.WEB_ORIGIN,
+    sendLater,
+    webOrigin,
   });
   const jobs = createJobsService(createJobsRepository(db));
   const bookmarks = createBookmarksService(createBookmarksRepository(db));
@@ -131,7 +161,8 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
   api.use('/auth', createAuthRoutes(auth, cookie));
   api.use('/career-paths', createCareerPathRoutes(careerPaths));
   api.use('/courses', createCourseRoutes(courses));
-  api.use('/lessons', createLessonRoutes(courses));
+  api.use('/lessons', createLessonRoutes(courses), createSubmissionRoutes(submissions));
+  api.use('/cohorts', createCohortRoutes(cohorts));
   api.use(
     '/assessment',
     createAssessmentRoutes(createAssessmentService(createAssessmentRepository(db))),
@@ -141,6 +172,7 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
   api.use('/me/events', createMyEventRoutes(events));
   api.use('/me/applications', createMyApplicationRoutes(jobs));
   api.use('/me/bookmarks', createBookmarkRoutes(bookmarks));
+  api.use('/me/cohorts', createMyCohortRoutes(cohorts));
   api.use('/me/courses', createMyCourseRoutes(courses));
   api.use('/me', createMeRoutes(users));
   api.use('/admin/users', createAdminUserRoutes(users));
@@ -148,6 +180,8 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
     '/admin/courses',
     createManageCourseRoutes(createManageService(createManageRepository(db))),
   );
+  api.use('/admin/cohorts', createManageCohortRoutes(cohorts));
+  api.use('/admin/submissions', createManageSubmissionRoutes(submissions));
   api.use('/admin/events', createManageEventRoutes(events));
   api.use('/admin/jobs', createManageJobRoutes(jobs));
   app.use('/api/v1', api);

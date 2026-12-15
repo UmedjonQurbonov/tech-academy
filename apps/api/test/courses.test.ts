@@ -28,6 +28,9 @@ const lesson = (name: string, durationMinutes = 10): LessonInput => ({
   content: 'Lesson text',
   videoUrl: '',
   task: '',
+  isAssignment: false,
+  dueWeek: null,
+  materials: [],
   durationMinutes,
 });
 

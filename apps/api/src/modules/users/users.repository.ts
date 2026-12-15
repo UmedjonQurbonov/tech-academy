@@ -1,4 +1,9 @@
-import type { UpdateProfileInput, UpdateUserAccessInput, UserListQuery } from '@wta/shared';
+import type {
+  TeacherProfileInput,
+  UpdateProfileInput,
+  UpdateUserAccessInput,
+  UserListQuery,
+} from '@wta/shared';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import type { Db } from '../../lib/prisma.ts';
 
@@ -16,6 +21,13 @@ export const createUsersRepository = (db: Db) => ({
     db.user.update({
       where: { id: userId },
       data: { profile: { upsert: { create: data, update: data } } },
+      include: { profile: true },
+    }),
+
+  updateTeacherProfile: (userId: string, data: TeacherProfileInput) =>
+    db.user.update({
+      where: { id: userId },
+      data: { profile: { update: data } },
       include: { profile: true },
     }),
 

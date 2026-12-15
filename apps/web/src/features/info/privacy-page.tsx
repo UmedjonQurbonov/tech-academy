@@ -8,6 +8,8 @@ const text = `
 - **Password:** only a one-way hash made with Argon2id. Nobody, including us, can read your password.
 - **Profile:** the text about yourself, if you write one.
 - **Learning:** the courses you enroll in, the lessons you complete and when.
+- **Cohorts:** your applications, what you write in them and the teacher's decision.
+- **Assignments:** the texts and links you hand in, when you did it, and the teacher's answers.
 - **Assessment:** your answers and results, if you take it while signed in or save a result to your account.
 - **Events:** the events you register for.
 - **Job applications:** what you write about yourself, the link you add and when you applied.
@@ -19,17 +21,17 @@ We do not ask for your age, address, phone number or payment details.
 
 ## Why we store it
 
-We use this data to let you sign in, show your courses, suggest career paths, keep your progress, hold your seat at an event and pass on your job applications. If an event you registered for changes or is cancelled, we write to your email address. We do not sell it or use it for advertising.
+We use this data to let you sign in, show your courses, suggest career paths, keep your progress, hold your seat at an event, pass your work and applications to your teachers, and pass on your job applications. We write to your email address when an event or a cohort you joined changes or is cancelled, and when a teacher answers your application or your work. We do not sell it or use it for advertising.
 
 ## Who can see it
 
 - **You** see all of it in your dashboard.
-- **Teachers** see how many students a course has, not who they are.
+- **Teachers** see how many students a course has. If you apply to a cohort of their course, they see your name, email address and application. If you hand in an assignment, they see your name and your work. Other students see none of this.
 - **Nobody else** sees your assessment answers or results on the site, not even teachers and administrators.
-- **Administrators** see your name, email, role, account status and joining date, so they can manage access. They also read the job applications you send here.
+- **Administrators** see your name, email, role, account status and joining date, so they can manage access. They also read the job applications you send here, and can see everything that teachers see.
 - For events, administrators see how many people registered, not who they are.
 - Some employers accept applications on their own website. What you enter there is covered by their rules, not ours.
-- If you teach, your name is shown on your public courses.
+- If you teach, your name and what you write for your course pages are public. The text about yourself in your profile is not.
 
 ## Cookies
 
@@ -47,7 +49,7 @@ We keep your data while you have an account. Login sessions and password reset l
 
 ## Your choices
 
-You can correct your name and profile at any time, cancel a registration before the event starts, remove saved items and withdraw an application. Withdrawing deletes its text from our database. Deleting an account from the dashboard is not available yet. It will be added before the academy opens to the public.
+You can correct your name and profile at any time, cancel a registration before the event starts, remove saved items and withdraw an application to a job or a cohort. Withdrawing deletes its text from our database. You can change work you handed in until the teacher accepts it. An application that a teacher has declined, and work you handed in, stay stored while you have an account. Deleting an account from the dashboard is not available yet. It will be added before the academy opens to the public.
 `;
 
 export const PrivacyPage = () => <LegalPage path="/privacy" text={text} />;

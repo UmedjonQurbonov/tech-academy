@@ -11,8 +11,7 @@ import type {
 } from '@wta/shared';
 import { formatMoment } from '@wta/shared';
 import { conflict, notFound } from '../../lib/errors.ts';
-import type { Logger } from '../../lib/logger.ts';
-import type { Mailer } from '../../lib/mailer.ts';
+import type { SendLater } from '../../lib/mail-sender.ts';
 import { uniqueSlug } from '../../lib/slug.ts';
 import type {
   EventCardRow,
@@ -40,12 +39,11 @@ const describeWhen = ({ startsAt, timeZone }: ManagedEventRow) =>
 
 interface EventsServiceDeps {
   repository: EventsRepository;
-  mailer: Mailer;
-  logger: Logger;
+  sendLater: SendLater;
   webOrigin: string;
 }
 
-export function createEventsService({ repository, mailer, logger, webOrigin }: EventsServiceDeps) {
+export function createEventsService({ repository, sendLater, webOrigin }: EventsServiceDeps) {
   const edit = <T>(
     eventId: string,
     work: (editor: EventEditor, event: ManagedEventRow) => Promise<T>,
@@ -56,21 +54,12 @@ export function createEventsService({ repository, mailer, logger, webOrigin }: E
       return work(editor, event);
     });
 
-  /**
-   * Writes to everyone who registered. The request does not wait for it, and one failed address
-   * does not stop the others.
-   */
-  async function notify(event: ManagedEventRow, subject: string, lines: string[]) {
-    const text = [...lines, `${webOrigin}/events/${event.slug}`].join('\n\n');
-    for (const to of await repository.listRegisteredEmails(event.id)) {
-      await mailer.send({ to, subject, text }).catch((error: unknown) => {
-        logger.error({ err: error, eventId: event.id }, 'Could not send an event email');
-      });
-    }
-  }
-  const notifyLater = (...args: Parameters<typeof notify>) =>
-    void notify(...args).catch((error: unknown) => {
-      logger.error({ err: error, eventId: args[0].id }, 'Could not send event emails');
+  /** Writes to everyone who registered. */
+  const notifyLater = (event: ManagedEventRow, subject: string, lines: string[]) =>
+    sendLater({ eventId: event.id }, async () => {
+      const text = [...lines, `${webOrigin}/events/${event.slug}`].join('\n\n');
+      const emails = await repository.listRegisteredEmails(event.id);
+      return emails.map((to) => ({ to, subject, text }));
     });
 
   return {

@@ -1,5 +1,10 @@
 import type { SessionResponse } from '@wta/shared';
-import { updateProfileSchema, updateUserAccessSchema, userListQuerySchema } from '@wta/shared';
+import {
+  teacherProfileSchema,
+  updateProfileSchema,
+  updateUserAccessSchema,
+  userListQuerySchema,
+} from '@wta/shared';
 import { Router } from 'express';
 import { idParam } from '../../lib/params.ts';
 import { currentUser, requireAuth, requireRole } from '../../middleware/auth.ts';
@@ -13,6 +18,13 @@ export function createMeRoutes(users: UsersService): Router {
   router.patch('/profile', async (req, res) => {
     const input = updateProfileSchema.parse(req.body);
     const body: SessionResponse = { user: await users.updateProfile(currentUser(res).id, input) };
+    res.json(body);
+  });
+
+  router.patch('/teacher-profile', requireRole('TEACHER', 'ADMIN'), async (req, res) => {
+    const input = teacherProfileSchema.parse(req.body);
+    const user = await users.updateTeacherProfile(currentUser(res).id, input);
+    const body: SessionResponse = { user };
     res.json(body);
   });
 

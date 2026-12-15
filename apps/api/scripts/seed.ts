@@ -1,14 +1,16 @@
 /**
  * Fills reference data. Safe to repeat: existing rows are updated, nothing is deleted.
  *   npm run db:seed              career paths
- *   npm run db:seed -- --demo    also sample courses, events and jobs, labelled as demo (never in production)
+ *   npm run db:seed -- --demo    also sample courses, cohorts, events and jobs, labelled as demo (never in production)
  */
 import { fromWallTime } from '@wta/shared';
 import { careerPaths } from '../prisma/seed/career-paths.ts';
+import { demoCohorts } from '../prisma/seed/demo-cohorts.ts';
 import { demoCourses } from '../prisma/seed/demo-courses.ts';
 import { demoEvents } from '../prisma/seed/demo-events.ts';
 import { demoJobs } from '../prisma/seed/demo-jobs.ts';
 import { loadEnvFile } from '../src/config/load-env-file.ts';
+import { today } from '../src/lib/day.ts';
 import type { Db } from '../src/lib/prisma.ts';
 import { createPrisma } from '../src/lib/prisma.ts';
 import { createToken } from '../src/lib/tokens.ts';
@@ -24,14 +26,20 @@ export async function seedCareerPaths(db: Db) {
 export async function seedDemoCourses(db: Db) {
   // Nobody can sign in as this teacher: the password is random and .invalid receives no mail.
   const email = 'demo-teacher@academy.invalid';
+  const profile = {
+    displayName: 'Demo Teacher',
+    headline: 'A sample teacher, not a real person',
+    teacherBio:
+      'Here students read who teaches the course, what she works on and how she likes to teach.',
+  };
   const teacher = await db.user.upsert({
     where: { email },
-    update: {},
+    update: { profile: { update: profile } },
     create: {
       email,
       role: 'TEACHER',
       passwordHash: await hashPassword(createToken()),
-      profile: { create: { displayName: 'Demo Teacher' } },
+      profile: { create: profile },
     },
   });
 
@@ -64,6 +72,16 @@ export async function seedDemoCourses(db: Db) {
 }
 
 const DAY_MS = 86_400_000;
+
+export async function seedDemoCohorts(db: Db) {
+  for (const { course, inDays, ...cohort } of demoCohorts) {
+    const { id: courseId } = await db.course.findUniqueOrThrow({ where: { slug: course } });
+    const ahead = { courseId, status: { not: 'CANCELLED' }, startsOn: { gte: today() } } as const;
+    if ((await db.cohort.count({ where: ahead })) > 0) continue;
+    const startsOn = new Date(today().getTime() + inDays * DAY_MS);
+    await db.cohort.create({ data: { ...cohort, courseId, startsOn, status: 'OPEN' } });
+  }
+}
 
 export async function seedDemoEvents(db: Db) {
   for (const { inDays, time, minutes, ...event } of demoEvents) {
@@ -106,6 +124,7 @@ async function main() {
     await seedCareerPaths(db);
     if (demo) {
       await seedDemoCourses(db);
+      await seedDemoCohorts(db);
       await seedDemoEvents(db);
       await seedDemoJobs(db);
     }

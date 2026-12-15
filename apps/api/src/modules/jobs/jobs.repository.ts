@@ -6,8 +6,9 @@ import type {
   Paginated,
 } from '@wta/shared';
 import type { Prisma } from '../../generated/prisma/client.ts';
+import { today } from '../../lib/day.ts';
 import type { Db } from '../../lib/prisma.ts';
-import { jobCardSelect, today } from './job.mapper.ts';
+import { jobCardSelect } from './job.mapper.ts';
 
 const managedSelect = {
   id: true,

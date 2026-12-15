@@ -130,7 +130,9 @@ function DeleteDialog({ course, module, lesson, onClose }: DeleteDialogProps) {
         This cannot be undone.
       </p>
       {course.studentCount > 0 && (
-        <p>Students who completed this will lose that part of their progress.</p>
+        <p>
+          Students will lose their progress in it, and the work they handed in with your answers.
+        </p>
       )}
     </ConfirmDialog>
   );

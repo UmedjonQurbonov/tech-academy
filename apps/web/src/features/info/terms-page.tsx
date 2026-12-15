@@ -9,7 +9,13 @@ Use your own email address and keep your password to yourself. If you think some
 
 Courses are for your personal study. Completing one shows your progress on this site. It is not an accredited certificate, and it does not guarantee a job.
 
-Courses, events and jobs marked **Demo** are samples that show how the site works. Demo events do not take place, and demo employers do not exist.
+Courses, events and jobs marked **Demo** are samples that show how the site works. Demo events and the cohorts of demo courses do not take place, and demo employers do not exist.
+
+## Cohorts and assignments
+
+An application to a cohort is a request: the teacher decides, and the number of places can be limited. Dates and schedules may change, and a cohort may be cancelled. We write to you when that happens.
+
+Hand in only your own work, and name the sources you used. It stays yours. The teacher of the course and administrators read it.
 
 ## Events
 

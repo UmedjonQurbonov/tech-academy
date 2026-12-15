@@ -24,6 +24,13 @@ export const updateProfileSchema = z.object({
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 
+/** What visitors read about a teacher. The bio above stays private. */
+export const teacherProfileSchema = z.object({
+  headline: z.string().trim().max(120, 'Use at most 120 characters.'),
+  teacherBio: z.string().trim().max(BIO_MAX, `Use at most ${BIO_MAX} characters.`),
+});
+export type TeacherProfileInput = z.infer<typeof teacherProfileSchema>;
+
 export interface AdminUserListItem {
   id: string;
   email: string;

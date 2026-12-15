@@ -10,6 +10,7 @@ import { formatDate, formatEnum } from '../../lib/format.ts';
 import { PathsSummary } from '../assessment/paths-summary.tsx';
 import { useSession } from '../auth/session.ts';
 import { useBookmarks } from '../bookmarks/queries.ts';
+import { MyCohorts } from '../cohorts/my-cohorts.tsx';
 import { EventList } from '../events/event-list.tsx';
 import { useMyEvents } from '../events/queries.ts';
 import { MyCourses } from '../learning/my-courses.tsx';
@@ -128,6 +129,7 @@ export function DashboardPage() {
               )}
             </QueryView>
           </section>
+          <MyCohorts />
           <ComingUp />
         </div>
         <div className="space-y-6">

@@ -1,4 +1,5 @@
 import type { Db } from '../../lib/prisma.ts';
+import { submissionSelect } from '../submissions/submission.mapper.ts';
 import { courseCardSelect, outlineSelect } from './course.mapper.ts';
 
 export const createLearningRepository = (db: Db) => ({
@@ -37,6 +38,7 @@ export const createLearningRepository = (db: Db) => ({
           },
         },
         progress: { select: { lessonId: true } },
+        submissions: { select: { lessonId: true, status: true } },
       },
     }),
 
@@ -45,6 +47,7 @@ export const createLearningRepository = (db: Db) => ({
     db.lesson.findFirst({
       where: { id: lessonId, module: { courseId, course: { enrollments: { some: { userId } } } } },
       omit: { moduleId: true, position: true },
+      include: { submissions: { where: { enrollment: { userId } }, select: submissionSelect } },
     }),
 
   findEnrollmentByLesson: (userId: string, lessonId: string) =>

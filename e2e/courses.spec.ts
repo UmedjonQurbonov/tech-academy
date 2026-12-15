@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import {
   checkPage,
   expect,
@@ -13,7 +14,10 @@ import {
 
 test('a visitor enrolls in a course and learns it to the end', async ({ page, email }) => {
   await page.goto('/courses/demo-first-steps-in-web-development');
-  await page.getByRole('link', { name: 'Create an account to start' }).click();
+  // A cohort accepts applications, and the course is open at any pace as well.
+  await expect(page.getByRole('heading', { name: 'Reserve your seat' })).toBeVisible();
+  await checkPage(page, 'course');
+  await page.getByRole('link', { name: 'Create an account to apply' }).click();
   await submitRegistration(page, email);
 
   // Registration leads back to the course.
@@ -21,12 +25,12 @@ test('a visitor enrolls in a course and learns it to the end', async ({ page, em
   await expect(
     page.getByRole('heading', { level: 1, name: 'What happens when you open a page' }),
   ).toBeVisible();
-  await expect(page.getByText('0 of 3 lessons completed')).toBeVisible();
+  await expect(page.getByText('0% Complete')).toBeVisible();
   await checkPage(page, 'lesson');
 
   await page.getByRole('button', { name: 'Complete and continue' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Your first HTML file' })).toBeVisible();
-  await expect(page.getByText('1 of 3 lessons completed')).toBeVisible();
+  await expect(page.getByText('33% Complete')).toBeVisible();
   await checkPage(page, 'lesson-code');
 
   // Coming back later continues from the same lesson.
@@ -36,10 +40,10 @@ test('a visitor enrolls in a course and learns it to the end', async ({ page, em
   await expect(page.getByRole('heading', { level: 1, name: 'Your first HTML file' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Complete and continue' }).click();
-  await page.getByRole('button', { name: 'Complete lesson' }).click();
+  await page.getByRole('button', { name: 'Mark as Completed' }).click();
   await expect(page.getByText('You have completed every lesson')).toBeVisible();
   await page.getByRole('button', { name: 'Mark as not completed' }).click();
-  await expect(page.getByText('2 of 3 lessons completed')).toBeVisible();
+  await expect(page.getByText('67% Complete')).toBeVisible();
 });
 
 test('an administrator appoints a teacher, who publishes a course', async ({ page, email }) => {
@@ -100,6 +104,22 @@ test('an administrator appoints a teacher, who publishes a course', async ({ pag
     await page.getByLabel('Lesson text').fill(`## About ${name}\n\n<img src=x onerror=alert(1)>`);
     await page.getByRole('button', { name: 'Preview' }).click();
     await expect(page.getByRole('heading', { name: `About ${name}` })).toBeVisible();
+    if (name === 'Phishing') {
+      await page.getByRole('button', { name: 'Add a material' }).click();
+      await page.getByRole('checkbox', { name: 'Students hand in this task' }).check();
+      await page.getByLabel('Due at the end of week').fill('1');
+      await page.getByRole('button', { name: 'Save lesson' }).click();
+      await expect(page.getByRole('textbox', { name: 'Task' })).toHaveAccessibleDescription(
+        /Describe the task/,
+      );
+      await page.getByRole('textbox', { name: 'Task' }).fill('Find a suspicious letter.');
+      await page.getByRole('button', { name: 'Save lesson' }).click();
+      await expect(page.getByLabel('Link to material 1')).toHaveAccessibleDescription(
+        'Add a link.',
+      );
+      await page.getByLabel('Name of material 1').fill('Checklist');
+      await page.getByLabel('Link to material 1').fill('https://example.com/checklist.pdf');
+    }
     await checkPage(page, 'manage-lesson');
     await page.getByRole('button', { name: 'Save lesson' }).click();
     await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
@@ -121,7 +141,7 @@ test('an administrator appoints a teacher, who publishes a course', async ({ pag
   await page.getByRole('link', { name: 'View public page' }).waitFor();
   await checkPage(page, 'manage-course');
   await page.getByRole('link', { name: 'View public page' }).click();
-  await expect(page.getByRole('definition').filter({ hasText: 'Zarina' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Lead instructor' })).toContainText('Zarina');
   await expect(page.getByRole('listitem').filter({ hasText: 'Phishing' }).last()).toBeVisible();
 
   await page.goto('/admin/courses');
@@ -130,4 +150,102 @@ test('an administrator appoints a teacher, who publishes a course', async ({ pag
   await page.getByRole('button', { name: 'Archive course' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Archive course' }).click();
   await expect(page.getByRole('button', { name: 'Publish again' })).toBeVisible();
+});
+
+async function switchTo(page: Page, email: string) {
+  // A lesson has no site header, so there is no sign out button on it.
+  await page.goto('/dashboard');
+  await logOut(page);
+  await page.goto('/login');
+  await logIn(page, email, PASSWORD);
+  await expect(page).toHaveURL('/dashboard');
+}
+
+test('a student joins a cohort, hands in work and reads the answer', async ({ page, email }) => {
+  test.setTimeout(120_000);
+  const studentEmail = `student-${email}`;
+  const name = `Madina ${String(Date.now()).slice(-6)}`;
+  await register(page, studentEmail, name);
+  await page.goto('/courses/demo-design-a-small-app-screen');
+  await page.getByRole('button', { name: 'Apply to Cohort' }).click();
+  const why = page.getByLabel('What excites you about this track?');
+  await expect(why).toHaveAccessibleDescription(/at least 20 characters/);
+  await why.fill('I want to design an app for my village.');
+  await page.getByRole('button', { name: 'Apply to Cohort' }).click();
+  await expect(page.getByRole('heading', { name: 'Your application is sent' })).toBeVisible();
+  await checkPage(page, 'cohort-applied');
+  await logOut(page);
+
+  await register(page, email, 'Elena');
+  makeAdmin(email);
+  await page.goto('/admin/cohorts');
+  await checkPage(page, 'manage-cohorts');
+  await page.getByRole('link', { name: 'Design a Small App Screen' }).click();
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  await checkPage(page, 'manage-cohort');
+  await page.getByRole('button', { name: `Approve ${name}` }).click();
+  await expect(page.getByRole('listitem').filter({ hasText: name })).toContainText('Approved');
+
+  await switchTo(page, studentEmail);
+  await expect(page.getByText('You have a place')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Open the meeting link/ })).toBeVisible();
+  await page.goto('/dashboard/courses');
+  await checkPage(page, 'my-cohorts');
+  await page.getByRole('link', { name: 'Open the course Design a Small App Screen' }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'A ten-minute interview' }),
+  ).toBeVisible();
+  await expect(page.getByText(/^Due /)).toBeVisible();
+  await page.getByRole('button', { name: 'Submit Assignment' }).click();
+  const work = page.getByLabel('Your work', { exact: true });
+  await expect(work).toHaveAccessibleDescription(/Write about your work/);
+  await work.fill('She plans meals on the fridge door.');
+  await page.getByLabel('Link to your work').fill('https://example.com/notes');
+  await page.getByRole('button', { name: 'Submit Assignment' }).click();
+  await expect(page.getByText('Submitted, waiting for an answer')).toBeVisible();
+  await checkPage(page, 'assignment');
+
+  await switchTo(page, email);
+  await page.goto('/admin/submissions');
+  await checkPage(page, 'manage-submissions');
+  await page.getByRole('link', { name: new RegExp(`^${name}`) }).click();
+  await page.getByRole('button', { name: 'Ask for changes' }).click();
+  const answer = page.getByLabel('Your answer');
+  await expect(answer).toHaveAccessibleDescription(/Say what to change/);
+  await answer.fill('What surprised you most?');
+  await page.getByRole('button', { name: 'Ask for changes' }).click();
+  await expect(page.getByText('Your answer is saved.')).toBeVisible();
+  await checkPage(page, 'manage-submission');
+
+  await switchTo(page, studentEmail);
+  await page.getByRole('link', { name: 'Open the course Design a Small App Screen' }).click();
+  await expect(page.getByText('What surprised you most?')).toBeVisible();
+  await checkPage(page, 'assignment-answer');
+  await page.getByLabel('Your work', { exact: true }).fill('She never opens the calendar.');
+  await page.getByRole('button', { name: 'Submit Again' }).click();
+  await expect(page.getByText('Submitted, waiting for an answer')).toBeVisible();
+});
+
+test('a teacher plans a cohort and introduces herself', async ({ page, email }) => {
+  await register(page, email, 'Nigina');
+  makeAdmin(email);
+  await page.goto('/dashboard/profile');
+  await page.getByLabel('What you do').fill('Data analyst');
+  await page.getByRole('button', { name: 'Save for students' }).click();
+  await expect(page.getByText('Students can see it now.')).toBeVisible();
+  await checkPage(page, 'profile-teacher');
+
+  await page.goto('/admin/courses');
+  await page.getByRole('link', { name: 'Asking Good Questions of Data' }).click();
+  await page.getByRole('link', { name: 'Plan a cohort' }).click();
+  await page.getByRole('button', { name: 'Create cohort' }).click();
+  await expect(page.getByLabel('First day')).toHaveAccessibleDescription(/Enter a date/);
+  await fill(page, { 'First day': '2020-01-15', Weeks: '2', 'Hours a week': '3' });
+  await checkPage(page, 'manage-cohort-new');
+  await page.getByRole('button', { name: 'Create cohort' }).click();
+  await page.getByRole('button', { name: 'Open applications' }).click();
+  await expect(page.getByRole('alert')).toContainText('not in the past');
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('link', { name: 'Plan a cohort' })).toBeVisible();
 });

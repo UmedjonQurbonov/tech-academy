@@ -12,14 +12,15 @@ import type {
   ReceivedJobApplication,
 } from '@wta/shared';
 import { Prisma } from '../../generated/prisma/client.ts';
+import { toDay, today } from '../../lib/day.ts';
 import { AppError, conflict, notFound } from '../../lib/errors.ts';
 import { uniqueSlug } from '../../lib/slug.ts';
-import { isOpen, toDay, today, toJobCard } from './job.mapper.ts';
+import { isOpen, toJobCard } from './job.mapper.ts';
 import type { JobsRepository, ManagedJobRow } from './jobs.repository.ts';
 
 const toManaged = ({ _count, publishedAt, closesOn, ...job }: ManagedJobRow): ManagedJob => ({
   ...job,
-  closesOn: toDay(closesOn),
+  closesOn: closesOn && toDay(closesOn),
   applicationCount: _count.applications,
 });
 
@@ -87,7 +88,7 @@ export function createJobsService(repository: JobsRepository) {
       const [jobs, total] = await repository.listManaged(query);
       const items = jobs.map(({ _count, closesOn, ...job }) => ({
         ...job,
-        closesOn: toDay(closesOn),
+        closesOn: closesOn && toDay(closesOn),
         applicationCount: _count.applications,
       }));
       return { items, page: query.page, pageSize: query.pageSize, total };

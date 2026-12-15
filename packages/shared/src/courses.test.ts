@@ -21,13 +21,38 @@ describe('parseVideoUrl', () => {
 });
 
 describe('lessonInputSchema', () => {
-  const lesson = { title: 'Intro', content: 'Text', videoUrl: '', task: '', durationMinutes: 5 };
+  const lesson = {
+    title: 'Intro',
+    content: 'Text',
+    videoUrl: '',
+    task: '',
+    isAssignment: false,
+    dueWeek: null,
+    materials: [],
+    durationMinutes: 5,
+  };
   it('needs text or a video', () => {
     expect(lessonInputSchema.safeParse(lesson).success).toBe(true);
     const empty = lessonInputSchema.safeParse({ ...lesson, content: '  ' });
     expect(empty.error?.issues[0]?.path).toEqual(['content']);
     const video = { ...lesson, content: '', videoUrl: 'https://vimeo.com/123456789' };
     expect(lessonInputSchema.safeParse(video).success).toBe(true);
+  });
+
+  it('needs a task to hand in, and forgets the week of one that is not', () => {
+    const assignment = { ...lesson, isAssignment: true, dueWeek: 2 };
+    expect(lessonInputSchema.safeParse(assignment).error?.issues[0]?.path).toEqual(['task']);
+    const complete = { ...assignment, task: 'Draw a grid.' };
+    expect(lessonInputSchema.parse(complete).dueWeek).toBe(2);
+    expect(lessonInputSchema.parse({ ...complete, isAssignment: false }).dueWeek).toBeNull();
+  });
+
+  it('accepts only complete links as materials', () => {
+    const withUrl = (url: string) => ({ ...lesson, materials: [{ title: 'Guide', url }] });
+    expect(lessonInputSchema.safeParse(withUrl('https://example.com/a.pdf')).success).toBe(true);
+    for (const url of ['', 'javascript:alert(1)', 'http://example.com']) {
+      expect(lessonInputSchema.safeParse(withUrl(url)).success).toBe(false);
+    }
   });
 });
 

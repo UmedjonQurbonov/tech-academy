@@ -48,6 +48,8 @@ export interface SessionUser {
   role: UserRole;
   displayName: string;
   bio: string;
+  headline: string;
+  teacherBio: string;
   createdAt: string;
 }
 

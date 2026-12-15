@@ -3,7 +3,7 @@ import { ActionLink } from '../../components/ui/action-link.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { Badge } from '../../components/ui/badge.tsx';
 import { text } from '../../i18n/index.ts';
-import { formatDuration, formatEnum, plural } from '../../lib/format.ts';
+import { formatDuration, formatEnum, formatShortDay, plural } from '../../lib/format.ts';
 
 export function CourseCard({ course }: { course: Course }) {
   return (
@@ -13,8 +13,17 @@ export function CourseCard({ course }: { course: Course }) {
           <Badge>{course.careerPath.title}</Badge>
           {course.isDemo && <Badge tone="dark">Demo</Badge>}
         </span>
-        <span className="mono text-muted">{formatDuration(course.durationMinutes)}</span>
+        <span className="mono text-muted">
+          {course.nextCohort
+            ? plural(course.nextCohort.weeks, 'week')
+            : formatDuration(course.durationMinutes)}
+        </span>
       </div>
+      {course.nextCohort && (
+        <p className="mono mt-3 text-primary">
+          {text.programs.nextCohort} • {formatShortDay(course.nextCohort.startsOn)}
+        </p>
+      )}
       <h3 className="mt-5 text-h4">{course.title}</h3>
       <p className="mt-2 mb-6 text-sm text-muted">{course.summary}</p>
       <div className="mt-auto">

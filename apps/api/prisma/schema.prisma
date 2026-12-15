@@ -38,6 +38,7 @@ model User {
   eventRegistrations  EventRegistration[]
   jobApplications     JobApplication[]
   bookmarks           Bookmark[]
+  cohortApplications  CohortApplication[]
 
   @@index([createdAt])
 }
@@ -45,7 +46,11 @@ model User {
 model UserProfile {
   userId      String   @id @db.Uuid
   displayName String   @db.VarChar(60)
+  /// Private: only its owner sees it.
   bio         String   @default("") @db.VarChar(500)
+  /// Public, on the pages of the courses this person teaches.
+  headline    String   @default("") @db.VarChar(120)
+  teacherBio  String   @default("") @db.VarChar(500)
   updatedAt   DateTime @updatedAt @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -143,6 +148,7 @@ model Course {
   modules     CourseModule[]
   enrollments Enrollment[]
   bookmarks   Bookmark[]
+  cohorts     Cohort[]
 
   @@index([status, publishedAt])
   @@index([careerPathId])
@@ -170,11 +176,18 @@ model Lesson {
   videoUrl        String? @db.VarChar(300)
   /// Markdown.
   task            String  @default("")
+  /// Students can hand in the task and get an answer from the teacher.
+  isAssignment    Boolean @default(false)
+  /// For students of a cohort, the task is due at the end of this week.
+  dueWeek         Int?
+  /// Links, as lessonMaterialSchema in packages/shared describes them.
+  materials       Json    @default("[]")
   durationMinutes Int
   position        Int
 
-  module   CourseModule     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  progress LessonProgress[]
+  module      CourseModule     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress    LessonProgress[]
+  submissions Submission[]
 
   @@index([moduleId, position])
 }
@@ -186,9 +199,10 @@ model Enrollment {
   createdAt      DateTime @default(now()) @db.Timestamptz(3)
   lastActivityAt DateTime @default(now()) @db.Timestamptz(3)
 
-  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course   Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  progress LessonProgress[]
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress    LessonProgress[]
+  submissions Submission[]
 
   @@unique([userId, courseId])
   @@index([courseId])
@@ -205,6 +219,92 @@ model LessonProgress {
 
   @@id([enrollmentId, lessonId])
   @@index([lessonId])
+}
+
+/// SUBMITTED -> CHANGES_REQUESTED -> SUBMITTED -> ACCEPTED. Accepted work no longer changes.
+enum SubmissionStatus {
+  SUBMITTED
+  CHANGES_REQUESTED
+  ACCEPTED
+}
+
+/// A student's work on the task of a lesson. Handing it in again replaces the previous text.
+model Submission {
+  id           String           @id @default(uuid(7)) @db.Uuid
+  enrollmentId String           @db.Uuid
+  lessonId     String           @db.Uuid
+  text         String           @db.VarChar(5000)
+  link         String           @default("") @db.VarChar(300)
+  status       SubmissionStatus @default(SUBMITTED)
+  submittedAt  DateTime         @default(now()) @db.Timestamptz(3)
+  /// The teacher's last answer. It stays until the next one, also after the work is changed.
+  feedback     String           @default("") @db.VarChar(3000)
+  reviewedAt   DateTime?        @db.Timestamptz(3)
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lesson     Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, lessonId])
+  @@index([lessonId])
+  @@index([status, submittedAt])
+}
+
+enum CohortLanguage {
+  ENGLISH
+  RUSSIAN
+  TAJIK
+}
+
+/// CLOSED <-> OPEN -> CANCELLED. Visitors see only open cohorts that have not started.
+enum CohortStatus {
+  CLOSED
+  OPEN
+  CANCELLED
+}
+
+/// A group that takes a course together, with a start date and a teacher's schedule.
+model Cohort {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  courseId    String         @db.Uuid
+  status      CohortStatus   @default(CLOSED)
+  startsOn    DateTime       @db.Date
+  weeks       Int
+  weeklyHours Int
+  language    CohortLanguage
+  /// When the group meets, in words.
+  schedule    String         @default("") @db.VarChar(160)
+  /// Shown only to approved students.
+  meetingUrl  String         @default("") @db.VarChar(300)
+  /// Null means unlimited.
+  capacity    Int?
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime       @updatedAt @db.Timestamptz(3)
+
+  course       Course              @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  applications CohortApplication[]
+
+  @@index([courseId, startsOn])
+}
+
+enum CohortApplicationStatus {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+model CohortApplication {
+  id        String                  @id @default(uuid(7)) @db.Uuid
+  cohortId  String                  @db.Uuid
+  userId    String                  @db.Uuid
+  message   String                  @db.VarChar(1000)
+  status    CohortApplicationStatus @default(PENDING)
+  createdAt DateTime                @default(now()) @db.Timestamptz(3)
+
+  cohort Cohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([cohortId, userId])
+  @@index([userId])
 }
 
 /// One run through the career assessment. Questions and scoring live in src/modules/assessment.

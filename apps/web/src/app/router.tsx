@@ -135,17 +135,6 @@ export const router = createBrowserRouter([
                   ),
                 ],
               },
-              // Lessons have their own navigation and no tabs.
-              page(
-                'courses/:courseId',
-                () => import('../features/learning/learning-page.tsx'),
-                'LearningPage',
-              ),
-              page(
-                'courses/:courseId/lessons/:lessonId',
-                () => import('../features/learning/learning-page.tsx'),
-                'LearningPage',
-              ),
             ],
           },
           { path: '*', element: <NotFoundPage /> },
@@ -157,6 +146,19 @@ export const router = createBrowserRouter([
         () => import('../features/assessment/questions-page.tsx'),
         'QuestionsPage',
       ),
+      // So do lessons.
+      {
+        path: 'dashboard/courses/:courseId',
+        element: <RequireAuth />,
+        children: [
+          page('', () => import('../features/learning/learning-page.tsx'), 'LearningPage'),
+          page(
+            'lessons/:lessonId',
+            () => import('../features/learning/learning-page.tsx'),
+            'LearningPage',
+          ),
+        ],
+      },
       {
         path: 'admin',
         lazy: async () => ({
@@ -177,6 +179,27 @@ export const router = createBrowserRouter([
                 'courses/:courseId',
                 () => import('../features/manage/course-page.tsx'),
                 'CoursePage',
+              ),
+              page(
+                'courses/:courseId/cohorts/new',
+                () => import('../features/manage/cohort-page.tsx'),
+                'NewCohortPage',
+              ),
+              page('cohorts', () => import('../features/manage/cohorts-page.tsx'), 'CohortsPage'),
+              page(
+                'cohorts/:cohortId',
+                () => import('../features/manage/cohort-page.tsx'),
+                'CohortPage',
+              ),
+              page(
+                'submissions',
+                () => import('../features/manage/submissions-page.tsx'),
+                'SubmissionsPage',
+              ),
+              page(
+                'submissions/:submissionId',
+                () => import('../features/manage/submission-page.tsx'),
+                'SubmissionPage',
               ),
               page(
                 'courses/:courseId/modules/:moduleId/lessons/new',

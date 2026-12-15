@@ -42,7 +42,15 @@ export const createCatalogRepository = (db: Db) => ({
   findPublished: (slug: string) =>
     db.course.findFirst({
       where: { slug, status: 'PUBLISHED' },
-      select: { ...courseCardSelect, description: true, outcomes: true, modules: outlineSelect },
+      select: {
+        ...courseCardSelect,
+        description: true,
+        outcomes: true,
+        modules: outlineSelect,
+        teacher: {
+          select: { profile: { select: { displayName: true, headline: true, teacherBio: true } } },
+        },
+      },
     }),
 });
 

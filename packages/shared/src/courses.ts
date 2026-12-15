@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import type { Paginated } from './api.ts';
-import { paginationSchema, searchSchema } from './api.ts';
+import { httpsUrlSchema, paginationSchema, searchSchema } from './api.ts';
 import { currentPathSlug } from './career-paths.ts';
+import type { CohortCard, CohortLanguage, MyCohort } from './cohorts.ts';
+import { MAX_WEEKS } from './cohorts.ts';
 import { parseVideoUrl } from './video.ts';
 
 export const COURSE_LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'] as const;
@@ -65,6 +67,12 @@ export const courseStatusSchema = z.object({ status: z.enum(['PUBLISHED', 'ARCHI
 export const moduleInputSchema = z.object({ title: titleSchema });
 export const orderSchema = z.object({ ids: z.array(z.uuid()).min(1).max(200) });
 
+export const lessonMaterialSchema = z.object({
+  title: z.string().trim().min(1, 'Name the material.').max(120, 'Use at most 120 characters.'),
+  url: httpsUrlSchema.refine((value) => value !== '', 'Add a link.'),
+});
+export type LessonMaterial = z.infer<typeof lessonMaterialSchema>;
+
 export const lessonInputSchema = z
   .object({
     title: titleSchema,
@@ -77,6 +85,16 @@ export const lessonInputSchema = z
         message: 'Use a YouTube or Vimeo video link.',
       }),
     task: z.string().trim().max(5_000, 'Use at most 5,000 characters.'),
+    /** Whether students hand in the task and get an answer. */
+    isAssignment: z.boolean(),
+    /** For students of a cohort, the task is due at the end of this week. */
+    dueWeek: z
+      .number('Enter the number of a week.')
+      .int('Use a whole number.')
+      .min(1, 'Enter at least 1.')
+      .max(MAX_WEEKS, `Enter at most ${MAX_WEEKS}.`)
+      .nullable(),
+    materials: z.array(lessonMaterialSchema).max(10, 'Add at most 10 materials.'),
     durationMinutes: z
       .number('Enter the number of minutes.')
       .int('Use whole minutes.')
@@ -86,7 +104,12 @@ export const lessonInputSchema = z
   .refine((lesson) => lesson.content !== '' || lesson.videoUrl !== '', {
     message: 'Add lesson text or a video link.',
     path: ['content'],
-  });
+  })
+  .refine((lesson) => !lesson.isAssignment || lesson.task !== '', {
+    message: 'Describe the task that students hand in.',
+    path: ['task'],
+  })
+  .transform((lesson) => (lesson.isAssignment ? lesson : { ...lesson, dueWeek: null }));
 export type LessonInput = z.infer<typeof lessonInputSchema>;
 
 export interface CareerPathSummary {
@@ -108,6 +131,8 @@ export interface CourseCard {
   durationMinutes: number;
   careerPath: { slug: string; title: string };
   teacherName: string;
+  /** The first cohort that people can still apply to. */
+  nextCohort: { startsOn: string; weeks: number; language: CohortLanguage } | null;
 }
 
 export interface CareerPathDetail extends CareerPathSummary {
@@ -123,14 +148,20 @@ export interface LessonOutline {
   id: string;
   title: string;
   durationMinutes: number;
+  isAssignment: boolean;
 }
 
 export interface CourseDetail extends CourseCard {
   description: string;
   outcomes: string[];
   modules: { id: string; title: string; lessons: LessonOutline[] }[];
+  teacher: { headline: string; bio: string };
+  /** Those that accept applications, the earliest first. */
+  cohorts: CohortCard[];
   /** For the signed-in visitor. */
   enrolled: boolean;
+  /** The visitor's application to a cohort of this course that is not over. */
+  application: MyCohort | null;
 }
 
 export interface ManagedCourseListItem {

@@ -42,6 +42,8 @@ export const test = base.extend<{ email: string; noPageErrors: void }>({
 
 /** Checks the current page with axe and for sideways scrolling, and saves a screenshot. */
 export async function checkPage(page: Page, name: string) {
+  // Every page sets its own title, so an empty one means that the page is still loading.
+  await expect(page).toHaveTitle(/./);
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

@@ -71,6 +71,31 @@ export function TextAreaField({
   );
 }
 
+export function CheckboxField({ label, hint, ...props }: FieldInfo & ComponentProps<'input'>) {
+  const id = useId();
+  return (
+    <div className="flex items-start gap-3">
+      <input
+        id={id}
+        type="checkbox"
+        aria-describedby={hint && `${id}-hint`}
+        className="mt-0.5 size-5 shrink-0 accent-primary"
+        {...props}
+      />
+      <div className="text-sm">
+        <label htmlFor={id} className="font-semibold">
+          {label}
+        </label>
+        {hint && (
+          <p id={`${id}-hint`} className="mt-1 text-muted">
+            {hint}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function PasswordField({
   label,
   hint,

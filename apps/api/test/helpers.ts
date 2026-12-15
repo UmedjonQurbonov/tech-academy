@@ -60,3 +60,50 @@ export async function signInAs(t: ReturnType<typeof createTestApp>, role: UserRo
   await t.db.user.update({ where: { email }, data: { role } });
   return { agent, email, id: body.user.id as string };
 }
+
+const DAY_MS = 86_400_000;
+
+/** A calendar day relative to today, "2026-03-29". */
+export const dayIn = (days: number) =>
+  new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10);
+
+/** A published course of this teacher with one lesson whose task students hand in. */
+export async function publishCourse(t: ReturnType<typeof createTestApp>, teacherId: string) {
+  const course = await t.db.course.create({
+    data: {
+      slug: `course-${++counter}-${Date.now()}`,
+      title: 'Grids and Type',
+      summary: 'A short summary of the course.',
+      description: 'About the course.',
+      outcomes: ['Know something new'],
+      level: 'BEGINNER',
+      format: 'READING',
+      status: 'PUBLISHED',
+      publishedAt: new Date(),
+      lessonCount: 1,
+      durationMinutes: 10,
+      careerPath: { connect: { slug: 'ux-ui-design' } },
+      teacher: { connect: { id: teacherId } },
+      modules: {
+        create: {
+          title: 'Module A',
+          position: 1,
+          lessons: {
+            create: {
+              title: 'Lesson One',
+              content: 'Lesson text',
+              task: 'Draw a grid.',
+              isAssignment: true,
+              dueWeek: 2,
+              materials: [{ title: 'Guide', url: 'https://example.com/guide.pdf' }],
+              durationMinutes: 10,
+              position: 1,
+            },
+          },
+        },
+      },
+    },
+    select: { id: true, slug: true, modules: { select: { lessons: { select: { id: true } } } } },
+  });
+  return { id: course.id, slug: course.slug, lessonId: course.modules[0]?.lessons[0]?.id ?? '' };
+}

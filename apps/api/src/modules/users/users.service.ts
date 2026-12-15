@@ -2,6 +2,7 @@ import type {
   AdminUserListItem,
   Paginated,
   SessionUser,
+  TeacherProfileInput,
   UpdateProfileInput,
   UpdateUserAccessInput,
   UserListQuery,
@@ -21,6 +22,10 @@ const toListItem = ({ profile, createdAt, ...user }: UserRow): AdminUserListItem
 export const createUsersService = (repository: UsersRepository) => ({
   async updateProfile(userId: string, input: UpdateProfileInput): Promise<SessionUser> {
     return toSessionUser(await repository.updateProfile(userId, input));
+  },
+
+  async updateTeacherProfile(userId: string, input: TeacherProfileInput): Promise<SessionUser> {
+    return toSessionUser(await repository.updateTeacherProfile(userId, input));
   },
 
   async listUsers(query: UserListQuery): Promise<Paginated<AdminUserListItem>> {

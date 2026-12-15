@@ -1,6 +1,6 @@
 import type { LessonInput } from '@wta/shared';
 
-type DemoLesson = Omit<LessonInput, 'videoUrl' | 'task'> & { task?: string };
+type DemoLesson = Pick<LessonInput, 'title' | 'content' | 'durationMinutes'> & Partial<LessonInput>;
 
 /** Short original sample courses. They are always marked as demo in the interface. */
 export const demoCourses: {
@@ -45,6 +45,14 @@ export const demoCourses: {
             content:
               '## Tags\n\nHTML marks pieces of text with **tags**. Most come in pairs:\n\n```html\n<h1>Hello!</h1>\n<p>This is my first page.</p>\n```\n\n`h1` is the main heading, `p` is a paragraph. A link also needs an address:\n\n```html\n<a href="https://example.com">Visit the example</a>\n```\n\nSave the text in a file called `index.html` and open it in your browser. You have made a web page.',
             task: 'Create a page about something you enjoy: one heading, two paragraphs and one link.',
+            isAssignment: true,
+            dueWeek: 1,
+            materials: [
+              {
+                title: 'HTML elements reference',
+                url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements',
+              },
+            ],
           },
         ],
       },
@@ -57,6 +65,14 @@ export const demoCourses: {
             content:
               '## Rules\n\nA CSS rule says what to change and how:\n\n```css\nh1 {\n  color: rebeccapurple;\n  font-family: Georgia, serif;\n}\n```\n\nPut your rules between `<style>` and `</style>` at the top of the file. Change one value at a time and reload the page: small experiments teach faster than long ones.\n\nCheck that the text is still easy to read. Pale grey on white looks elegant and helps nobody.',
             task: 'Choose two colours and one font for your page. Ask someone whether it is easy to read.',
+            isAssignment: true,
+            dueWeek: 2,
+            materials: [
+              {
+                title: 'Contrast checker',
+                url: 'https://webaim.org/resources/contrastchecker/',
+              },
+            ],
           },
         ],
       },
@@ -117,6 +133,8 @@ export const demoCourses: {
             content:
               '## Ask about the past, not the future\n\n"Would you use an app for this?" invites a polite yes. "Tell me about the last time you did this" brings out what really happened.\n\nListen for workarounds: notes on the fridge, screenshots, reminders sent to oneself. Each one marks a need that nothing meets yet.',
             task: 'Ask someone about the last time they planned a meal, a trip or a week. Write down three things that surprised you.',
+            isAssignment: true,
+            dueWeek: 1,
           },
         ],
       },
@@ -136,6 +154,8 @@ export const demoCourses: {
             content:
               '## Say little, watch closely\n\nPut the drawing in front of someone and give them a goal, not instructions: "You want to plan dinner for Friday." Ask them to point where they would tap and to think aloud.\n\nWhen they hesitate, do not help at once. That pause is what you came for.',
             task: 'Test your screen with one person and change at least one thing afterwards.',
+            isAssignment: true,
+            dueWeek: 3,
           },
         ],
       },

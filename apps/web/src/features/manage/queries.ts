@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type {
   EventInput,
   JobInput,
+  ManagedCohort,
   ManagedCourse,
   ManagedCoursePage,
   ManagedEvent,
@@ -9,7 +10,11 @@ import type {
   ManagedJob,
   ManagedJobListItem,
   ManagedLesson,
+  NewCohortInput,
   Paginated,
+  ReceivedSubmission,
+  ReceivedSubmissionListItem,
+  ReviewInput,
 } from '@wta/shared';
 import { api } from '../../lib/api.ts';
 
@@ -45,7 +50,7 @@ interface Change {
 }
 
 /**
- * Any change to a course, event or job. The API answers with the whole item, which replaces the
+ * Any change to a course, cohort, event or job. The API answers with the whole item, which replaces the
  * cached one. `affects` lists other views in this browser that are out of date after it.
  */
 function useItemChange<T>(url: string, key: string[], affects: string[][]) {
@@ -76,6 +81,7 @@ export type ItemChange = Pick<CourseChange, 'isPending' | 'error' | 'reset'> & {
 };
 
 interface ManagedItems {
+  cohorts: { item: ManagedCohort; row: ManagedCohort; input: NewCohortInput };
   events: { item: ManagedEvent; row: ManagedEventListItem; input: EventInput };
   jobs: { item: ManagedJob; row: ManagedJobListItem; input: JobInput };
 }
@@ -110,5 +116,44 @@ export const useManagedItemChange = <K extends ItemKind>(kind: K, id: string) =>
   useItemChange<ManagedItems[K]['item']>(
     `/admin/${kind}/${id}`,
     ['manage', kind, 'item', id],
-    [['manage', kind, 'list'], [kind], ['bookmarks']],
+    [
+      ['manage', kind, 'list'],
+      ['manage', kind, 'applications'],
+      ['manage', kind, 'pending'],
+      [kind],
+      // Their cards show the next cohort.
+      ['courses'],
+      ['bookmarks'],
+    ],
   );
+
+export const usePendingApplications = () =>
+  useQuery({
+    queryKey: ['manage', 'cohorts', 'pending'],
+    queryFn: () => api<{ count: number }>('/admin/cohorts/pending'),
+  });
+
+export const useSubmissions = (query: string) =>
+  useQuery({
+    queryKey: ['manage', 'submissions', 'list', query],
+    queryFn: () => api<Paginated<ReceivedSubmissionListItem>>(`/admin/submissions?${query}`),
+    placeholderData: keepPreviousData,
+  });
+
+export const useReceivedSubmission = (id: string) =>
+  useQuery({
+    queryKey: ['manage', 'submissions', 'item', id],
+    queryFn: () => api<ReceivedSubmission>(`/admin/submissions/${id}`),
+  });
+
+export function useReview(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ReviewInput) =>
+      api<ReceivedSubmission>(`/admin/submissions/${id}/review`, { method: 'POST', body }),
+    onSuccess: (submission) => {
+      queryClient.setQueryData(['manage', 'submissions', 'item', id], submission);
+      void queryClient.invalidateQueries({ queryKey: ['manage', 'submissions', 'list'] });
+    },
+  });
+}

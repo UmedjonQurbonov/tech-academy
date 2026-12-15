@@ -9,11 +9,9 @@ import type {
 } from '@wta/shared';
 import { AppError, conflict, notFound } from '../../lib/errors.ts';
 import { uniqueSlug } from '../../lib/slug.ts';
+import { canManage, managedTeacherId } from './course-access.ts';
+import { readMaterials } from './materials.ts';
 import type { CourseEditor, ManagedCourseRow, ManageRepository } from './manage.repository.ts';
-
-/** Administrators manage every course, teachers only their own. */
-const canManage = (user: SessionUser, course: { teacherId: string }) =>
-  user.role === 'ADMIN' || (user.role === 'TEACHER' && course.teacherId === user.id);
 
 /** What students rely on. Checked when publishing and after every later change. */
 function missingForPublication(course: ManagedCourseRow): string[] {
@@ -77,8 +75,7 @@ export function createManageService(repository: ManageRepository) {
 
   return {
     async list(user: SessionUser, query: ManagedCourseQuery): Promise<ManagedCoursePage> {
-      const teacherId = user.role === 'ADMIN' ? undefined : user.id;
-      const [courses, total] = await repository.list(query, teacherId);
+      const [courses, total] = await repository.list(query, managedTeacherId(user));
       const items = courses.map(({ teacher, _count, updatedAt, ...course }) => ({
         ...course,
         teacherName: teacher.profile?.displayName ?? '',
@@ -146,7 +143,11 @@ export function createManageService(repository: ManageRepository) {
       await requireManageable(user, courseId);
       const lesson = await repository.findLesson(courseId, id);
       if (!lesson) throw notFound('Lesson');
-      return { ...lesson, videoUrl: lesson.videoUrl ?? '' };
+      return {
+        ...lesson,
+        videoUrl: lesson.videoUrl ?? '',
+        materials: readMaterials(lesson.materials),
+      };
     },
 
     addLesson: (user: SessionUser, courseId: string, moduleId: string, input: LessonInput) =>

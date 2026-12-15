@@ -1,4 +1,5 @@
-import type { CourseCard } from './courses.ts';
+import type { CourseCard, LessonMaterial, LessonOutline } from './courses.ts';
+import type { Submission, SubmissionStatus } from './submissions.ts';
 
 export interface CourseProgress {
   course: CourseCard;
@@ -18,7 +19,11 @@ export interface LearningCourse {
   modules: {
     id: string;
     title: string;
-    lessons: { id: string; title: string; durationMinutes: number; completed: boolean }[];
+    lessons: (LessonOutline & {
+      completed: boolean;
+      /** null when the student has not handed in anything. */
+      submission: SubmissionStatus | null;
+    })[];
   }[];
 }
 
@@ -28,5 +33,10 @@ export interface LessonContent {
   content: string;
   videoUrl: string;
   task: string;
+  isAssignment: boolean;
+  materials: LessonMaterial[];
   durationMinutes: number;
+  /** When the task is due in the student's cohort. */
+  dueOn: string | null;
+  submission: Submission | null;
 }

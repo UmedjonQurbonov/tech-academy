@@ -8,6 +8,7 @@ import type { IconName } from '../../components/ui/icon.tsx';
 import { Icon } from '../../components/ui/icon.tsx';
 import { formatEnum } from '../../lib/format.ts';
 import { useLogout, useSession } from '../auth/session.ts';
+import { usePendingApplications, useSubmissions } from './queries.ts';
 
 interface MenuItem {
   to: string;
@@ -17,6 +18,8 @@ interface MenuItem {
 
 const teacherMenu: MenuItem[] = [
   { to: '/admin/courses', label: 'Courses & Lessons', icon: 'menu_book' },
+  { to: '/admin/cohorts', label: 'Cohorts & Applications', icon: 'groups' },
+  { to: '/admin/submissions', label: 'Student Work', icon: 'rate_review' },
 ];
 const adminMenu: MenuItem[] = [
   { to: '/admin/users', label: 'Users & Students', icon: 'group' },
@@ -25,14 +28,23 @@ const adminMenu: MenuItem[] = [
   { to: '/admin/jobs', label: 'Jobs & Applications', icon: 'work' },
 ];
 
+/** The list behind the link, so that one request serves both. */
+const WAITING_WORK = 'status=SUBMITTED';
+
 const item =
-  'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-control px-3 text-sm text-lilac-text ' +
+  'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-control px-3 py-1.5 text-sm text-lilac-text ' +
   'transition-colors hover:bg-ink-raised hover:text-white aria-[current=page]:bg-primary-deep ' +
   'aria-[current=page]:font-semibold aria-[current=page]:text-lilac-bright';
 
 function Sidebar({ name, role }: { name: string; role: 'ADMIN' | 'TEACHER' }) {
   const [open, setOpen] = useState(false);
   const logout = useLogout();
+  const applications = usePendingApplications().data?.count;
+  const work = useSubmissions(WAITING_WORK).data?.total;
+  const waiting: Record<string, number | undefined> = {
+    '/admin/cohorts': applications,
+    '/admin/submissions': work,
+  };
   return (
     <aside className="on-dark flex flex-col bg-ink p-4 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:p-6">
       <div className="flex items-center gap-3">
@@ -68,6 +80,12 @@ function Sidebar({ name, role }: { name: string; role: 'ADMIN' | 'TEACHER' }) {
                 <NavLink to={to} className={item}>
                   <Icon name={icon} className="size-4" />
                   {label}
+                  {waiting[to] ? (
+                    <span className="ml-auto rounded-full bg-pink px-2 py-0.5 text-xs font-semibold text-ink">
+                      {waiting[to]}
+                      <span className="sr-only"> waiting</span>
+                    </span>
+                  ) : null}
                 </NavLink>
               </li>
             ))}

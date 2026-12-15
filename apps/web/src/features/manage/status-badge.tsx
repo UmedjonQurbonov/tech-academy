@@ -1,10 +1,31 @@
-import type { CourseStatus, EventStatus, JobStatus } from '@wta/shared';
+import type {
+  CohortApplicationStatus,
+  CohortStatus,
+  CourseStatus,
+  EventStatus,
+  JobStatus,
+  SubmissionStatus,
+} from '@wta/shared';
 import { Badge } from '../../components/ui/badge.tsx';
 import { formatEnum } from '../../lib/format.ts';
 
-const tones = { PUBLISHED: 'success', CANCELLED: 'danger' } as const;
+const tones = {
+  PUBLISHED: 'success',
+  OPEN: 'success',
+  APPROVED: 'success',
+  ACCEPTED: 'success',
+  CANCELLED: 'danger',
+} as const;
 
-export const StatusBadge = ({ status }: { status: CourseStatus | EventStatus | JobStatus }) => (
+type Status =
+  | CourseStatus
+  | EventStatus
+  | JobStatus
+  | CohortStatus
+  | CohortApplicationStatus
+  | SubmissionStatus;
+
+export const StatusBadge = ({ status }: { status: Status }) => (
   <Badge tone={status in tones ? tones[status as keyof typeof tones] : 'neutral'}>
     {formatEnum(status)}
   </Badge>
