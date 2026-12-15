@@ -1,0 +1,12 @@
+import type { SessionUser } from '@wta/shared';
+import type { User, UserProfile } from '../../generated/prisma/client.ts';
+
+/** Picks public fields by name, so the password hash cannot slip out with the row. */
+export const toSessionUser = (user: User & { profile: UserProfile | null }): SessionUser => ({
+  id: user.id,
+  email: user.email,
+  role: user.role,
+  displayName: user.profile?.displayName ?? '',
+  bio: user.profile?.bio ?? '',
+  createdAt: user.createdAt.toISOString(),
+});

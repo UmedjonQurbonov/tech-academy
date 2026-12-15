@@ -1,0 +1,51 @@
+{
+  "name": "women-in-tech-academy",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm run dev -w @wta/api\" \"npm run dev -w @wta/web\"",
+    "build": "npm run build -w @wta/web && npm run build -w @wta/api",
+    "start": "npm run start -w @wta/api",
+    "services:up": "docker compose up -d --wait",
+    "services:down": "docker compose down",
+    "db:generate": "npm run db:generate -w @wta/api",
+    "db:migrate": "npm run db:migrate -w @wta/api --",
+    "db:deploy": "npm run db:deploy -w @wta/api",
+    "admin:create": "npm run admin:create -w @wta/api --",
+    "typecheck": "npm run typecheck --workspaces && tsc -p e2e/tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test -w @wta/shared && npm run test -w @wta/api",
+    "test:e2e": "playwright test -c e2e",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
+    "postinstall": "npm run db:generate"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.66.0",
+    "@types/node": "22.20.8",
+    "concurrently": "10.1.0",
+    "eslint": "9.39.5",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "@typescript-eslint/visitor-keys": {
+      "eslint-visitor-keys": "^4.2.1"
+    }
+  }
+}

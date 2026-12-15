@@ -1,0 +1,18 @@
+import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
+import { ApiError } from './api.ts';
+
+/** Shows server errors next to their fields, and anything else above the form. */
+export function showServerErrors<T extends FieldValues>(form: UseFormReturn<T>, error: unknown) {
+  const values = form.getValues();
+  const fields =
+    error instanceof ApiError
+      ? Object.entries(error.fields).filter(([name]) => name in values)
+      : [];
+  fields.forEach(([name, message], index) => {
+    form.setError(name as Path<T>, { message }, { shouldFocus: index === 0 });
+  });
+  if (fields.length === 0) {
+    const message = error instanceof Error ? error.message : 'Something went wrong. Try again.';
+    form.setError('root', { message });
+  }
+}

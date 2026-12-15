@@ -1,0 +1,36 @@
+import type { SessionResponse } from '@wta/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
+import { api } from '../../lib/api.ts';
+import { SESSION_KEY } from '../../lib/query-client.ts';
+
+export const useSession = () =>
+  useQuery({
+    queryKey: SESSION_KEY,
+    queryFn: () => api<SessionResponse>('/auth/me'),
+    staleTime: 5 * 60_000,
+  });
+
+/** Posts to an endpoint that answers with the signed-in user, and remembers the result. */
+export function useSessionMutation<T>(method: 'POST' | 'PATCH', path: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: T) => api<SessionResponse>(path, { method, body }),
+    onSuccess: (session) => queryClient.setQueryData(SESSION_KEY, session),
+  });
+}
+
+export function useLogout() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  return useMutation({
+    mutationFn: () => api('/auth/logout', { method: 'POST' }),
+    onSuccess: async () => {
+      // Leave the protected page first, or its guard would redirect to the login form.
+      await navigate('/');
+      // Drop everything cached so the next person on this device sees none of it.
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] });
+      queryClient.setQueryData(SESSION_KEY, { user: null });
+    },
+  });
+}

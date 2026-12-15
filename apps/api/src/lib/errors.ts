@@ -1,0 +1,21 @@
+import type { ErrorCode } from '@wta/shared';
+
+/** An expected failure whose message is safe to show to the client. */
+export class AppError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: ErrorCode,
+    message: string,
+    readonly fields?: Record<string, string>,
+  ) {
+    super(message);
+    this.name = 'AppError';
+  }
+}
+
+export const unauthenticated = () => new AppError(401, 'UNAUTHENTICATED', 'Log in to continue.');
+
+export const forbidden = () =>
+  new AppError(403, 'FORBIDDEN', 'You do not have permission to do this.');
+
+export const notFound = (what: string) => new AppError(404, 'NOT_FOUND', `${what} not found.`);

@@ -1,0 +1,57 @@
+import { z } from 'zod';
+import type { UserRole } from './users.ts';
+import { displayNameSchema } from './users.ts';
+
+export const PASSWORD_MIN = 10;
+/** Bounds the work Argon2 can be asked to do by a single request. */
+export const PASSWORD_MAX = 128;
+
+const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, 'Enter your email address.')
+  .max(254, 'This email address is too long.')
+  .pipe(z.email('Enter a valid email address, like name@example.com.'));
+
+const newPasswordSchema = z
+  .string()
+  .min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters.`)
+  .max(PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters.`);
+
+export const registerSchema = z.object({
+  displayName: displayNameSchema,
+  email: emailSchema,
+  password: newPasswordSchema,
+});
+
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, 'Enter your password.').max(PASSWORD_MAX, 'Password is too long.'),
+});
+
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1).max(200),
+  password: newPasswordSchema,
+});
+
+export type RegisterInput = z.infer<typeof registerSchema>;
+export type LoginInput = z.infer<typeof loginSchema>;
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+export interface SessionUser {
+  id: string;
+  email: string;
+  role: UserRole;
+  displayName: string;
+  bio: string;
+  createdAt: string;
+}
+
+/** `user` is null for guests, so checking the session is never an error. */
+export interface SessionResponse {
+  user: SessionUser | null;
+}

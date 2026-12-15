@@ -1,0 +1,71 @@
+import type { SessionResponse } from '@wta/shared';
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from '@wta/shared';
+import type { Response } from 'express';
+import { Router } from 'express';
+import { createRateLimit } from '../../middleware/rate-limit.ts';
+import type { AuthService, NewSession } from './auth.service.ts';
+import type { SessionCookie } from './session-cookie.ts';
+
+export function createAuthRoutes(auth: AuthService, cookie: SessionCookie): Router {
+  const router = Router();
+
+  const registerLimit = createRateLimit({ windowMinutes: 60, limit: 20 });
+  const loginIpLimit = createRateLimit({ windowMinutes: 15, limit: 50, onlyFailures: true });
+  const loginEmailLimit = createRateLimit({
+    windowMinutes: 15,
+    limit: 8,
+    perEmail: true,
+    onlyFailures: true,
+  });
+  const forgotIpLimit = createRateLimit({ windowMinutes: 60, limit: 20 });
+  const forgotEmailLimit = createRateLimit({ windowMinutes: 60, limit: 4, perEmail: true });
+  const resetLimit = createRateLimit({ windowMinutes: 60, limit: 20 });
+
+  function sendSession(res: Response, status: number, session: NewSession) {
+    cookie.set(res, session.token, session.expiresAt);
+    const body: SessionResponse = { user: session.user };
+    res.status(status).json(body);
+  }
+
+  router.get('/me', (_req, res) => {
+    const body: SessionResponse = { user: res.locals.user ?? null };
+    res.json(body);
+  });
+
+  router.post('/register', registerLimit, async (req, res) => {
+    sendSession(res, 201, await auth.register(registerSchema.parse(req.body)));
+  });
+
+  router.post('/login', loginIpLimit, loginEmailLimit, async (req, res) => {
+    sendSession(res, 200, await auth.login(loginSchema.parse(req.body)));
+  });
+
+  router.post('/logout', async (req, res) => {
+    const token = cookie.read(req);
+    if (token) await auth.logout(token);
+    cookie.clear(res);
+    res.status(204).end();
+  });
+
+  router.post('/forgot-password', forgotIpLimit, forgotEmailLimit, (req, res) => {
+    const { email } = forgotPasswordSchema.parse(req.body);
+    // Answer before doing the work: neither the response nor its timing reveals who is registered.
+    res.status(202).json({});
+    auth.sendPasswordReset(email).catch((error: unknown) => {
+      req.log.error({ err: error }, 'Password reset email was not sent');
+    });
+  });
+
+  router.post('/reset-password', resetLimit, async (req, res) => {
+    await auth.resetPassword(resetPasswordSchema.parse(req.body));
+    cookie.clear(res);
+    res.status(204).end();
+  });
+
+  return router;
+}

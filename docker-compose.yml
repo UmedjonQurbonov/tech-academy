@@ -1,0 +1,28 @@
+# Local development services. Ports are bound to this machine only.
+name: women-in-tech-academy
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: wta
+      POSTGRES_PASSWORD: wta_local_only
+      POSTGRES_DB: wta
+    ports:
+      - '127.0.0.1:5435:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U wta -d wta']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+volumes:
+  postgres-data:
