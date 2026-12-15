@@ -41,6 +41,15 @@ export const router = createBrowserRouter([
       page('paths/:slug', () => import('../features/paths/path-page.tsx'), 'PathPage'),
       page('courses', () => import('../features/courses/catalog-page.tsx'), 'CatalogPage'),
       page('courses/:slug', () => import('../features/courses/course-page.tsx'), 'CoursePage'),
+      page('events', () => import('../features/events/events-page.tsx'), 'EventsPage'),
+      page('events/:slug', () => import('../features/events/event-page.tsx'), 'EventPage'),
+      page(
+        'career-center',
+        () => import('../features/career/career-center-page.tsx'),
+        'CareerCenterPage',
+      ),
+      page('career-center/:guide', () => import('../features/career/guide-page.tsx'), 'GuidePage'),
+      page('career-center/jobs/:slug', () => import('../features/career/job-page.tsx'), 'JobPage'),
       {
         element: <GuestOnly />,
         children: [
@@ -62,23 +71,47 @@ export const router = createBrowserRouter([
         path: 'dashboard',
         element: <RequireAuth />,
         children: [
-          page('', () => import('../features/dashboard/dashboard-page.tsx'), 'DashboardPage'),
-          page('profile', () => import('../features/dashboard/profile-page.tsx'), 'ProfilePage'),
-          page(
-            'assessment',
-            () => import('../features/assessment/history-page.tsx'),
-            'HistoryPage',
-          ),
-          page(
-            'assessment/:resultId',
-            () => import('../features/assessment/result-page.tsx'),
-            'ResultPage',
-          ),
-          page(
-            'courses',
-            () => import('../features/learning/my-courses-page.tsx'),
-            'MyCoursesPage',
-          ),
+          {
+            lazy: async () => ({
+              Component: (await import('../features/dashboard/dashboard-layout.tsx'))
+                .DashboardLayout,
+            }),
+            children: [
+              page('', () => import('../features/dashboard/dashboard-page.tsx'), 'DashboardPage'),
+              page(
+                'profile',
+                () => import('../features/dashboard/profile-page.tsx'),
+                'ProfilePage',
+              ),
+              page(
+                'assessment',
+                () => import('../features/assessment/history-page.tsx'),
+                'HistoryPage',
+              ),
+              page(
+                'assessment/:resultId',
+                () => import('../features/assessment/result-page.tsx'),
+                'ResultPage',
+              ),
+              page(
+                'courses',
+                () => import('../features/learning/my-courses-page.tsx'),
+                'MyCoursesPage',
+              ),
+              page('events', () => import('../features/events/my-events-page.tsx'), 'MyEventsPage'),
+              page(
+                'career',
+                () => import('../features/career/applications-page.tsx'),
+                'ApplicationsPage',
+              ),
+              page(
+                'bookmarks',
+                () => import('../features/bookmarks/bookmarks-page.tsx'),
+                'BookmarksPage',
+              ),
+            ],
+          },
+          // Lessons have their own navigation and no tabs.
           page(
             'courses/:courseId',
             () => import('../features/learning/learning-page.tsx'),
@@ -126,6 +159,20 @@ export const router = createBrowserRouter([
                 element: <RequireAuth roles={['ADMIN']} />,
                 children: [
                   page('users', () => import('../features/manage/users-page.tsx'), 'UsersPage'),
+                  page('events', () => import('../features/manage/events-page.tsx'), 'EventsPage'),
+                  page(
+                    'events/new',
+                    () => import('../features/manage/event-page.tsx'),
+                    'NewEventPage',
+                  ),
+                  page(
+                    'events/:eventId',
+                    () => import('../features/manage/event-page.tsx'),
+                    'EventPage',
+                  ),
+                  page('jobs', () => import('../features/manage/jobs-page.tsx'), 'JobsPage'),
+                  page('jobs/new', () => import('../features/manage/job-page.tsx'), 'NewJobPage'),
+                  page('jobs/:jobId', () => import('../features/manage/job-page.tsx'), 'JobPage'),
                 ],
               },
             ],

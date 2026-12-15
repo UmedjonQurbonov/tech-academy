@@ -3,7 +3,7 @@ import { checkPage, expect, test } from './helpers.ts';
 const DEMO = 'First Steps in Web Development';
 
 test('public pages are accessible, titled and fit the screen', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   for (const [path, title] of [
     ['/', /^Your Potential/],
     ['/about', /^About the academy/],
@@ -12,6 +12,14 @@ test('public pages are accessible, titled and fit the screen', async ({ page }) 
     ['/paths/data-analytics', /^Data Analytics/],
     ['/courses', /^Courses/],
     ['/courses/demo-first-steps-in-web-development', /^First Steps/],
+    ['/events', /^Events/],
+    ['/events/demo-paper-prototype-workshop', /^Paper Prototype/],
+    ['/career-center', /^Career Center/],
+    ['/career-center/resume', /^A resume/],
+    ['/career-center/portfolio', /^A portfolio/],
+    ['/career-center/interview', /^Preparing/],
+    ['/career-center/internships', /^Finding an internship/],
+    ['/career-center/jobs/demo-data-internship', /^Data Analytics Internship/],
     ['/privacy', /^Privacy Policy/],
     ['/terms', /^Terms of Service/],
     ['/login', /^Welcome back/],
@@ -20,6 +28,9 @@ test('public pages are accessible, titled and fit the screen', async ({ page }) 
     ['/reset-password', /^This link is incomplete/],
     ['/no-such-page', /^Page not found/],
     ['/courses/no-such-course', /^Page not found/],
+    ['/events/no-such-event', /^Page not found/],
+    ['/career-center/no-such-guide', /^Page not found/],
+    ['/career-center/jobs/no-such-job', /^Page not found/],
   ] as const) {
     await page.goto(path);
     await expect(page).toHaveTitle(title);

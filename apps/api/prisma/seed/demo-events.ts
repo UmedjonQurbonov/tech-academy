@@ -1,0 +1,51 @@
+/** Sample events. `inDays` counts from the day of seeding, so that they are always ahead. */
+export const demoEvents = [
+  {
+    slug: 'demo-career-evening',
+    title: 'An Evening About First Steps',
+    summary: 'A conversation about choosing a direction, with time for your questions.',
+    description:
+      'We talk about how people find their first digital job and what they wish they had known.\n\n## Plan\n\n- A short introduction\n- Questions from everyone\n- Ideas for your next step\n\nNo preparation is needed.',
+    type: 'WEBINAR',
+    isOnline: true,
+    place: '',
+    joinUrl: 'https://example.com/demo-career-evening',
+    timeZone: 'Asia/Dushanbe',
+    inDays: 5,
+    time: '18:00',
+    minutes: 60,
+    capacity: null,
+  },
+  {
+    slug: 'demo-paper-prototype-workshop',
+    title: 'Paper Prototype Workshop',
+    summary: 'Draw an app on paper and test it with another participant in two hours.',
+    description:
+      'You will sketch three screens, let someone else use them and improve what did not work.\n\n## Bring\n\n- Paper and a pen\n- A small everyday problem you would like to solve',
+    type: 'WORKSHOP',
+    isOnline: false,
+    place: 'Demo Hall, 1 Example Street',
+    joinUrl: '',
+    timeZone: 'Asia/Dushanbe',
+    inDays: 12,
+    time: '11:00',
+    minutes: 120,
+    capacity: 20,
+  },
+  {
+    slug: 'demo-study-together',
+    title: 'Study Together Online',
+    summary: 'Quiet study in company: choose a lesson, set a goal and share how it went.',
+    description:
+      'Two rounds of 40 minutes with a short break. Cameras are optional.\n\nCome with a lesson you have been putting off.',
+    type: 'MEETUP',
+    isOnline: true,
+    place: '',
+    joinUrl: 'https://example.com/demo-study-together',
+    timeZone: 'Europe/Berlin',
+    inDays: 20,
+    time: '19:00',
+    minutes: 90,
+    capacity: 30,
+  },
+] as const;

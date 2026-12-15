@@ -1,26 +1,20 @@
-import { Navigate, NavLink, Outlet } from 'react-router';
+import { Navigate, Outlet } from 'react-router';
+import { SectionNav } from '../../components/shared/section-nav.tsx';
 import { useSession } from '../auth/session.ts';
 
-const tab =
-  'inline-flex min-h-11 items-center border-b-2 border-transparent text-sm font-semibold ' +
-  'hover:border-rose aria-[current=page]:border-violet';
+const teacherLinks = [{ to: '/admin/courses', label: 'Courses' }];
+const adminLinks = [
+  ...teacherLinks,
+  { to: '/admin/events', label: 'Events' },
+  { to: '/admin/jobs', label: 'Jobs' },
+  { to: '/admin/users', label: 'Users' },
+];
 
 export function ManageLayout() {
   const isAdmin = useSession().data?.user?.role === 'ADMIN';
   return (
     <>
-      <nav aria-label="Management" className="border-b border-line bg-white">
-        <div className="container-page flex gap-8">
-          <NavLink to="/admin/courses" className={tab}>
-            Courses
-          </NavLink>
-          {isAdmin && (
-            <NavLink to="/admin/users" className={tab}>
-              Users
-            </NavLink>
-          )}
-        </div>
-      </nav>
+      <SectionNav label="Management" links={isAdmin ? adminLinks : teacherLinks} />
       <div className="container-page py-10">
         <Outlet />
       </div>

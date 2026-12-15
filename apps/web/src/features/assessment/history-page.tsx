@@ -53,7 +53,7 @@ function History({
 
 export function HistoryPage() {
   return (
-    <div className="container-page max-w-5xl py-12">
+    <div className="container-page py-12">
       <PageMeta title="My results" />
       <PageHeader title="My results">
         What you discovered about yourself, newest first. Nobody else sees this page.

@@ -10,6 +10,14 @@ const navLink =
   'inline-flex min-h-11 items-center text-sm font-medium underline-offset-8 hover:underline ' +
   'decoration-rose decoration-2 aria-[current=page]:underline';
 
+const pages = [
+  ['/about', 'Academy'],
+  ['/discover', 'Discover yourself'],
+  ['/courses', 'Courses'],
+  ['/events', 'Events'],
+  ['/career-center', 'Career Center'],
+] as const;
+
 export function Header() {
   const [open, setOpen] = useState(false);
   const session = useSession();
@@ -23,7 +31,7 @@ export function Header() {
         <Wordmark />
         <button
           type="button"
-          className="flex size-11 cursor-pointer items-center justify-center lg:hidden"
+          className="flex size-11 cursor-pointer items-center justify-center xl:hidden"
           aria-expanded={open}
           aria-controls="main-navigation"
           aria-label={open ? 'Close menu' : 'Open menu'}
@@ -34,20 +42,13 @@ export function Header() {
         <nav
           id="main-navigation"
           aria-label="Main"
-          className={`${open ? 'flex' : 'hidden'} w-full flex-col gap-2 pt-4 lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-7 lg:pt-0`}
+          className={`${open ? 'flex' : 'hidden'} w-full flex-col gap-2 pt-4 xl:flex xl:w-auto xl:flex-row xl:items-center xl:gap-7 xl:pt-0`}
         >
-          <NavLink to="/about" className={navLink}>
-            Academy
-          </NavLink>
-          <NavLink to="/discover" className={navLink}>
-            Discover yourself
-          </NavLink>
-          <NavLink to="/paths" className={navLink}>
-            Career paths
-          </NavLink>
-          <NavLink to="/courses" className={navLink}>
-            Courses
-          </NavLink>
+          {pages.map(([to, label]) => (
+            <NavLink key={to} to={to} className={navLink}>
+              {label}
+            </NavLink>
+          ))}
           {user && (
             <>
               <NavLink to="/dashboard" className={navLink}>

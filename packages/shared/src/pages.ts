@@ -35,6 +35,34 @@ export const PUBLIC_PAGES = {
     description:
       'Browse courses for digital careers by direction, level, length and format, and learn at your own pace.',
   },
+  '/events': {
+    title: 'Events',
+    description:
+      'Workshops, webinars and meetups of Women in Tech Academy, with times shown in your own time zone.',
+  },
+  '/career-center': {
+    title: 'Career Center',
+    description:
+      'Jobs and internships in digital careers, and practical guides to a resume, a portfolio and interviews.',
+  },
+  '/career-center/resume': {
+    title: 'A resume that shows what you can do',
+    description: 'How to write a one-page resume for a first job in tech, even without experience.',
+  },
+  '/career-center/portfolio': {
+    title: 'A portfolio from small projects',
+    description:
+      'What to put in a first portfolio and how to describe a project so it is understood.',
+  },
+  '/career-center/interview': {
+    title: 'Preparing for an interview',
+    description: 'What happens in an interview for a digital job and how to prepare calmly.',
+  },
+  '/career-center/internships': {
+    title: 'Finding an internship',
+    description:
+      'Where to look for internships, how to write to a company and how to spot a bad offer.',
+  },
   '/login': { title: 'Log in', description: 'Log in to Women in Tech Academy.' },
   '/register': {
     title: 'Create your account',

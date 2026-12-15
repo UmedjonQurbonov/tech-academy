@@ -2,8 +2,18 @@ const date = new Intl.DateTimeFormat('en', { dateStyle: 'long' });
 
 export const formatDate = (iso: string) => date.format(new Date(iso));
 
-/** "BEGINNER" -> "Beginner": the names of roles, levels, formats and statuses read well as they are. */
-export const formatEnum = (value: string) => value.charAt(0) + value.slice(1).toLowerCase();
+const day = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
+
+/** For a calendar day such as "2026-03-29", which is the same everywhere. */
+export const formatDay = (value: string) => day.format(new Date(value));
+
+/** "ON_SITE" -> "On site": the names of roles, levels, types and statuses read well as they are. */
+export const formatEnum = (value: string) =>
+  value.charAt(0) + value.slice(1).toLowerCase().replaceAll('_', ' ');
+
+/** Options of a select field for a list of such names. */
+export const toOptions = (values: readonly string[]) =>
+  values.map((value) => ({ value, label: formatEnum(value) }));
 
 export function formatDuration(minutes: number): string {
   const hours = Math.floor(minutes / 60);
@@ -13,4 +23,5 @@ export function formatDuration(minutes: number): string {
     .join(' ');
 }
 
-export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+export const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count} ${count === 1 ? one : many}`;

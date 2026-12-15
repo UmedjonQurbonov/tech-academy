@@ -6,6 +6,8 @@ const links = [
   ['/discover', 'Discover yourself'],
   ['/paths', 'Career paths'],
   ['/courses', 'Courses'],
+  ['/events', 'Events'],
+  ['/career-center', 'Career Center'],
   ['/privacy', 'Privacy Policy'],
   ['/terms', 'Terms of Service'],
 ] as const;
@@ -13,8 +15,8 @@ const links = [
 export function Footer() {
   return (
     <footer className="on-dark mt-auto border-t border-violet bg-plum text-lavender">
-      <div className="container-page flex flex-col justify-between gap-8 py-12 md:flex-row">
-        <div>
+      <div className="container-page flex flex-col justify-between gap-x-16 gap-y-8 py-12 md:flex-row">
+        <div className="shrink-0">
           <Wordmark />
           <p className="mt-5 text-sm">Your Potential. Your Path. Your Future.</p>
         </div>

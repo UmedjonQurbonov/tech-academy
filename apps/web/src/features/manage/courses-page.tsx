@@ -8,11 +8,12 @@ import { Badge } from '../../components/ui/badge.tsx';
 import { ButtonLink } from '../../components/ui/button.tsx';
 import { SelectField } from '../../components/ui/select.tsx';
 import { TextLink } from '../../components/ui/text-link.tsx';
-import { formatDate, formatEnum } from '../../lib/format.ts';
+import { formatDate, toOptions } from '../../lib/format.ts';
+import { useFilters } from '../../lib/use-filters.ts';
 import { useSession } from '../auth/session.ts';
-import { CourseStatusBadge } from './course-status-badge.tsx';
-import { FilterBar, useFilters } from './filters.tsx';
+import { FilterBar } from './filters.tsx';
 import { useManagedCourses } from './queries.ts';
+import { StatusBadge } from './status-badge.tsx';
 
 export function CoursesPage() {
   const isAdmin = useSession().data?.user?.role === 'ADMIN';
@@ -37,9 +38,8 @@ export function CoursesPage() {
           <SelectField
             label="Status"
             placeholder="Any status"
-            options={COURSE_STATUSES.map((value) => ({ value, label: formatEnum(value) }))}
-            value={filters.params.get('status') ?? ''}
-            onChange={(event) => filters.set('status', event.target.value)}
+            options={toOptions(COURSE_STATUSES)}
+            {...filters.select('status')}
           />
         </div>
       </FilterBar>
@@ -62,7 +62,7 @@ export function CoursesPage() {
                       )}
                     </th>
                     <td>
-                      <CourseStatusBadge status={course.status} />
+                      <StatusBadge status={course.status} />
                     </td>
                     <td>{course.teacherName}</td>
                     <td>{course.lessonCount}</td>

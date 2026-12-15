@@ -1,10 +1,13 @@
 /**
  * Fills reference data. Safe to repeat: existing rows are updated, nothing is deleted.
  *   npm run db:seed              career paths
- *   npm run db:seed -- --demo    also sample courses, labelled as demo (never in production)
+ *   npm run db:seed -- --demo    also sample courses, events and jobs, labelled as demo (never in production)
  */
+import { fromWallTime } from '@wta/shared';
 import { careerPaths } from '../prisma/seed/career-paths.ts';
 import { demoCourses } from '../prisma/seed/demo-courses.ts';
+import { demoEvents } from '../prisma/seed/demo-events.ts';
+import { demoJobs } from '../prisma/seed/demo-jobs.ts';
 import { loadEnvFile } from '../src/config/load-env-file.ts';
 import type { Db } from '../src/lib/prisma.ts';
 import { createPrisma } from '../src/lib/prisma.ts';
@@ -60,18 +63,53 @@ export async function seedDemoCourses(db: Db) {
   }
 }
 
+const DAY_MS = 86_400_000;
+
+export async function seedDemoEvents(db: Db) {
+  for (const { inDays, time, minutes, ...event } of demoEvents) {
+    const existing = await db.event.findUnique({ where: { slug: event.slug } });
+    // Leave it alone while it is ahead, and plan it anew once it is over.
+    if (existing && existing.endsAt > new Date()) continue;
+    const day = new Date(Date.now() + inDays * DAY_MS).toISOString().slice(0, 10);
+    const startsAt = fromWallTime(`${day}T${time}`, event.timeZone);
+    if (!startsAt) throw new Error(`Demo event ${event.slug} has no valid start.`);
+    const times = { startsAt, endsAt: new Date(startsAt.getTime() + minutes * 60_000) };
+    if (existing) await db.event.update({ where: { id: existing.id }, data: times });
+    else await db.event.create({ data: { ...event, ...times, isDemo: true, status: 'PUBLISHED' } });
+  }
+}
+
+export async function seedDemoJobs(db: Db) {
+  for (const { path, ...job } of demoJobs) {
+    if (await db.job.findUnique({ where: { slug: job.slug } })) continue;
+    await db.job.create({
+      data: {
+        ...job,
+        isDemo: true,
+        status: 'PUBLISHED',
+        publishedAt: new Date(),
+        careerPath: { connect: { slug: path } },
+      },
+    });
+  }
+}
+
 async function main() {
   loadEnvFile();
   const demo = process.argv.includes('--demo');
   if (demo && process.env.NODE_ENV === 'production') {
-    throw new Error('Demo courses are not for production.');
+    throw new Error('Demo data is not for production.');
   }
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set.');
   const db = createPrisma(process.env.DATABASE_URL);
   try {
     await seedCareerPaths(db);
-    if (demo) await seedDemoCourses(db);
-    console.log(demo ? 'Career paths and demo courses are ready.' : 'Career paths are ready.');
+    if (demo) {
+      await seedDemoCourses(db);
+      await seedDemoEvents(db);
+      await seedDemoJobs(db);
+    }
+    console.log(demo ? 'Career paths and demo data are ready.' : 'Career paths are ready.');
   } finally {
     await db.$disconnect();
   }

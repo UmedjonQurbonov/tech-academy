@@ -12,6 +12,7 @@ import { TextLink } from '../../components/ui/text-link.tsx';
 import { isNotFound } from '../../lib/api.ts';
 import { formatDuration, formatEnum, plural } from '../../lib/format.ts';
 import { useSession } from '../auth/session.ts';
+import { SaveButton } from '../bookmarks/save-button.tsx';
 import { CourseCover } from './course-cover.tsx';
 import { useCourse, useEnroll } from './queries.ts';
 
@@ -96,6 +97,9 @@ function CourseView({ course }: { course: CourseDetail }) {
               ))}
             </dl>
             <EnrollAction course={course} />
+            <div className="mt-4 space-y-4">
+              <SaveButton kind="courses" id={course.id} />
+            </div>
           </div>
         </div>
       </aside>

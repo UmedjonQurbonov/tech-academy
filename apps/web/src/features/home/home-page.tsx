@@ -4,11 +4,15 @@ import { QueryView } from '../../components/shared/query-view.tsx';
 import { ButtonLink } from '../../components/ui/button.tsx';
 import { TextLink } from '../../components/ui/text-link.tsx';
 import { useSession } from '../auth/session.ts';
+import { JobList } from '../career/job-list.tsx';
+import { useJobs } from '../career/queries.ts';
 import { CourseGrid } from '../courses/course-card.tsx';
 import { useCareerPaths, useCourses } from '../courses/queries.ts';
+import { EventList } from '../events/event-list.tsx';
+import { useEvents } from '../events/queries.ts';
 import { PathList } from '../paths/path-list.tsx';
 
-const latestCourses = new URLSearchParams({ pageSize: '3' });
+const latestThree = new URLSearchParams({ pageSize: '3' });
 
 const principles = [
   {
@@ -81,7 +85,9 @@ function DiscoverPreview() {
 export function HomePage() {
   const signedIn = Boolean(useSession().data?.user);
   const paths = useCareerPaths();
-  const courses = useCourses(latestCourses);
+  const courses = useCourses(latestThree);
+  const events = useEvents(latestThree);
+  const jobs = useJobs(latestThree);
 
   return (
     <>
@@ -148,6 +154,32 @@ export function HomePage() {
             <QueryView query={courses} lines={6}>
               {(data) => <CourseGrid courses={data.items} />}
             </QueryView>
+          </div>
+        </section>
+      )}
+
+      {/* Extras that appear when there is something to show. A failure here should not spoil the page. */}
+      {events.data && events.data.total > 0 && (
+        <section className="container-page py-16 lg:py-24">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-3xl font-medium sm:text-4xl">Meet us at an event</h2>
+            <TextLink to="/events">See all events</TextLink>
+          </div>
+          <EventList events={events.data.items} />
+        </section>
+      )}
+      {jobs.data && jobs.data.total > 0 && (
+        <section className="border-t border-line bg-white">
+          <div className="container-page grid gap-10 py-16 lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:py-24">
+            <div>
+              <h2 className="text-3xl font-medium sm:text-4xl">When you are ready to work</h2>
+              <p className="mt-5 mb-8 max-w-lg text-muted">
+                The Career Center has jobs, internships and guides to a resume, a portfolio and an
+                interview.
+              </p>
+              <ButtonLink to="/career-center">Go to the Career Center</ButtonLink>
+            </div>
+            <JobList jobs={jobs.data.items} />
           </div>
         </section>
       )}

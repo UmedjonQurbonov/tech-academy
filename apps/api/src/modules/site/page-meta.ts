@@ -3,11 +3,25 @@ import { pageTitle, PUBLIC_PAGES, SITE_NAME } from '@wta/shared';
 import { AppError } from '../../lib/errors.ts';
 import type { CareerPathsService } from '../career-paths/career-paths.service.ts';
 import type { CoursesService } from '../courses/courses.service.ts';
+import type { EventsService } from '../events/events.service.ts';
+import type { JobsService } from '../jobs/jobs.service.ts';
+
+export interface PageSources {
+  courses: CoursesService;
+  careerPaths: CareerPathsService;
+  events: EventsService;
+  jobs: JobsService;
+}
 
 export interface ResolvedPage {
   status: 200 | 404;
   /** Absent for pages that search engines should not index. */
   info?: PageInfo;
+}
+
+interface PageContent {
+  title: string;
+  summary: string;
 }
 
 const NOT_FOUND: ResolvedPage = { status: 404 };
@@ -24,22 +38,23 @@ async function unlessMissing(load: () => Promise<PageInfo>): Promise<ResolvedPag
   }
 }
 
-export async function resolvePage(
-  path: string,
-  courses: CoursesService,
-  careerPaths: CareerPathsService,
-): Promise<ResolvedPage> {
+export async function resolvePage(path: string, sources: PageSources): Promise<ResolvedPage> {
   const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
   if (isPublicPage(clean)) return { status: 200, info: PUBLIC_PAGES[clean] };
   if (/^\/((dashboard|admin)(\/|$)|discover\/(questions|result)$)/.test(clean))
     return { status: 200 };
-  const [, section, slug] = /^\/(courses|paths)\/([a-z0-9-]+)$/.exec(clean) ?? [];
-  if (!slug) return NOT_FOUND;
+  const { courses, careerPaths, events, jobs } = sources;
+  const sections = new Map<string | undefined, (slug: string) => Promise<PageContent>>([
+    ['courses', (slug) => courses.getPublished(slug, undefined)],
+    ['paths', (slug) => careerPaths.get(slug)],
+    ['events', (slug) => events.getPublic(slug, undefined)],
+    ['career-center/jobs', (slug) => jobs.getPublic(slug, undefined)],
+  ]);
+  const [, section, slug] = /^\/(.+)\/([a-z0-9-]+)$/.exec(clean) ?? [];
+  const load = sections.get(section);
+  if (!load || !slug) return NOT_FOUND;
   return unlessMissing(async () => {
-    const { title, summary } =
-      section === 'courses'
-        ? await courses.getPublished(slug, undefined)
-        : await careerPaths.get(slug);
+    const { title, summary } = await load(slug);
     return { title, description: summary };
   });
 }

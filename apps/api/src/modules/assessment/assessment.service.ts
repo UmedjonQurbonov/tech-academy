@@ -7,7 +7,7 @@ import type {
   AssessmentResult,
   SavedAssessmentResult,
 } from '@wta/shared';
-import { AppError, notFound } from '../../lib/errors.ts';
+import { conflict, notFound } from '../../lib/errors.ts';
 import { toCourseCard } from '../courses/course.mapper.ts';
 import type { AssessmentRepository } from './assessment.repository.ts';
 import { toAnswerRows } from './assessment.repository.ts';
@@ -28,7 +28,7 @@ const publicQuestions: AssessmentQuestion[] = questions.map(({ id, text, options
 
 function requireComplete(answers: AssessmentAnswers) {
   if (!isComplete(answers)) {
-    throw new AppError(409, 'CONFLICT', 'Answer every question to see the result.');
+    throw conflict('Answer every question to see the result.');
   }
 }
 
@@ -65,7 +65,7 @@ export function createAssessmentService(repository: AssessmentRepository) {
       repository.edit(userId, attemptId, async (attempt, editor) => {
         if (!attempt) throw notFound('Assessment');
         if (attempt.completedAt) {
-          throw new AppError(409, 'CONFLICT', 'This assessment is already finished.');
+          throw conflict('This assessment is already finished.');
         }
         const known = knownAnswers({ [answer.questionId]: answer.optionId });
         if (Object.keys(known).length === 0) throw notFound('Answer');

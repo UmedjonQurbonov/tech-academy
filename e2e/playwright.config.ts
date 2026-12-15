@@ -31,6 +31,8 @@ export default defineConfig({
       env: {
         NODE_ENV: 'test',
         LOG_LEVEL: 'warn',
+        // The address each test sends counts as the client's, as it would behind a real proxy.
+        TRUST_PROXY: '1',
         API_PORT,
         WEB_ORIGIN: origin,
         DATABASE_URL:

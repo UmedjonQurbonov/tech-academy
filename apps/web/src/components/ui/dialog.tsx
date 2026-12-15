@@ -40,6 +40,7 @@ export function Dialog({ title, onCancel, children }: DialogProps) {
 
 interface ConfirmDialogProps extends DialogProps {
   confirmLabel: string;
+  cancelLabel?: string;
   onConfirm: () => void;
   pending?: boolean;
   error?: Error | null;
@@ -47,6 +48,7 @@ interface ConfirmDialogProps extends DialogProps {
 
 export function ConfirmDialog({
   confirmLabel,
+  cancelLabel = 'Cancel',
   onConfirm,
   pending,
   error,
@@ -63,7 +65,7 @@ export function ConfirmDialog({
       )}
       <div className="mt-8 flex flex-wrap justify-end gap-3">
         <Button variant="secondary" onClick={dialog.onCancel}>
-          Cancel
+          {cancelLabel}
         </Button>
         <Button variant="danger" onClick={onConfirm} pending={pending}>
           {confirmLabel}

@@ -5,7 +5,7 @@ import { useMyCourses } from './queries.ts';
 
 export function MyCoursesPage() {
   return (
-    <div className="container-page max-w-5xl py-12">
+    <div className="container-page py-12">
       <PageMeta title="My courses" />
       <PageHeader title="My courses">The one you touched last comes first.</PageHeader>
       <h2 className="sr-only">Enrolled courses</h2>

@@ -17,6 +17,9 @@ import { createAuthRepository } from './modules/auth/auth.repository.ts';
 import { createAuthRoutes } from './modules/auth/auth.routes.ts';
 import { createAuthService } from './modules/auth/auth.service.ts';
 import { createSessionCookie } from './modules/auth/session-cookie.ts';
+import { createBookmarksRepository } from './modules/bookmarks/bookmarks.repository.ts';
+import { createBookmarkRoutes } from './modules/bookmarks/bookmarks.routes.ts';
+import { createBookmarksService } from './modules/bookmarks/bookmarks.service.ts';
 import { createCareerPathsRepository } from './modules/career-paths/career-paths.repository.ts';
 import { createCareerPathRoutes } from './modules/career-paths/career-paths.routes.ts';
 import { createCareerPathsService } from './modules/career-paths/career-paths.service.ts';
@@ -31,6 +34,20 @@ import { createLearningRepository } from './modules/courses/learning.repository.
 import { createManageRepository } from './modules/courses/manage.repository.ts';
 import { createManageCourseRoutes } from './modules/courses/manage.routes.ts';
 import { createManageService } from './modules/courses/manage.service.ts';
+import { createEventsRepository } from './modules/events/events.repository.ts';
+import {
+  createEventRoutes,
+  createManageEventRoutes,
+  createMyEventRoutes,
+} from './modules/events/events.routes.ts';
+import { createEventsService } from './modules/events/events.service.ts';
+import { createJobsRepository } from './modules/jobs/jobs.repository.ts';
+import {
+  createJobRoutes,
+  createManageJobRoutes,
+  createMyApplicationRoutes,
+} from './modules/jobs/jobs.routes.ts';
+import { createJobsService } from './modules/jobs/jobs.service.ts';
 import { createSiteRoutes } from './modules/site/site.routes.ts';
 import { createUsersRepository } from './modules/users/users.repository.ts';
 import { createAdminUserRoutes, createMeRoutes } from './modules/users/users.routes.ts';
@@ -56,6 +73,14 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
   const users = createUsersService(createUsersRepository(db));
   const courses = createCoursesService(createCatalogRepository(db), createLearningRepository(db));
   const careerPaths = createCareerPathsService(createCareerPathsRepository(db));
+  const events = createEventsService({
+    repository: createEventsRepository(db),
+    mailer,
+    logger,
+    webOrigin: env.WEB_ORIGIN,
+  });
+  const jobs = createJobsService(createJobsRepository(db));
+  const bookmarks = createBookmarksService(createBookmarksRepository(db));
 
   const app = express();
   app.set('trust proxy', env.TRUST_PROXY);
@@ -111,6 +136,11 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
     '/assessment',
     createAssessmentRoutes(createAssessmentService(createAssessmentRepository(db))),
   );
+  api.use('/events', createEventRoutes(events));
+  api.use('/jobs', createJobRoutes(jobs));
+  api.use('/me/events', createMyEventRoutes(events));
+  api.use('/me/applications', createMyApplicationRoutes(jobs));
+  api.use('/me/bookmarks', createBookmarkRoutes(bookmarks));
   api.use('/me/courses', createMyCourseRoutes(courses));
   api.use('/me', createMeRoutes(users));
   api.use('/admin/users', createAdminUserRoutes(users));
@@ -118,11 +148,15 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
     '/admin/courses',
     createManageCourseRoutes(createManageService(createManageRepository(db))),
   );
+  api.use('/admin/events', createManageEventRoutes(events));
+  api.use('/admin/jobs', createManageJobRoutes(jobs));
   app.use('/api/v1', api);
   app.use('/api', handleNotFound);
 
   if (webDist) {
-    app.use(createSiteRoutes({ webDist, origin: env.WEB_ORIGIN, courses, careerPaths }));
+    app.use(
+      createSiteRoutes({ webDist, origin: env.WEB_ORIGIN, courses, careerPaths, events, jobs }),
+    );
   }
 
   app.use(handleError);

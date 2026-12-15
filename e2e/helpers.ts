@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { randomInt } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { test as base, expect } from '@playwright/test';
@@ -7,12 +8,20 @@ export const PASSWORD = 'correct-horse-battery';
 const DATABASE_URL =
   process.env.E2E_DATABASE_URL ?? 'postgresql://wta:wta_local_only@127.0.0.1:5435/wta_e2e_test';
 
-/** Adds a fresh email per test and fails the test if the page logs an error. */
+/**
+ * Gives each test a fresh email and its own client address, because the API limits registrations
+ * per address. Fails the test if the page logs an error.
+ */
 export const test = base.extend<{ email: string; noPageErrors: void }>({
   // Playwright reads fixture names from this pattern, so it must stay an object pattern.
   // eslint-disable-next-line no-empty-pattern
   email: async ({}, use, { project, testId }) => {
     await use(`${project.name}-${testId.slice(-8)}-${Date.now()}@example.com`);
+  },
+  // eslint-disable-next-line no-empty-pattern
+  extraHTTPHeaders: async ({}, use) => {
+    const address = `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`;
+    await use({ 'X-Forwarded-For': address });
   },
   noPageErrors: [
     async ({ page }, use) => {

@@ -18,4 +18,6 @@ export const unauthenticated = () => new AppError(401, 'UNAUTHENTICATED', 'Log i
 export const forbidden = () =>
   new AppError(403, 'FORBIDDEN', 'You do not have permission to do this.');
 
+export const conflict = (message: string) => new AppError(409, 'CONFLICT', message);
+
 export const notFound = (what: string) => new AppError(404, 'NOT_FOUND', `${what} not found.`);

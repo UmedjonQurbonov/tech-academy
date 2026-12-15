@@ -46,3 +46,12 @@ export const searchSchema = z
   .max(100)
   .optional()
   .transform((value) => value || undefined);
+
+/** An optional link. Other schemes, such as "javascript:", would be dangerous in an <a>. */
+export const httpsUrlSchema = z
+  .string()
+  .trim()
+  .max(300, 'Use at most 300 characters.')
+  .refine((value) => value === '' || (URL.canParse(value) && /^https:\/\//i.test(value)), {
+    message: 'Use a full link that starts with https://',
+  });

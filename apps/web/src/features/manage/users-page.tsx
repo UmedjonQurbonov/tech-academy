@@ -15,12 +15,10 @@ import { Dialog } from '../../components/ui/dialog.tsx';
 import { SelectField } from '../../components/ui/select.tsx';
 import { api } from '../../lib/api.ts';
 import { showServerErrors } from '../../lib/form-errors.ts';
-import { formatDate, formatEnum } from '../../lib/format.ts';
+import { formatDate, formatEnum, toOptions } from '../../lib/format.ts';
+import { useFilters } from '../../lib/use-filters.ts';
 import { useSession } from '../auth/session.ts';
-import { FilterBar, useFilters } from './filters.tsx';
-
-const toOptions = (values: readonly string[]) =>
-  values.map((value) => ({ value, label: formatEnum(value) }));
+import { FilterBar } from './filters.tsx';
 
 function AccessDialog({ user, onClose }: { user: AdminUserListItem; onClose: () => void }) {
   const queryClient = useQueryClient();
@@ -93,8 +91,7 @@ export function UsersPage() {
             label="Role"
             placeholder="Any role"
             options={toOptions(USER_ROLES)}
-            value={filters.params.get('role') ?? ''}
-            onChange={(event) => filters.set('role', event.target.value)}
+            {...filters.select('role')}
           />
         </div>
         <div className="w-40">
@@ -102,8 +99,7 @@ export function UsersPage() {
             label="Status"
             placeholder="Any status"
             options={toOptions(USER_STATUSES)}
-            value={filters.params.get('status') ?? ''}
-            onChange={(event) => filters.set('status', event.target.value)}
+            {...filters.select('status')}
           />
         </div>
       </FilterBar>

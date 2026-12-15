@@ -35,6 +35,9 @@ model User {
   taughtCourses       Course[]
   enrollments         Enrollment[]
   assessmentAttempts  AssessmentAttempt[]
+  eventRegistrations  EventRegistration[]
+  jobApplications     JobApplication[]
+  bookmarks           Bookmark[]
 
   @@index([createdAt])
 }
@@ -108,6 +111,7 @@ model CareerPath {
   updatedAt   DateTime @updatedAt @db.Timestamptz(3)
 
   courses Course[]
+  jobs    Job[]
 }
 
 model Course {
@@ -136,6 +140,7 @@ model Course {
   teacher     User           @relation(fields: [teacherId], references: [id], onDelete: Restrict)
   modules     CourseModule[]
   enrollments Enrollment[]
+  bookmarks   Bookmark[]
 
   @@index([status, publishedAt])
   @@index([careerPathId])
@@ -224,4 +229,149 @@ model AssessmentAnswer {
   attempt AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
 
   @@id([attemptId, questionId])
+}
+
+enum EventType {
+  WORKSHOP
+  WEBINAR
+  MEETUP
+}
+
+/// DRAFT -> PUBLISHED -> CANCELLED. A cancelled event stays visible to those who have its link.
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+model Event {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  slug        String      @unique @db.VarChar(100)
+  title       String      @db.VarChar(120)
+  summary     String      @db.VarChar(240)
+  /// Markdown.
+  description String      @default("")
+  type        EventType
+  status      EventStatus @default(DRAFT)
+  isDemo      Boolean     @default(false)
+  isOnline    Boolean
+  /// Empty for online events.
+  place       String      @default("") @db.VarChar(200)
+  /// Empty for events in person. Shown only to people who registered.
+  joinUrl     String      @default("") @db.VarChar(300)
+  startsAt    DateTime    @db.Timestamptz(3)
+  endsAt      DateTime    @db.Timestamptz(3)
+  /// IANA name of the zone in which the event was planned.
+  timeZone    String      @db.VarChar(60)
+  /// Null means unlimited.
+  capacity    Int?
+  createdAt   DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @db.Timestamptz(3)
+
+  registrations EventRegistration[]
+
+  @@index([status, startsAt])
+}
+
+model EventRegistration {
+  eventId   String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@index([userId])
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  INTERNSHIP
+  CONTRACT
+}
+
+enum JobLevel {
+  JUNIOR
+  MIDDLE
+  SENIOR
+}
+
+enum JobWorkplace {
+  ON_SITE
+  HYBRID
+  REMOTE
+}
+
+/// DRAFT -> PUBLISHED <-> CLOSED.
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+model Job {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  slug         String       @unique @db.VarChar(100)
+  title        String       @db.VarChar(120)
+  company      String       @db.VarChar(120)
+  summary      String       @db.VarChar(240)
+  /// Markdown.
+  description  String       @default("")
+  type         JobType
+  level        JobLevel
+  workplace    JobWorkplace
+  location     String       @db.VarChar(120)
+  /// The employer's page. When empty, people apply on this site.
+  applyUrl     String       @default("") @db.VarChar(300)
+  /// The last day to apply (UTC).
+  closesOn     DateTime?    @db.Date
+  status       JobStatus    @default(DRAFT)
+  isDemo       Boolean      @default(false)
+  publishedAt  DateTime?    @db.Timestamptz(3)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
+  careerPathId String       @db.Uuid
+
+  careerPath   CareerPath       @relation(fields: [careerPathId], references: [id], onDelete: Restrict)
+  applications JobApplication[]
+  bookmarks    Bookmark[]
+
+  @@index([status, publishedAt])
+  @@index([careerPathId])
+}
+
+model JobApplication {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  jobId     String   @db.Uuid
+  userId    String   @db.Uuid
+  message   String   @db.VarChar(3000)
+  /// A resume or portfolio, if given.
+  link      String   @default("") @db.VarChar(300)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, userId])
+  @@index([userId])
+}
+
+/// Something a user saved. Exactly one target is set, which a CHECK in the migration enforces.
+model Bookmark {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  courseId  String?  @db.Uuid
+  jobId     String?  @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course? @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  job    Job?    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@unique([userId, jobId])
+  @@index([courseId])
+  @@index([jobId])
 }

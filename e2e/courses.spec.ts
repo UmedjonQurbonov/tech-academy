@@ -118,16 +118,16 @@ test('an administrator appoints a teacher, who publishes a course', async ({ pag
   await expect(page.getByRole('link', { name: 'Passwords and more' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Publish' }).click();
-  await page.getByRole('link', { name: 'View course page' }).waitFor();
+  await page.getByRole('link', { name: 'View public page' }).waitFor();
   await checkPage(page, 'manage-course');
-  await page.getByRole('link', { name: 'View course page' }).click();
+  await page.getByRole('link', { name: 'View public page' }).click();
   await expect(page.getByText('Zarina')).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'Phishing' }).last()).toBeVisible();
 
   await page.goto('/admin/courses');
   await checkPage(page, 'manage-courses');
   await page.getByRole('link', { name: title }).click();
-  await page.getByRole('button', { name: 'Archive' }).click();
   await page.getByRole('button', { name: 'Archive course' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Archive course' }).click();
   await expect(page.getByRole('button', { name: 'Publish again' })).toBeVisible();
 });

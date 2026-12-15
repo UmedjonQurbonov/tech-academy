@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import type {
   CourseInput,
   LessonInput,
@@ -8,8 +7,8 @@ import type {
   ManagedLesson,
   SessionUser,
 } from '@wta/shared';
-import { AppError, notFound } from '../../lib/errors.ts';
-import { slugify } from '../../lib/slug.ts';
+import { AppError, conflict, notFound } from '../../lib/errors.ts';
+import { uniqueSlug } from '../../lib/slug.ts';
 import type { CourseEditor, ManagedCourseRow, ManageRepository } from './manage.repository.ts';
 
 /** Administrators manage every course, teachers only their own. */
@@ -33,8 +32,6 @@ function toManagedCourse(row: ManagedCourseRow): ManagedCourse {
     studentCount: _count.enrollments,
   };
 }
-
-const conflict = (message: string) => new AppError(409, 'CONFLICT', message);
 
 function requireFound({ count }: { count: number }, what: string) {
   if (count === 0) throw notFound(what);
@@ -97,11 +94,7 @@ export function createManageService(repository: ManageRepository) {
 
     async create(user: SessionUser, input: CourseInput): Promise<ManagedCourse> {
       await requireCareerPath(input.careerPathId);
-      const base = slugify(input.title, 'course');
-      // The address never changes later, so links to the course keep working.
-      const slug = (await repository.slugExists(base))
-        ? `${base}-${randomBytes(3).toString('hex')}`
-        : base;
+      const slug = await uniqueSlug(input.title, 'course', repository.slugExists);
       return toManagedCourse(await repository.create(input, slug, user.id));
     },
 

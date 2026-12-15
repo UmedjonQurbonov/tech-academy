@@ -1,16 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { CareerPathSummary, CourseInput } from '@wta/shared';
 import { COURSE_FORMATS, COURSE_LEVELS, courseInputSchema } from '@wta/shared';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Alert } from '../../components/ui/alert.tsx';
 import { Button } from '../../components/ui/button.tsx';
 import { TextAreaField, TextField } from '../../components/ui/field.tsx';
 import { SelectField } from '../../components/ui/select.tsx';
-import { showServerErrors } from '../../lib/form-errors.ts';
-import { formatEnum } from '../../lib/format.ts';
-import { useUnsavedWarning } from '../../lib/use-unsaved-warning.tsx';
+import { toOptions } from '../../lib/format.ts';
+import type { SaveProps } from './use-save.ts';
+import { useSave } from './use-save.ts';
 
 const toLines = (text: string) =>
   text
@@ -19,25 +18,21 @@ const toLines = (text: string) =>
     .filter(Boolean);
 
 /** The form edits outcomes as one text, a line each. The API takes a list. */
-const formSchema = courseInputSchema.omit({ outcomes: true }).extend({
-  outcomes: z.string().superRefine((text, context) => {
+const formSchema = courseInputSchema.extend({
+  outcomes: z.string().transform((text, context) => {
     const result = courseInputSchema.shape.outcomes.safeParse(toLines(text));
-    const message = result.error?.issues[0]?.message;
-    if (message) context.addIssue({ code: 'custom', message });
+    if (result.success) return result.data;
+    context.addIssue({ code: 'custom', message: result.error.issues[0]?.message });
+    return z.NEVER;
   }),
 });
 
-interface CourseFormProps<T> {
+interface CourseFormProps<T> extends SaveProps<CourseInput, T> {
   paths: CareerPathSummary[];
   course?: CourseInput;
-  submitLabel: string;
-  /** Saves the course. Anything it throws is shown in the form. */
-  onSave: (input: CourseInput) => Promise<T>;
-  /** Runs after saving, when leaving the page no longer loses changes. */
-  onSaved?: (saved: T) => void;
 }
 
-export function CourseForm<T>({ paths, course, submitLabel, onSave, onSaved }: CourseFormProps<T>) {
+export function CourseForm<T>({ paths, course, submitLabel, ...handlers }: CourseFormProps<T>) {
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -50,29 +45,11 @@ export function CourseForm<T>({ paths, course, submitLabel, onSave, onSaved }: C
       format: course?.format ?? 'READING',
     },
   });
-  const { errors, isDirty, isSubmitting } = form.formState;
-  const [saved, setSaved] = useState(false);
-  const { warning, allowLeaving } = useUnsavedWarning(isDirty);
+  const { errors, isSubmitting } = form.formState;
+  const { save, saved, warning } = useSave(form, handlers);
 
   return (
-    <form
-      noValidate
-      className="space-y-6"
-      onSubmit={form.handleSubmit(async (values) => {
-        try {
-          const result = await onSave({ ...values, outcomes: toLines(values.outcomes) });
-          if (onSaved) {
-            allowLeaving();
-            onSaved(result);
-          } else {
-            form.reset(values);
-            setSaved(true);
-          }
-        } catch (error) {
-          showServerErrors(form, error);
-        }
-      })}
-    >
+    <form noValidate className="space-y-6" onSubmit={form.handleSubmit(save)}>
       <TextField label="Title" error={errors.title?.message} {...form.register('title')} />
       <TextAreaField
         label="Summary"
@@ -91,13 +68,13 @@ export function CourseForm<T>({ paths, course, submitLabel, onSave, onSaved }: C
       <div className="grid gap-6 sm:grid-cols-2">
         <SelectField
           label="Level"
-          options={COURSE_LEVELS.map((value) => ({ value, label: formatEnum(value) }))}
+          options={toOptions(COURSE_LEVELS)}
           error={errors.level?.message}
           {...form.register('level')}
         />
         <SelectField
           label="Format"
-          options={COURSE_FORMATS.map((value) => ({ value, label: formatEnum(value) }))}
+          options={toOptions(COURSE_FORMATS)}
           error={errors.format?.message}
           {...form.register('format')}
         />
@@ -117,7 +94,7 @@ export function CourseForm<T>({ paths, course, submitLabel, onSave, onSaved }: C
       />
       {/* Next to the button: the top of this long form is usually out of sight. */}
       {errors.root?.message && <Alert tone="error">{errors.root.message}</Alert>}
-      {saved && !isDirty && <Alert tone="success">Course details are saved.</Alert>}
+      {saved && <Alert tone="success">Course details are saved.</Alert>}
       <Button type="submit" pending={isSubmitting}>
         {submitLabel}
       </Button>
