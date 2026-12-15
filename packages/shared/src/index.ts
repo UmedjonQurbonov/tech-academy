@@ -8,6 +8,7 @@ export * from './courses.ts';
 export * from './events.ts';
 export * from './jobs.ts';
 export * from './learning.ts';
+export * from './mentor.ts';
 export * from './pages.ts';
 export * from './submissions.ts';
 export * from './time-zone.ts';

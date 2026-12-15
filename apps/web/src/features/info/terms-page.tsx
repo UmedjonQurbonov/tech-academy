@@ -25,6 +25,10 @@ Register only if you plan to come, and cancel if your plans change, so that some
 
 The academy publishes jobs but is not the employer. It does not promise an answer, an interview or a job. Write only true information about yourself in an application.
 
+## Aira, the AI mentor
+
+Aira is a computer program that uses an AI model. Its answers can be wrong or out of date, and they are not medical, legal or financial advice. Check what matters before you act on it. The number of questions a day is limited.
+
 ## What we ask of you
 
 - Do not try to open other people's accounts or data.

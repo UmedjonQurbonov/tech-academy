@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 // Separate ports and database, so a running `npm run dev` and its data are left alone.
 const API_PORT = '4100';
 const WEB_PORT = '5180';
+const CLAUDE_PORT = '4101';
 const origin = `http://localhost:${WEB_PORT}`;
 
 export default defineConfig({
@@ -23,6 +24,12 @@ export default defineConfig({
   ],
   webServer: [
     {
+      name: 'claude',
+      command: 'node fake-claude.mjs',
+      url: `http://127.0.0.1:${CLAUDE_PORT}`,
+      env: { PORT: CLAUDE_PORT },
+    },
+    {
       name: 'api',
       command:
         'npx tsx scripts/prepare-test-db.ts --run && npx tsx scripts/seed.ts --demo && npx tsx src/server.ts',
@@ -40,6 +47,8 @@ export default defineConfig({
           'postgresql://wta:wta_local_only@127.0.0.1:5435/wta_e2e_test',
         SMTP_HOST: '127.0.0.1',
         SMTP_PORT: '1025',
+        ANTHROPIC_API_KEY: 'test-only',
+        ANTHROPIC_BASE_URL: `http://127.0.0.1:${CLAUDE_PORT}`,
         MAIL_FROM: 'Women in Tech Academy <no-reply@localhost>',
       },
     },

@@ -23,7 +23,11 @@ export async function prepareTestDatabase(databaseUrl: string): Promise<void> {
 
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();
-  await client.query('TRUNCATE "User" CASCADE');
+  const { rows } = await client.query<{ tables: string }>(
+    `SELECT string_agg(format('%I', tablename), ', ') AS tables FROM pg_tables
+     WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`,
+  );
+  await client.query(`TRUNCATE ${rows[0]?.tables} CASCADE`);
   await client.end();
 }
 

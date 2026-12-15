@@ -5,6 +5,7 @@ import { parseEnv } from '../src/config/env.ts';
 import { createLogger } from '../src/lib/logger.ts';
 import type { Mail } from '../src/lib/mailer.ts';
 import { createPrisma } from '../src/lib/prisma.ts';
+import type { AskModel } from '../src/modules/mentor/mentor.model.ts';
 
 export const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgresql://wta:wta_local_only@127.0.0.1:5435/wta_api_test';
@@ -13,7 +14,7 @@ export const ORIGIN = 'http://localhost:5173';
 export const PASSWORD = 'correct-horse-battery';
 
 /** A complete app on a real database. Only outgoing mail is captured instead of sent. */
-export function createTestApp(overrides: NodeJS.ProcessEnv = {}, webDist?: string) {
+export function createTestApp(overrides: NodeJS.ProcessEnv = {}, webDist?: string, ask?: AskModel) {
   const env = parseEnv({
     NODE_ENV: 'test',
     LOG_LEVEL: 'silent',
@@ -31,6 +32,7 @@ export function createTestApp(overrides: NodeJS.ProcessEnv = {}, webDist?: strin
     db,
     logger: createLogger(env),
     webDist,
+    ask,
     mailer: {
       send: (mail) => {
         mails.push(mail);

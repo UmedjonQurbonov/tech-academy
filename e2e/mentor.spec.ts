@@ -1,0 +1,70 @@
+import { checkPage, expect, register, submitRegistration, test } from './helpers.ts';
+
+test('a visitor meets Aira, agrees and talks to it', async ({ page, email }) => {
+  await page.goto('/');
+  await page.getByRole('main').getByRole('link', { name: 'Talk to Aira' }).click();
+  await checkPage(page, 'mentor-intro');
+  await page.getByRole('link', { name: 'Create an account to talk' }).click();
+  await submitRegistration(page, email);
+  await expect(page.getByRole('heading', { name: 'Before you talk to Aira' })).toBeVisible();
+  await checkPage(page, 'mentor-consent');
+  await page.getByRole('button', { name: 'Agree and start' }).click();
+  await expect(page.getByText('30 questions left today')).toBeVisible();
+  await checkPage(page, 'mentor-welcome');
+
+  // A starter only fills in the field, and Enter sends it.
+  await page.getByRole('button', { name: /^Explain the difference/ }).click();
+  const field = page.getByLabel('Your question');
+  await expect(field).toBeFocused();
+  await field.press('Enter');
+  await expect(page.getByText('Backend is what works behind it.')).toBeVisible();
+  await expect(page).toHaveURL(/\/mentor\/[0-9a-f-]{36}$/);
+  await expect(page.getByText('29 questions left today')).toBeVisible();
+  await expect(field).toBeFocused();
+  await checkPage(page, 'mentor-chat');
+
+  await field.fill('LONG plan');
+  await field.press('Shift+Enter');
+  await expect(field).toHaveValue('LONG plan\n');
+  await field.press('Enter');
+  await expect(page.getByText(/Step 3\./)).toBeVisible();
+  await page.getByRole('button', { name: 'Stop' }).click();
+  await expect(page.getByText('You stopped this answer.')).toBeVisible();
+
+  // A question that fails comes back to the field, and the conversation stays as it was.
+  await field.fill('FAIL please');
+  await field.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('Aira could not answer');
+  await expect(field).toHaveValue('FAIL please');
+
+  await page.reload();
+  await expect(page.getByText('You stopped this answer.')).toBeVisible();
+  await expect(page.getByText('FAIL please')).toBeHidden();
+  await page.getByRole('button', { name: 'Delete conversation' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete conversation' }).click();
+  await expect(page).toHaveURL('/mentor');
+  await expect(
+    page.getByRole('heading', { name: 'What would you like to talk about?' }),
+  ).toBeVisible();
+});
+
+test('a student changes her settings and leaves Aira', async ({ page, email, isMobile }) => {
+  await register(page, email);
+  await page.getByRole('main').getByRole('link', { name: 'Talk to Aira' }).click();
+  await page.getByRole('button', { name: 'Agree and start' }).click();
+  await page.getByLabel('Your question').fill('FAIL at once');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page).toHaveURL('/mentor');
+
+  if (isMobile) await page.getByRole('button', { name: 'Conversations' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByLabel(/^Tell Aira my assessment/).check();
+  await checkPage(page, 'mentor-settings');
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByLabel(/^Tell Aira my assessment/)).toBeChecked();
+  await page.getByRole('button', { name: 'Delete everything' }).click();
+  await expect(page.getByRole('heading', { name: 'Before you talk to Aira' })).toBeVisible();
+});

@@ -19,7 +19,7 @@ import { CirclesArt, DoorwaysArt } from './art.tsx';
 const latestCourses = new URLSearchParams({ pageSize: '6' });
 const nextEvents = new URLSearchParams({ pageSize: '3' });
 
-// Sections for Aira, The Reading Room, Community and student stories join this page together with
+// Sections for The Reading Room, Community and student stories join this page together with
 // those parts of the platform (docs/design.md).
 
 function Hero() {
@@ -141,6 +141,53 @@ function Assessment() {
   );
 }
 
+/** The conversation is an example and is marked as one. The real one is a click away. */
+function Mentor() {
+  const { mentor } = text.home;
+  return (
+    <section className="border-b border-line">
+      <div className="container-page section-y grid items-center gap-12 lg:grid-cols-[689fr_479fr]">
+        <figure className="overflow-hidden rounded-panel border border-line bg-white max-lg:order-last">
+          <figcaption className="flex items-center gap-3 bg-sand px-5 py-4">
+            <span
+              aria-hidden
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-white"
+            >
+              <Icon name="wand_stars" className="size-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{mentor.name}</span>
+              <span className="block text-xs text-muted">{mentor.role}</span>
+            </span>
+            <Badge>{mentor.example}</Badge>
+          </figcaption>
+          <div className="space-y-5 p-5 sm:p-8">
+            <div className="ml-auto w-fit max-w-[85%]">
+              <p className="mb-1.5 text-right text-xs text-muted">{mentor.student}</p>
+              <p className="rounded-card bg-lilac px-5 py-4">{mentor.question}</p>
+            </div>
+            <div className="max-w-[90%]">
+              <p className="mb-1.5 text-xs text-muted">{mentor.aira}</p>
+              <p className="rounded-card border border-line bg-cream px-5 py-4">{mentor.answer}</p>
+            </div>
+          </div>
+        </figure>
+        <div>
+          <p className="eyebrow mb-4">{mentor.eyebrow}</p>
+          <h2 className="text-h1">
+            <Lines>{mentor.title}</Lines>
+          </h2>
+          <p className="mt-6 mb-8 text-muted">{mentor.body}</p>
+          <ButtonLink to="/mentor" variant="dark">
+            <Icon name="wand_stars" className="size-4" />
+            {mentor.action}
+          </ButtonLink>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function HomePage() {
   const { paths, courses, events, faq } = text.home;
   const pathList = useCareerPaths();
@@ -179,6 +226,8 @@ export function HomePage() {
           </div>
         </section>
       )}
+
+      <Mentor />
 
       {eventList.data && eventList.data.total > 0 && (
         <section className="border-b border-line">

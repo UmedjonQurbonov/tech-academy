@@ -9,6 +9,7 @@ const groups = [
       ['/paths', text.nav.paths],
       ['/courses', text.nav.courses],
       ['/discover', text.nav.discover],
+      ['/mentor', text.footer.mentor],
     ],
   },
   {

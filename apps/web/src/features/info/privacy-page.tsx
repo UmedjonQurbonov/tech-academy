@@ -11,6 +11,7 @@ const text = `
 - **Cohorts:** your applications, what you write in them and the teacher's decision.
 - **Assignments:** the texts and links you hand in, when you did it, and the teacher's answers.
 - **Assessment:** your answers and results, if you take it while signed in or save a result to your account.
+- **Aira, the AI mentor:** your settings, your conversations, and how many questions you asked on each day.
 - **Events:** the events you register for.
 - **Job applications:** what you write about yourself, the link you add and when you applied.
 - **Saved items:** the courses and jobs you save for later.
@@ -21,7 +22,7 @@ We do not ask for your age, address, phone number or payment details.
 
 ## Why we store it
 
-We use this data to let you sign in, show your courses, suggest career paths, keep your progress, hold your seat at an event, pass your work and applications to your teachers, and pass on your job applications. We write to your email address when an event or a cohort you joined changes or is cancelled, and when a teacher answers your application or your work. We do not sell it or use it for advertising.
+We use this data to let you sign in, show your courses, suggest career paths, answer your questions to Aira, keep your progress, hold your seat at an event, pass your work and applications to your teachers, and pass on your job applications. We write to your email address when an event or a cohort you joined changes or is cancelled, and when a teacher answers your application or your work. We do not sell it or use it for advertising.
 
 ## Who can see it
 
@@ -32,6 +33,12 @@ We use this data to let you sign in, show your courses, suggest career paths, ke
 - For events, administrators see how many people registered, not who they are.
 - Some employers accept applications on their own website. What you enter there is covered by their rules, not ours.
 - If you teach, your name and what you write for your course pages are public. The text about yourself in your profile is not.
+
+## Aira and Anthropic
+
+Aira's answers are written by Claude, an AI model of the company Anthropic. When you ask a question, our server sends Anthropic that question and the latest messages of the conversation. If you allow it in the settings, your latest assessment result and the titles and progress of your courses go with them. Your name, email address and IP address are not sent. What you write yourself is sent as it is, so leave out private details.
+
+Anthropic processes this data under its own terms. Nobody at the academy can read your conversations on the site.
 
 ## Cookies
 
@@ -45,9 +52,11 @@ Our server writes down the address and time of requests so that we can find and 
 
 ## How long we keep it
 
-We keep your data while you have an account. Login sessions and password reset links are removed after they expire.
+We keep your data while you have an account. Login sessions and password reset links are removed after they expire. You choose how long conversations with Aira are kept after the last message: one day, 30 days or a year.
 
 ## Your choices
+
+You can delete any conversation with Aira, or stop using Aira, which deletes all of them at once.
 
 You can correct your name and profile at any time, cancel a registration before the event starts, remove saved items and withdraw an application to a job or a cohort. Withdrawing deletes its text from our database. You can change work you handed in until the teacher accepts it. An application that a teacher has declined, and work you handed in, stay stored while you have an account. Deleting an account from the dashboard is not available yet. It will be added before the academy opens to the public.
 `;

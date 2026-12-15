@@ -8,16 +8,19 @@ export const mainProps = { id: MAIN_ID, tabIndex: -1 } as const;
 
 /** What all layouts share: the skip link, and focus and scroll position on navigation. */
 export function AppShell() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
+  const state = location.state as { keepFocus?: boolean } | null;
   const previousPath = useRef(pathname);
 
   // Without a page load, keyboard and screen reader users need focus moved to the new page.
   useEffect(() => {
-    if (previousPath.current !== pathname) {
+    // A page that only gave itself an address, see the mentor, keeps the focus where it is.
+    if (previousPath.current !== pathname && !state?.keepFocus) {
       document.getElementById(MAIN_ID)?.focus({ preventScroll: true });
     }
     previousPath.current = pathname;
-  }, [pathname]);
+  }, [pathname, state]);
 
   return (
     <>

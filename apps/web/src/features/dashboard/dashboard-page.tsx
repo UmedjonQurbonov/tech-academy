@@ -5,7 +5,9 @@ import { ActionLink } from '../../components/ui/action-link.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { ButtonLink } from '../../components/ui/button.tsx';
 import { Card } from '../../components/ui/card.tsx';
+import { Icon } from '../../components/ui/icon.tsx';
 import { TextLink } from '../../components/ui/text-link.tsx';
+import { text } from '../../i18n/index.ts';
 import { formatDate, formatEnum } from '../../lib/format.ts';
 import { PathsSummary } from '../assessment/paths-summary.tsx';
 import { useSession } from '../auth/session.ts';
@@ -58,6 +60,33 @@ function SavedItems() {
         See everything saved
       </ButtonLink>
     </Card>
+  );
+}
+
+function MentorCard() {
+  const t = text.mentor;
+  return (
+    <section
+      aria-labelledby="mentor-heading"
+      className="on-dark rounded-card bg-ink p-6 text-lilac-text"
+    >
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden
+          className="flex size-9 items-center justify-center rounded-full bg-primary-deep text-lilac-bright"
+        >
+          <Icon name="wand_stars" className="size-4" />
+        </span>
+        <h2 id="mentor-heading" className="text-h4 text-white">
+          {text.footer.mentor}
+        </h2>
+      </div>
+      <p className="mt-4 mb-5 text-sm">{t.cardBody}</p>
+      <ButtonLink to="/mentor" variant="light" className="w-full">
+        {t.talk}
+        <Icon name="arrow_forward" className="size-4" />
+      </ButtonLink>
+    </section>
   );
 }
 
@@ -134,6 +163,7 @@ export function DashboardPage() {
         </div>
         <div className="space-y-6">
           <PathsSummary />
+          <MentorCard />
           <SavedItems />
         </div>
       </div>

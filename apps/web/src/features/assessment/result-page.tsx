@@ -39,14 +39,15 @@ export function ResultPage() {
             </ButtonLink>
           }
         >
-          <h2 className="text-h4">Answers change with experience</h2>
-          <p className="mt-2 max-w-2xl text-sm">
-            Come back after a course or a few months. This result stays here, so you can compare
-            them.
-          </p>
-          <p className="mt-4">
+          <h2 className="text-h4">{text.mentor.resultTitle}</h2>
+          <p className="mt-2 mb-6 max-w-2xl text-sm">{text.mentor.resultBody}</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+            <ButtonLink to="/mentor" state={{ draft: text.mentor.resultDraft }} variant="dark">
+              <Icon name="wand_stars" className="size-4" />
+              {text.mentor.talk}
+            </ButtonLink>
             <TextLink to="/dashboard/assessment">All results</TextLink>
-          </p>
+          </div>
         </ResultView>
       )}
     </>

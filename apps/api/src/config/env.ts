@@ -21,6 +21,9 @@ const envSchema = z
     SMTP_USER: optionalText,
     SMTP_PASSWORD: optionalText,
     MAIL_FROM: z.string().min(3),
+    ANTHROPIC_API_KEY: optionalText,
+    AIRA_DAILY_MESSAGES: z.coerce.number().int().min(1).max(1000).default(30),
+    AIRA_DAILY_TOTAL: z.coerce.number().int().min(1).max(1_000_000).default(500),
   })
   .refine((env) => Boolean(env.SMTP_USER) === Boolean(env.SMTP_PASSWORD), {
     message: 'Set both SMTP_USER and SMTP_PASSWORD, or neither.',

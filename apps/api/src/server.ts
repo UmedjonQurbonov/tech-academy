@@ -6,6 +6,8 @@ import { loadEnvFile } from './config/load-env-file.ts';
 import { createLogger } from './lib/logger.ts';
 import { createSmtpMailer } from './lib/mailer.ts';
 import { createPrisma } from './lib/prisma.ts';
+import { createClaudeModel } from './modules/mentor/mentor.model.ts';
+import { createMentorRepository } from './modules/mentor/mentor.repository.ts';
 
 loadEnvFile();
 const env = parseEnv(process.env);
@@ -21,6 +23,7 @@ const app = createApp({
   db,
   mailer: createSmtpMailer(env),
   logger,
+  ask: env.ANTHROPIC_API_KEY ? createClaudeModel(env.ANTHROPIC_API_KEY, logger) : undefined,
   webDist: serveWeb ? webDist : undefined,
 });
 
@@ -28,6 +31,15 @@ const server = app.listen(env.API_PORT, (error) => {
   if (error) throw error;
   logger.info(`API listening on http://localhost:${env.API_PORT}/api/v1`);
 });
+
+/** Students choose how long Aira's conversations are kept, so expired ones really go. */
+function cleanUp() {
+  createMentorRepository(db)
+    .deleteExpired()
+    .catch((err: unknown) => logger.error({ err }, 'Could not delete expired conversations'));
+}
+cleanUp();
+setInterval(cleanUp, 60 * 60_000).unref();
 
 function shutdown() {
   server.close(() => {

@@ -19,6 +19,7 @@ const pages = [
   ['/paths', text.nav.paths],
   ['/courses', text.nav.courses],
   ['/discover', text.nav.discover],
+  ['/mentor', text.nav.mentor],
   ['/events', text.nav.events],
   ['/career-center', text.nav.career],
 ] as const;

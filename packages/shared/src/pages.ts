@@ -35,6 +35,11 @@ export const PUBLIC_PAGES = {
     description:
       'Browse courses for digital careers by direction, level, length and format, and learn at your own pace.',
   },
+  '/mentor': {
+    title: 'Aira, the AI mentor',
+    description:
+      'Ask about careers in technology, plan your studies and get ideas explained in plain words by the AI mentor of the academy.',
+  },
   '/events': {
     title: 'Events',
     description:

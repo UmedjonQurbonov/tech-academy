@@ -146,6 +146,12 @@ export const router = createBrowserRouter([
         () => import('../features/assessment/questions-page.tsx'),
         'QuestionsPage',
       ),
+      // One route for a new and an open conversation, so that the chat stays when it gets an address.
+      page(
+        'mentor/:conversationId?',
+        () => import('../features/mentor/mentor-page.tsx'),
+        'MentorPage',
+      ),
       // So do lessons.
       {
         path: 'dashboard/courses/:courseId',

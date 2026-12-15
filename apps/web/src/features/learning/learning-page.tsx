@@ -280,6 +280,10 @@ function Learning({ course }: { course: LearningCourse }) {
 
 /** Nothing but the course: lessons have no site menu and no footer. */
 function Frame({ course, children }: { course?: LearningCourse; children: ReactNode }) {
+  const { lessonId } = useParams();
+  const lesson = course?.modules
+    .flatMap((module) => module.lessons)
+    .find(({ id }) => id === lessonId);
   const percent = course?.lessonCount
     ? Math.round((course.completedLessons / course.lessonCount) * 100)
     : 0;
@@ -313,6 +317,22 @@ function Frame({ course, children }: { course?: LearningCourse; children: ReactN
                 style={{ width: `${percent}%` }}
               />
             </span>
+            {lesson && (
+              <ButtonLink
+                to="/mentor"
+                state={{
+                  draft: text.mentor.lessonDraft
+                    .replace('{lesson}', lesson.title)
+                    .replace('{course}', course.title),
+                }}
+                variant="dark"
+                size="small"
+                className="shrink-0 max-sm:px-3"
+              >
+                <Icon name="wand_stars" className="size-4" />
+                <span className="max-sm:sr-only">{text.mentor.ask}</span>
+              </ButtonLink>
+            )}
           </>
         )}
       </header>

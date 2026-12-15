@@ -56,6 +56,10 @@ import {
   createMyApplicationRoutes,
 } from './modules/jobs/jobs.routes.ts';
 import { createJobsService } from './modules/jobs/jobs.service.ts';
+import type { AskModel } from './modules/mentor/mentor.model.ts';
+import { createMentorRepository } from './modules/mentor/mentor.repository.ts';
+import { createMentorRoutes } from './modules/mentor/mentor.routes.ts';
+import { createMentorService } from './modules/mentor/mentor.service.ts';
 import { createSiteRoutes } from './modules/site/site.routes.ts';
 import { createSubmissionsRepository } from './modules/submissions/submissions.repository.ts';
 import {
@@ -72,11 +76,13 @@ export interface AppDeps {
   db: Db;
   mailer: Mailer;
   logger: Logger;
+  /** The language model behind Aira. Without it the site says that Aira is not available. */
+  ask?: AskModel;
   /** Folder with the built website. In development Vite serves it instead. */
   webDist?: string;
 }
 
-export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
+export function createApp({ env, db, mailer, logger, ask, webDist }: AppDeps) {
   const cookie = createSessionCookie(env);
   const auth = createAuthService({
     repository: createAuthRepository(db),
@@ -111,6 +117,14 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
   });
   const jobs = createJobsService(createJobsRepository(db));
   const bookmarks = createBookmarksService(createBookmarksRepository(db));
+  const assessment = createAssessmentService(createAssessmentRepository(db));
+  const mentor = createMentorService({
+    repository: createMentorRepository(db),
+    assessment,
+    courses,
+    ask,
+    limits: { perStudent: env.AIRA_DAILY_MESSAGES, total: env.AIRA_DAILY_TOTAL },
+  });
 
   const app = express();
   app.set('trust proxy', env.TRUST_PROXY);
@@ -163,10 +177,8 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
   api.use('/courses', createCourseRoutes(courses));
   api.use('/lessons', createLessonRoutes(courses), createSubmissionRoutes(submissions));
   api.use('/cohorts', createCohortRoutes(cohorts));
-  api.use(
-    '/assessment',
-    createAssessmentRoutes(createAssessmentService(createAssessmentRepository(db))),
-  );
+  api.use('/assessment', createAssessmentRoutes(assessment));
+  api.use('/mentor', createMentorRoutes(mentor));
   api.use('/events', createEventRoutes(events));
   api.use('/jobs', createJobRoutes(jobs));
   api.use('/me/events', createMyEventRoutes(events));
