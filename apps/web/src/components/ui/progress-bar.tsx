@@ -1,12 +1,24 @@
 import { plural } from '../../lib/format.ts';
 
-export function ProgressBar({ done, total }: { done: number; total: number }) {
-  const text = `${done} of ${plural(total, 'lesson')} completed`;
+interface ProgressBarProps {
+  done: number;
+  total: number;
+  label?: string;
+  text?: string;
+}
+
+/** Progress through the lessons of a course, unless told otherwise. */
+export function ProgressBar({
+  done,
+  total,
+  label = 'Course progress',
+  text = `${done} of ${plural(total, 'lesson')} completed`,
+}: ProgressBarProps) {
   return (
     <div>
       <div
         role="progressbar"
-        aria-label="Course progress"
+        aria-label={label}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={done}

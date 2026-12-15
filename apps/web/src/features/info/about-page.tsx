@@ -51,7 +51,7 @@ export function AboutPage() {
       </div>
       <section className="container-page flex flex-wrap items-center justify-between gap-6 py-14">
         <h2 className="text-2xl font-medium sm:text-3xl">See where you might fit</h2>
-        <ButtonLink to="/paths">Explore career paths</ButtonLink>
+        <ButtonLink to="/discover">Discover your strengths</ButtonLink>
       </section>
     </>
   );

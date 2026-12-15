@@ -47,10 +47,12 @@ it('describes a published course and escapes its text', async () => {
 });
 
 it('answers 404 for pages that do not exist and hides private ones from search', async () => {
-  for (const path of ['/nope', '/courses/nope', '/paths/nope', '/constructor']) {
+  for (const path of ['/nope', '/courses/nope', '/paths/nope', '/constructor', '/discover/nope']) {
     expect((await open(path).expect(404)).text).toContain('noindex');
   }
   await open('/index.html').expect(301).expect('Location', '/');
-  expect((await open('/dashboard/courses').expect(200)).text).toContain('noindex');
+  for (const path of ['/dashboard/courses', '/discover/questions', '/discover/result']) {
+    expect((await open(path).expect(200)).text).toContain('noindex');
+  }
   expect((await open('/assets/nope.js').expect(404)).type).toBe('application/json');
 });

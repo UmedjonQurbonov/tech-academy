@@ -52,6 +52,8 @@ export async function fill(page: Page, fields: Record<string, string>) {
 }
 
 export async function openMenu(page: Page) {
+  // isVisible() does not wait, so the header must be there first.
+  await page.getByRole('banner').waitFor();
   const toggle = page.getByRole('button', { name: 'Open menu' });
   if (await toggle.isVisible()) await toggle.click();
 }

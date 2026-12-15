@@ -26,6 +26,17 @@ export const router = createBrowserRouter([
       page('about', () => import('../features/info/about-page.tsx'), 'AboutPage'),
       page('privacy', () => import('../features/info/privacy-page.tsx'), 'PrivacyPage'),
       page('terms', () => import('../features/info/terms-page.tsx'), 'TermsPage'),
+      page('discover', () => import('../features/assessment/discover-page.tsx'), 'DiscoverPage'),
+      page(
+        'discover/questions',
+        () => import('../features/assessment/questions-page.tsx'),
+        'QuestionsPage',
+      ),
+      page(
+        'discover/result',
+        () => import('../features/assessment/guest-result-page.tsx'),
+        'GuestResultPage',
+      ),
       page('paths', () => import('../features/paths/paths-page.tsx'), 'PathsPage'),
       page('paths/:slug', () => import('../features/paths/path-page.tsx'), 'PathPage'),
       page('courses', () => import('../features/courses/catalog-page.tsx'), 'CatalogPage'),
@@ -53,6 +64,16 @@ export const router = createBrowserRouter([
         children: [
           page('', () => import('../features/dashboard/dashboard-page.tsx'), 'DashboardPage'),
           page('profile', () => import('../features/dashboard/profile-page.tsx'), 'ProfilePage'),
+          page(
+            'assessment',
+            () => import('../features/assessment/history-page.tsx'),
+            'HistoryPage',
+          ),
+          page(
+            'assessment/:resultId',
+            () => import('../features/assessment/result-page.tsx'),
+            'ResultPage',
+          ),
           page(
             'courses',
             () => import('../features/learning/my-courses-page.tsx'),

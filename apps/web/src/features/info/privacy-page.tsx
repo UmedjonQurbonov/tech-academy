@@ -8,17 +8,21 @@ const text = `
 - **Password:** only a one-way hash made with Argon2id. Nobody, including us, can read your password.
 - **Profile:** the text about yourself, if you write one.
 - **Learning:** the courses you enroll in, the lessons you complete and when.
+- **Assessment:** your answers and results, if you take it while logged in or save a result to your account.
+
+Without an account, your assessment answers stay in your browser tab. They are sent to our server to calculate the result and are not stored there.
 
 We do not ask for your age, address, phone number or payment details.
 
 ## Why we store it
 
-We use this data to let you log in, show your courses and keep your progress. We do not sell it or use it for advertising.
+We use this data to let you log in, show your courses, suggest career paths and keep your progress. We do not sell it or use it for advertising.
 
 ## Who can see it
 
 - **You** see all of it in your dashboard.
 - **Teachers** see how many students a course has, not who they are.
+- **Nobody else** sees your assessment answers or results on the site, not even teachers and administrators.
 - **Administrators** see your name, email, role, account status and joining date, so they can manage access.
 - If you teach, your name is shown on your public courses.
 

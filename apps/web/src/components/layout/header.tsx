@@ -39,6 +39,9 @@ export function Header() {
           <NavLink to="/about" className={navLink}>
             Academy
           </NavLink>
+          <NavLink to="/discover" className={navLink}>
+            Discover yourself
+          </NavLink>
           <NavLink to="/paths" className={navLink}>
             Career paths
           </NavLink>

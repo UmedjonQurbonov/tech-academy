@@ -25,6 +25,13 @@ const principles = [
   },
 ];
 
+const compliments = [
+  '“You noticed what everyone else missed.”',
+  '“Now that you explained it, I understand.”',
+  '“With you, everything is ready on time.”',
+  '“What a clever solution!”',
+];
+
 /** Nested doorways in the brand colours: several paths, one way forward. */
 function PathsIllustration() {
   return (
@@ -35,6 +42,39 @@ function PathsIllustration() {
       <path d="M164 480V276a36 36 0 0 1 72 0v204Z" className="fill-plum" />
       <circle cx="200" cy="276" r="11" className="fill-cream" />
     </svg>
+  );
+}
+
+/** A real question from the assessment. Choosing an answer is left to the assessment itself. */
+function DiscoverPreview() {
+  return (
+    <section className="on-dark bg-violet text-white">
+      <div className="container-page grid items-center gap-12 py-16 lg:grid-cols-[1fr_1.2fr] lg:gap-20 lg:py-24">
+        <div>
+          <h2 className="text-3xl font-medium sm:text-4xl">Not sure where to begin?</h2>
+          <p className="mt-5 mb-8 max-w-lg">
+            Fifteen everyday situations show what you enjoy and where it is useful. You get ideas
+            with reasons, not a verdict. It takes about five minutes.
+          </p>
+          <ButtonLink to="/discover" variant="light">
+            Discover yourself
+          </ButtonLink>
+        </div>
+        <figure className="rounded-card bg-cream p-7 text-plum sm:p-9">
+          <figcaption className="text-sm text-muted">One of the questions</figcaption>
+          <p className="mt-3 font-serif text-2xl leading-tight font-medium">
+            Which compliment would please you most?
+          </p>
+          <ul className="mt-6 divide-y divide-line border-y border-line">
+            {compliments.map((text) => (
+              <li key={text} className="py-3">
+                {text}
+              </li>
+            ))}
+          </ul>
+        </figure>
+      </div>
+    </section>
   );
 }
 
@@ -58,9 +98,9 @@ export function HomePage() {
             what suits you, learn the skills and take the next step with support.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <ButtonLink to="/paths">Explore career paths</ButtonLink>
-            <ButtonLink to="/courses" variant="secondary">
-              Browse courses
+            <ButtonLink to="/discover">Discover your strengths</ButtonLink>
+            <ButtonLink to="/about" variant="secondary">
+              Explore the academy
             </ButtonLink>
           </div>
         </div>
@@ -73,9 +113,6 @@ export function HomePage() {
             <h2 className="text-3xl font-medium sm:text-4xl">
               A path that fits you, not a mould to fit into
             </h2>
-            <p className="mt-6">
-              <TextLink to="/about">About the academy</TextLink>
-            </p>
           </div>
           <dl className="divide-y divide-line">
             {principles.map(({ title, text }) => (
@@ -87,6 +124,8 @@ export function HomePage() {
           </dl>
         </div>
       </section>
+
+      <DiscoverPreview />
 
       <section className="container-page py-16 lg:py-24">
         <h2 className="text-3xl font-medium sm:text-4xl">Which of these sounds like you?</h2>

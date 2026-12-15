@@ -20,6 +20,11 @@ export const PUBLIC_PAGES = {
     description:
       'Why Women in Tech Academy exists, what we believe about talent and how learning here works.',
   },
+  '/discover': {
+    title: 'Discover yourself',
+    description:
+      'Fifteen short questions about what you enjoy, and digital careers where it is useful. Free, without an account.',
+  },
   '/paths': {
     title: 'Career paths',
     description:

@@ -3,6 +3,7 @@ import { Wordmark } from './wordmark.tsx';
 
 const links = [
   ['/about', 'Academy'],
+  ['/discover', 'Discover yourself'],
   ['/paths', 'Career paths'],
   ['/courses', 'Courses'],
   ['/privacy', 'Privacy Policy'],

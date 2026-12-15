@@ -10,6 +10,9 @@ import type { Db } from './lib/prisma.ts';
 import { loadSession } from './middleware/auth.ts';
 import { handleError, handleNotFound } from './middleware/error-handler.ts';
 import { requireSameOrigin } from './middleware/origin.ts';
+import { createAssessmentRepository } from './modules/assessment/assessment.repository.ts';
+import { createAssessmentRoutes } from './modules/assessment/assessment.routes.ts';
+import { createAssessmentService } from './modules/assessment/assessment.service.ts';
 import { createAuthRepository } from './modules/auth/auth.repository.ts';
 import { createAuthRoutes } from './modules/auth/auth.routes.ts';
 import { createAuthService } from './modules/auth/auth.service.ts';
@@ -104,6 +107,10 @@ export function createApp({ env, db, mailer, logger, webDist }: AppDeps) {
   api.use('/career-paths', createCareerPathRoutes(careerPaths));
   api.use('/courses', createCourseRoutes(courses));
   api.use('/lessons', createLessonRoutes(courses));
+  api.use(
+    '/assessment',
+    createAssessmentRoutes(createAssessmentService(createAssessmentRepository(db))),
+  );
   api.use('/me/courses', createMyCourseRoutes(courses));
   api.use('/me', createMeRoutes(users));
   api.use('/admin/users', createAdminUserRoutes(users));

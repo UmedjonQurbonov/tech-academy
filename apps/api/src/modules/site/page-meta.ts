@@ -31,7 +31,8 @@ export async function resolvePage(
 ): Promise<ResolvedPage> {
   const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
   if (isPublicPage(clean)) return { status: 200, info: PUBLIC_PAGES[clean] };
-  if (/^\/(dashboard|admin)(\/|$)/.test(clean)) return { status: 200 };
+  if (/^\/((dashboard|admin)(\/|$)|discover\/(questions|result)$)/.test(clean))
+    return { status: 200 };
   const [, section, slug] = /^\/(courses|paths)\/([a-z0-9-]+)$/.exec(clean) ?? [];
   if (!slug) return NOT_FOUND;
   return unlessMissing(async () => {

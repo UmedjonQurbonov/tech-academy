@@ -7,6 +7,7 @@ test('public pages are accessible, titled and fit the screen', async ({ page }) 
   for (const [path, title] of [
     ['/', /^Your Potential/],
     ['/about', /^About the academy/],
+    ['/discover', /^Discover yourself/],
     ['/paths', /^Career paths/],
     ['/paths/data-analytics', /^Data Analytics/],
     ['/courses', /^Courses/],
