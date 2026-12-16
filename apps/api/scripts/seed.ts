@@ -1,7 +1,9 @@
 /**
- * Fills reference data. Safe to repeat: existing rows are updated, nothing is deleted.
+ * Fills reference data. Safe to repeat: existing rows are updated.
  *   npm run db:seed              career paths, and the first books if the library is empty
- *   npm run db:seed -- --demo    also sample courses, cohorts, events and jobs, labelled as demo (never in production)
+ *   npm run db:seed -- --demo    also sample courses, cohorts, events and jobs, labelled as demo.
+ *                                In production only with DEMO_DATA=on
+ *   npm run db:seed -- --remove-demo    deletes those samples and what people did with them
  */
 import { fromWallTime } from '@wta/shared';
 import { bookLists, books, firstPick } from '../prisma/seed/books.ts';
@@ -24,9 +26,11 @@ export async function seedCareerPaths(db: Db) {
   }
 }
 
+// Nobody can sign in as this teacher: the password is random and .invalid receives no mail.
+const DEMO_TEACHER = 'demo-teacher@academy.invalid';
+
 export async function seedDemoCourses(db: Db) {
-  // Nobody can sign in as this teacher: the password is random and .invalid receives no mail.
-  const email = 'demo-teacher@academy.invalid';
+  const email = DEMO_TEACHER;
   const profile = {
     displayName: 'Demo Teacher',
     headline: 'A sample teacher, not a real person',
@@ -137,17 +141,31 @@ export async function seedDemoJobs(db: Db) {
   }
 }
 
+/** Only this script sets `isDemo`, so nothing that staff created can be deleted here. */
+export const removeDemo = (db: Db) =>
+  db.$transaction([
+    db.course.deleteMany({ where: { isDemo: true } }),
+    db.event.deleteMany({ where: { isDemo: true } }),
+    db.job.deleteMany({ where: { isDemo: true } }),
+    // Stays if an administrator gave this teacher a real course.
+    db.user.deleteMany({ where: { email: DEMO_TEACHER, taughtCourses: { none: {} } } }),
+  ]);
+
 async function main() {
   loadEnvFile();
   const demo = process.argv.includes('--demo');
-  if (demo && process.env.NODE_ENV === 'production') {
-    throw new Error('Demo data is not for production.');
+  if (demo && process.env.NODE_ENV === 'production' && process.env.DEMO_DATA !== 'on') {
+    throw new Error('Demo data in production needs DEMO_DATA=on.');
   }
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set.');
   const db = createPrisma(process.env.DATABASE_URL);
   try {
     await seedCareerPaths(db);
     await seedBooks(db);
+    if (process.argv.includes('--remove-demo')) {
+      await removeDemo(db);
+      console.log('Demo data is deleted.');
+    }
     if (demo) {
       await seedDemoCourses(db);
       await seedDemoCohorts(db);
