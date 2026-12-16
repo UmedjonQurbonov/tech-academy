@@ -1,0 +1,69 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import type { LoginInput } from '@wta/shared';
+import { loginSchema } from '@wta/shared';
+import { useForm } from 'react-hook-form';
+import { useLocation } from 'react-router';
+import { useSessionMutation } from '@/entities/session';
+import { text } from '@/shared/i18n';
+import { showServerErrors } from '@/shared/lib';
+import { Alert, Button, PasswordField, TextField, TextLink } from '@/shared/ui';
+import { AuthPage } from './auth-page.tsx';
+
+const t = text.auth.login;
+
+export function LoginPage() {
+  const state = useLocation().state as { passwordChanged?: boolean } | null;
+  const login = useSessionMutation<LoginInput>('POST', '/auth/login');
+  const form = useForm({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+  });
+  const { errors } = form.formState;
+
+  return (
+    <AuthPage
+      title={t.title}
+      intro={t.intro}
+      footer={
+        <>
+          {t.newHere}{' '}
+          <TextLink to="/register" state={state}>
+            {text.common.createAccount}
+          </TextLink>
+        </>
+      }
+    >
+      <form
+        noValidate
+        className="space-y-5"
+        onSubmit={form.handleSubmit((values) =>
+          login.mutateAsync(values).catch((error: unknown) => showServerErrors(form, error)),
+        )}
+      >
+        {state?.passwordChanged && !errors.root && (
+          <Alert tone="success">{t.passwordChanged}</Alert>
+        )}
+        {errors.root?.message && <Alert tone="error">{errors.root.message}</Alert>}
+        <TextField
+          label={text.auth.email}
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...form.register('email')}
+        />
+        <PasswordField
+          label={text.auth.password}
+          autoComplete="current-password"
+          error={errors.password?.message}
+          {...form.register('password')}
+        />
+        <p className="text-sm">
+          <TextLink to="/forgot-password">{t.forgot}</TextLink>
+        </p>
+        <Button type="submit" className="w-full" pending={form.formState.isSubmitting}>
+          {t.submit}
+        </Button>
+      </form>
+    </AuthPage>
+  );
+}

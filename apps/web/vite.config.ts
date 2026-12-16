@@ -1,9 +1,11 @@
+import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // Vite allows one dev server per cache, so the E2E server has its own.
   cacheDir: process.env.WEB_CACHE_DIR ?? 'node_modules/.vite',
   server: {

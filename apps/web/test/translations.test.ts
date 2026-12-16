@@ -4,8 +4,8 @@ import { careerPaths } from '../../api/prisma/seed/career-paths.ts';
 import { traitTitle } from '../../api/src/modules/assessment/first-version.ts';
 import { pathProfiles, scaleTexts } from '../../api/src/modules/assessment/profiles.ts';
 import { questions } from '../../api/src/modules/assessment/questionnaire.ts';
-import { content as ru } from '../src/i18n/ru/content.ts';
-import { content as tg } from '../src/i18n/tg/content.ts';
+import { content as ru } from '../src/shared/i18n/ru/content.ts';
+import { content as tg } from '../src/shared/i18n/tg/content.ts';
 
 // The dictionaries are typed, so a missing text does not compile. These texts reach the site in
 // English and are looked up, so a missing one would silently stay in English.

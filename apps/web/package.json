@@ -3,10 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./src/app/main.tsx"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc -p tsconfig.json",
+    "lint:fsd": "npx --yes --engine-strict=false steiger@0.10.0 ./src --fail-on-warnings",
     "test": "vitest run"
   },
   "dependencies": {

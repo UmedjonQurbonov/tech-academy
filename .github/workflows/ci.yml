@@ -25,6 +25,7 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high
       - run: npm run services:up
+      - run: npm run lint:fsd
       - run: npm run check
       - run: npm run build:vercel
 
