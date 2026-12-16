@@ -36,10 +36,11 @@ it('removes every sample with what students did, and nothing else', async () => 
   const teacher = await signInAs(t, 'TEACHER');
   const real = await publishCourse(t, teacher.id);
   const student = await signInAs(t, 'STUDENT');
-  const course = await t.db.course.findFirstOrThrow({
-    where: { isDemo: true, cohorts: { none: {} } },
+  const course = await t.db.course.findUniqueOrThrow({
+    where: { slug: 'demo-asking-good-questions-of-data' },
   });
-  const event = await t.db.event.findFirstOrThrow({ where: { isDemo: true } });
+  // By name: other tests leave events of their own, some of them already over.
+  const event = await t.db.event.findUniqueOrThrow({ where: { slug: 'demo-study-together' } });
   const job = await t.db.job.findFirstOrThrow({ where: { isDemo: true } });
   await student.agent.post(`/api/v1/courses/${course.id}/enroll`).expect(({ ok }) => {
     expect(ok).toBe(true);
