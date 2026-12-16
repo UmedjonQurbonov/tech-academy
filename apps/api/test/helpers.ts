@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { UserRole } from '@wta/shared';
 import supertest from 'supertest';
 import { createApp } from '../src/app.ts';
@@ -32,6 +33,8 @@ export function createTestApp(overrides: NodeJS.ProcessEnv = {}, webDist?: strin
     db,
     logger: createLogger(env),
     webDist,
+    // Every app of a test starts with empty counters.
+    limitScope: `${randomUUID()}|`,
     ask,
     mailer: {
       send: (mail) => {

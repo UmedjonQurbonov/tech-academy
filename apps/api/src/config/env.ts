@@ -22,6 +22,8 @@ const envSchema = z
     SMTP_PASSWORD: optionalText,
     MAIL_FROM: z.string().min(3),
     ANTHROPIC_API_KEY: optionalText,
+    /** Vercel sends it when it calls GET /api/v1/cron. Without it there is no such address. */
+    CRON_SECRET: optionalText.pipe(z.string().min(16).optional()),
     AIRA_DAILY_MESSAGES: z.coerce.number().int().min(1).max(1000).default(30),
     AIRA_DAILY_TOTAL: z.coerce.number().int().min(1).max(1_000_000).default(500),
   })

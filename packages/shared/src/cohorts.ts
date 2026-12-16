@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 import { httpsUrlSchema, paginationSchema } from './api.ts';
 
 export const COHORT_LANGUAGES = ['ENGLISH', 'RUSSIAN', 'TAJIK'] as const;

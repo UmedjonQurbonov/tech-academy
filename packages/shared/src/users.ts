@@ -1,5 +1,6 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 import { paginationSchema, searchSchema } from './api.ts';
+import { LANGUAGES } from './languages.ts';
 
 /** A guest is a visitor without a session, so it is not a stored role. */
 export const USER_ROLES = ['STUDENT', 'TEACHER', 'MODERATOR', 'ADMIN'] as const;
@@ -52,3 +53,6 @@ export const updateUserAccessSchema = z.object({
   status: z.enum(USER_STATUSES),
 });
 export type UpdateUserAccessInput = z.infer<typeof updateUserAccessSchema>;
+
+export const languageSchema = z.object({ language: z.enum(LANGUAGES) });
+export type LanguageInput = z.infer<typeof languageSchema>;

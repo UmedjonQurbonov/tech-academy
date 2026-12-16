@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 import type { CourseCard } from './courses.ts';
 
 /** The five dimensions, in the order of the sections. */

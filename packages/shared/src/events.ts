@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 import { httpsUrlSchema, paginationSchema, searchSchema } from './api.ts';
 import { isTimeZone } from './time-zone.ts';
 

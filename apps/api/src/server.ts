@@ -7,8 +7,7 @@ import { createLogger } from './lib/logger.ts';
 import { createSmtpMailer } from './lib/mailer.ts';
 import { createPrisma } from './lib/prisma.ts';
 import { createClaudeModel } from './modules/mentor/mentor.model.ts';
-import { createMentorRepository } from './modules/mentor/mentor.repository.ts';
-import { createNotificationsRepository } from './modules/notifications/notifications.repository.ts';
+import { createUpkeep } from './upkeep.ts';
 
 loadEnvFile();
 const env = parseEnv(process.env);
@@ -33,22 +32,9 @@ const server = app.listen(env.API_PORT, (error) => {
   logger.info(`API listening on http://localhost:${env.API_PORT}/api/v1`);
 });
 
-const mentorRepository = createMentorRepository(db);
-const notificationsRepository = createNotificationsRepository(db);
-
-/** Students choose how long Aira's conversations are kept, so expired ones really go. */
-function runHourly() {
-  const jobs = {
-    'delete expired conversations': () => mentorRepository.deleteExpired(),
-    'delete old notifications': () => notificationsRepository.deleteOld(),
-    'remind people of events': () => notificationsRepository.remindOfEvents(),
-  };
-  for (const [name, job] of Object.entries(jobs)) {
-    Promise.resolve(job()).catch((err: unknown) => logger.error({ err }, `Could not ${name}`));
-  }
-}
-runHourly();
-setInterval(runHourly, 60 * 60_000).unref();
+const upkeep = createUpkeep(db, logger);
+void upkeep();
+setInterval(() => void upkeep(), 60 * 60_000).unref();
 
 function shutdown() {
   server.close(() => {

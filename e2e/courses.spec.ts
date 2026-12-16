@@ -187,7 +187,7 @@ test('a student joins a cohort, hands in work and reads the answer', async ({ pa
   await expect(page.getByRole('listitem').filter({ hasText: name })).toContainText('Approved');
 
   await switchTo(page, studentEmail);
-  await expect(page.getByText('You have a place')).toBeVisible();
+  await expect(page.getByText('You have a place', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: /^Open the meeting link/ })).toBeVisible();
   await page.goto('/dashboard/courses');
   await checkPage(page, 'my-cohorts');

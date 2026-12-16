@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch --import tsx src/server.ts",
     "build": "esbuild src/server.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:@wta/shared=../../packages/shared/src/index.ts --sourcemap --outfile=dist/server.js",
+    "build:vercel": "esbuild src/vercel.ts --bundle --platform=node --format=esm --target=node22 --packages=external --alias:@wta/shared=../../packages/shared/src/index.ts --sourcemap --outfile=dist/vercel.js",
     "start": "node --enable-source-maps dist/server.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -20,6 +21,7 @@
     "@node-rs/argon2": "2.2.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@vercel/functions": "4.0.1",
     "@wta/shared": "0.1.0",
     "cookie-parser": "1.4.7",
     "express": "5.3.0",

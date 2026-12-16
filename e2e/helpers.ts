@@ -44,6 +44,15 @@ export const test = base.extend<{ email: string; noPageErrors: void }>({
 export async function checkPage(page: Page, name: string) {
   // Every page sets its own title, so an empty one means that the page is still loading.
   await expect(page).toHaveTitle(/./);
+  // Halfway through a change of colour the contrast is neither the old nor the new one.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((transition) => transition.finished),
+    ),
+  );
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

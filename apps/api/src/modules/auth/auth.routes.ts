@@ -10,31 +10,51 @@ import {
 import type { Response } from 'express';
 import { Router } from 'express';
 import { unauthenticated } from '../../lib/errors.ts';
+import type { KeepAlive } from '../../lib/keep-alive.ts';
 import { currentUser, requireAuth } from '../../middleware/auth.ts';
-import { createRateLimit } from '../../middleware/rate-limit.ts';
+import type { CreateRateLimit } from '../../middleware/rate-limit.ts';
 import type { AuthService, NewSession } from './auth.service.ts';
 import type { SessionCookie } from './session-cookie.ts';
 
-export function createAuthRoutes(auth: AuthService, cookie: SessionCookie): Router {
+interface AuthRoutesDeps {
+  auth: AuthService;
+  cookie: SessionCookie;
+  limit: CreateRateLimit;
+  keepAlive: KeepAlive;
+}
+
+export function createAuthRoutes({ auth, cookie, limit, keepAlive }: AuthRoutesDeps): Router {
   const router = Router();
 
-  const registerLimit = createRateLimit({ windowMinutes: 60, limit: 20 });
-  const loginIpLimit = createRateLimit({ windowMinutes: 15, limit: 50, onlyFailures: true });
-  const loginEmailLimit = createRateLimit({
+  const registerLimit = limit({ name: 'register', windowMinutes: 60, limit: 20 });
+  const loginIpLimit = limit({
+    name: 'login-ip',
+    windowMinutes: 15,
+    limit: 50,
+    onlyFailures: true,
+  });
+  const loginEmailLimit = limit({
+    name: 'login-email',
     windowMinutes: 15,
     limit: 8,
     perEmail: true,
     onlyFailures: true,
   });
-  const forgotIpLimit = createRateLimit({ windowMinutes: 60, limit: 20 });
-  const forgotEmailLimit = createRateLimit({ windowMinutes: 60, limit: 4, perEmail: true });
-  const ownPasswordLimit = createRateLimit({
+  const forgotIpLimit = limit({ name: 'forgot-ip', windowMinutes: 60, limit: 20 });
+  const forgotEmailLimit = limit({
+    name: 'forgot-email',
+    windowMinutes: 60,
+    limit: 4,
+    perEmail: true,
+  });
+  const ownPasswordLimit = limit({
+    name: 'own-password',
     windowMinutes: 15,
     limit: 8,
     perUser: true,
     onlyFailures: true,
   });
-  const resetLimit = createRateLimit({ windowMinutes: 60, limit: 20 });
+  const resetLimit = limit({ name: 'reset', windowMinutes: 60, limit: 20 });
 
   function sendSession(res: Response, status: number, session: NewSession) {
     cookie.set(res, session.token, session.expiresAt);
@@ -80,9 +100,11 @@ export function createAuthRoutes(auth: AuthService, cookie: SessionCookie): Rout
     const { email } = forgotPasswordSchema.parse(req.body);
     // Answer before doing the work: neither the response nor its timing reveals who is registered.
     res.status(202).json({});
-    auth.sendPasswordReset(email).catch((error: unknown) => {
-      req.log.error({ err: error }, 'Password reset email was not sent');
-    });
+    keepAlive(
+      auth.sendPasswordReset(email).catch((error: unknown) => {
+        req.log.error({ err: error }, 'Password reset email was not sent');
+      }),
+    );
   });
 
   router.post('/reset-password', resetLimit, async (req, res) => {

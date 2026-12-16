@@ -2,11 +2,12 @@ import type { MentorEvent } from '@wta/shared';
 import { mentorMessageSchema, mentorSettingsSchema } from '@wta/shared';
 import type { Request, Response } from 'express';
 import { Router } from 'express';
+import type { KeepAlive } from '../../lib/keep-alive.ts';
 import { idParam } from '../../lib/params.ts';
 import { currentUser, requireAuth } from '../../middleware/auth.ts';
 import type { MentorService } from './mentor.service.ts';
 
-export function createMentorRoutes(mentor: MentorService): Router {
+export function createMentorRoutes(mentor: MentorService, keepAlive: KeepAlive): Router {
   const router = Router();
   router.use(requireAuth);
 
@@ -23,13 +24,20 @@ export function createMentorRoutes(mentor: MentorService): Router {
         });
         // The page was closed, so nobody reads the rest.
         res.on('close', () => {
-          if (!res.writableEnded) mentor.stop(id);
+          if (res.writableEnded) return;
+          const stopping = mentor.stop(id).catch((error: unknown) => {
+            req.log.error({ err: error }, 'Aira was not stopped');
+          });
+          keepAlive(stopping);
         });
       }
       if (!res.destroyed) res.write(`data: ${JSON.stringify(event)}\n\n`);
     };
     try {
-      await mentor.answer(id, conversationId, content, emit);
+      const answering = mentor.answer(id, conversationId, content, emit);
+      // What was written before the page was closed is still saved.
+      keepAlive(answering.catch(() => undefined));
+      await answering;
     } catch (error) {
       if (!res.headersSent) throw error;
       req.log.error({ err: error }, 'Unhandled error');
@@ -52,8 +60,8 @@ export function createMentorRoutes(mentor: MentorService): Router {
     res.status(204).end();
   });
 
-  router.post('/stop', (_req, res) => {
-    mentor.stop(currentUser(res).id);
+  router.post('/stop', async (_req, res) => {
+    await mentor.stop(currentUser(res).id);
     res.status(204).end();
   });
 

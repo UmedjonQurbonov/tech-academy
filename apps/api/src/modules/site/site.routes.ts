@@ -35,6 +35,10 @@ export function createSiteRoutes({ webDist, origin, ...sources }: SiteOptions): 
   router.get('/{*path}', async (req, res) => {
     const page = await resolvePage(req.path, sources);
     const meta = renderMeta(page, origin + req.path, origin);
+    // The same for everybody, so the CDN of Vercel may keep it briefly. Others ignore the header.
+    if (page.status === 200) {
+      res.set('Vercel-CDN-Cache-Control', 'max-age=60, stale-while-revalidate=300');
+    }
     res
       .status(page.status)
       .set('Cache-Control', 'no-cache')

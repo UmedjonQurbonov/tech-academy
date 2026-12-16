@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { MentorMessageStatus, MentorSettings } from '@wta/shared';
 import { toDay, today } from '../../lib/day.ts';
 import type { Db } from '../../lib/prisma.ts';
@@ -14,7 +15,7 @@ const messageSelect = {
   createdAt: true,
 } as const;
 
-/** Conversations older than this count as deleted, even before the hourly clean-up. */
+/** Conversations older than this count as deleted, even before the clean-up. */
 const oldest = (keepDays: number) => new Date(Date.now() - keepDays * DAY_MS);
 
 export const createMentorRepository = (db: Db) => ({
@@ -89,6 +90,30 @@ export const createMentorRepository = (db: Db) => ({
     ]);
     return { own: own?.questions ?? 0, all: all._sum.questions ?? 0 };
   },
+
+  /**
+   * One answer at a time for each student. Answers with its id, or null while another is being
+   * written. One whose instance died stops counting after the longest time an answer can take.
+   */
+  async beginAnswer(userId: string): Promise<string | null> {
+    const id = randomUUID();
+    const rows = await db.$queryRaw<unknown[]>`
+      INSERT INTO "MentorAnswer" AS a ("userId", "id") VALUES (${userId}::uuid, ${id}::uuid)
+      ON CONFLICT ("userId") DO UPDATE SET "id" = EXCLUDED."id", "startedAt" = now(), "isStopped" = false
+      WHERE a."startedAt" < now() - interval '5 minutes'
+      RETURNING a."id"`;
+    return rows.length > 0 ? id : null;
+  },
+
+  stopAnswer: (userId: string) =>
+    db.mentorAnswer.updateMany({ where: { userId }, data: { isStopped: true } }),
+
+  /** An answer that is no longer there, because the account is gone, counts as stopped. */
+  async isAnswerStopped(userId: string, id: string): Promise<boolean> {
+    return (await db.mentorAnswer.count({ where: { userId, id, isStopped: false } })) === 0;
+  },
+
+  endAnswer: (userId: string, id: string) => db.mentorAnswer.deleteMany({ where: { userId, id } }),
 
   /** Counts a question unless the student has used up her day. Answers whether it was counted. */
   async takeQuestion(userId: string, limit: number): Promise<boolean> {

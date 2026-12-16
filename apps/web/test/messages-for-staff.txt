@@ -61,6 +61,7 @@ Split lessons longer than # minutes.
 The author has already deleted this. Close the report instead.
 The end must be after the start.
 The last day to apply has passed. Choose a later one.
+The rate limit was not counted.
 The student has changed this work. Reload the page to see the new version.
 This content is not hidden.
 This report is about your own text. Another moderator has to decide.

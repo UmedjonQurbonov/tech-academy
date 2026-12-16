@@ -16,6 +16,8 @@ import type { MentorRepository } from './mentor.repository.ts';
 /** How much of a conversation Aira remembers. It also bounds the price of a question. */
 const REMEMBERED_MESSAGES = 20;
 const TITLE_MAX = 60;
+/** The request to stop may reach another instance, so the one that answers asks the database. */
+const STOP_CHECK_MS = 1000;
 
 interface MentorDeps {
   repository: MentorRepository;
@@ -59,9 +61,6 @@ export function recall(messages: MentorMessage[]): Question['messages'] {
 }
 
 export function createMentorService({ repository, assessment, courses, ask, limits }: MentorDeps) {
-  /** One answer at a time for each student. In memory, like the rate limits. */
-  const running = new Map<string, AbortController>();
-
   async function requireSettings(userId: string): Promise<MentorSettings> {
     const settings = await repository.findSettings(userId);
     if (!settings) throw forbidden();
@@ -136,7 +135,7 @@ export function createMentorService({ repository, assessment, courses, ask, limi
     },
 
     async forget(userId: string): Promise<void> {
-      running.get(userId)?.abort();
+      await repository.stopAnswer(userId);
       await repository.forget(userId);
     },
 
@@ -145,8 +144,8 @@ export function createMentorService({ repository, assessment, courses, ask, limi
     },
 
     /** What Aira has written so far is kept, and the open request ends with it. */
-    stop(userId: string): void {
-      running.get(userId)?.abort();
+    async stop(userId: string): Promise<void> {
+      await repository.stopAnswer(userId);
     },
 
     /**
@@ -164,9 +163,16 @@ export function createMentorService({ repository, assessment, courses, ask, limi
       const previous = conversationId
         ? (await getConversation(userId, conversationId)).messages
         : [];
-      if (running.has(userId)) throw conflict('Aira is still answering your previous question.');
+      const answerId = await repository.beginAnswer(userId);
+      if (!answerId) throw conflict('Aira is still answering your previous question.');
       const controller = new AbortController();
-      running.set(userId, controller);
+      const stopCheck = setInterval(() => {
+        repository.isAnswerStopped(userId, answerId).then(
+          (isStopped) => isStopped && controller.abort(),
+          // The database is briefly away. The next check will tell.
+          () => undefined,
+        );
+      }, STOP_CHECK_MS);
       try {
         const [profile, catalogue] = await Promise.all([
           describeStudent(userId, settings),
@@ -210,7 +216,8 @@ export function createMentorService({ repository, assessment, courses, ask, limi
         });
         emit({ type: 'done', answer: toMessage(answer) });
       } finally {
-        running.delete(userId);
+        clearInterval(stopCheck);
+        await repository.endAnswer(userId, answerId);
       }
     },
   };

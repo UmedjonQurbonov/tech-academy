@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 import { httpsUrlSchema, paginationSchema } from './api.ts';
 
 export const SUBMISSION_STATUSES = ['SUBMITTED', 'CHANGES_REQUESTED', 'ACCEPTED'] as const;

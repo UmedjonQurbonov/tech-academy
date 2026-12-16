@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 import { httpsUrlSchema, paginationSchema, searchSchema } from './api.ts';
 import { currentPathSlug } from './career-paths.ts';
 

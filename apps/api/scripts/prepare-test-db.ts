@@ -16,7 +16,8 @@ export async function prepareTestDatabase(databaseUrl: string): Promise<void> {
   await server.end();
 
   execFileSync('npx prisma migrate deploy', {
-    env: { ...process.env, DATABASE_URL: databaseUrl },
+    // prisma.config.ts prefers the second one, which .env may set for a real database.
+    env: { ...process.env, DATABASE_URL: databaseUrl, DATABASE_URL_UNPOOLED: databaseUrl },
     shell: true,
     stdio: ['ignore', 'ignore', 'inherit'],
   });

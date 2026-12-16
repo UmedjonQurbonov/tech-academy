@@ -51,6 +51,7 @@ model User {
   mentorSettings      MentorSettings?
   mentorConversations MentorConversation[]
   mentorUsage         MentorUsage[]
+  mentorAnswer        MentorAnswer?
   readings            BookReading[]
   posts               Post[]
   comments            Comment[]
@@ -560,6 +561,17 @@ model MentorMessage {
   @@index([conversationId, id])
 }
 
+/// The answer Aira is writing to a student now. In the database, because the request to stop it may
+/// reach another instance of the API.
+model MentorAnswer {
+  userId    String   @id @db.Uuid
+  id        String   @db.Uuid
+  startedAt DateTime @default(now()) @db.Timestamptz(3)
+  isStopped Boolean  @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 /// Counts questions and tokens, never texts. Deleting a conversation does not give questions back.
 model MentorUsage {
   userId       String   @db.Uuid
@@ -836,4 +848,14 @@ model Report {
   @@index([commentId])
   @@index([authorId])
   @@index([decidedById])
+}
+
+/// How often something was tried. Shared by all instances of the API.
+model RateLimit {
+  /// A hash, so the table holds no addresses or emails.
+  key      String   @id @db.Char(64)
+  hits     Int
+  resetsAt DateTime @db.Timestamptz(3)
+
+  @@index([resetsAt])
 }

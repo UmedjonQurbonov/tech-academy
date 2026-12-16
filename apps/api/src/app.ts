@@ -1,9 +1,11 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import type { Env } from './config/env.ts';
+import { unauthenticated } from './lib/errors.ts';
+import type { KeepAlive } from './lib/keep-alive.ts';
 import type { Logger } from './lib/logger.ts';
 import { createMailSender } from './lib/mail-sender.ts';
 import type { Mailer } from './lib/mailer.ts';
@@ -11,6 +13,7 @@ import type { Db } from './lib/prisma.ts';
 import { loadSession } from './middleware/auth.ts';
 import { handleError, handleNotFound } from './middleware/error-handler.ts';
 import { requireSameOrigin } from './middleware/origin.ts';
+import { createRateLimiter } from './middleware/rate-limit.ts';
 import { createActivityRepository } from './modules/activity/activity.repository.ts';
 import { createActivityRoutes } from './modules/activity/activity.routes.ts';
 import { createAssessmentRepository } from './modules/assessment/assessment.repository.ts';
@@ -93,6 +96,7 @@ import { createSubmissionsService } from './modules/submissions/submissions.serv
 import { createUsersRepository } from './modules/users/users.repository.ts';
 import { createAdminUserRoutes, createMeRoutes } from './modules/users/users.routes.ts';
 import { createUsersService } from './modules/users/users.service.ts';
+import { createUpkeep } from './upkeep.ts';
 
 export interface AppDeps {
   env: Env;
@@ -103,11 +107,30 @@ export interface AppDeps {
   ask?: AskModel;
   /** Folder with the built website. In development Vite serves it instead. */
   webDist?: string;
+  keepAlive?: KeepAlive;
+  /** See createRateLimiter. */
+  limitScope?: string;
 }
 
-export function createApp({ env, db, mailer, logger, ask, webDist }: AppDeps) {
+/** Compares without revealing through timing how much of the secret was right. */
+function isSameSecret(given: string, expected: string) {
+  const hash = (text: string) => createHash('sha256').update(text).digest();
+  return timingSafeEqual(hash(given), hash(expected));
+}
+
+export function createApp({
+  env,
+  db,
+  mailer,
+  logger,
+  ask,
+  webDist,
+  keepAlive = () => undefined,
+  limitScope,
+}: AppDeps) {
   const cookie = createSessionCookie(env);
-  const sendLater = createMailSender({ mailer, logger });
+  const sendLater = createMailSender({ mailer, logger, keepAlive });
+  const limit = createRateLimiter({ db, keepAlive, scope: limitScope });
   const notifications = createNotificationsService(createNotificationsRepository(db), logger);
   const { notify } = notifications;
   const auth = createAuthService({
@@ -206,6 +229,17 @@ export function createApp({ env, db, mailer, logger, ask, webDist }: AppDeps) {
     await db.$queryRaw`SELECT 1`;
     res.json({ status: 'ok' });
   });
+  const cronSecret = env.CRON_SECRET;
+  if (cronSecret) {
+    const upkeep = createUpkeep(db, logger);
+    api.get('/cron', async (req, res) => {
+      if (!isSameSecret(req.get('authorization') ?? '', `Bearer ${cronSecret}`)) {
+        throw unauthenticated();
+      }
+      const isDone = await upkeep();
+      res.status(isDone ? 200 : 500).json({ status: isDone ? 'ok' : 'failed' });
+    });
+  }
   api.use(
     requireSameOrigin(env.WEB_ORIGIN),
     // A 50,000-character lesson in Cyrillic takes about 100 KB.
@@ -213,18 +247,18 @@ export function createApp({ env, db, mailer, logger, ask, webDist }: AppDeps) {
     cookieParser(),
     loadSession(auth, cookie),
   );
-  api.use('/auth', createAuthRoutes(auth, cookie));
+  api.use('/auth', createAuthRoutes({ auth, cookie, limit, keepAlive }));
   api.use('/career-paths', createCareerPathRoutes(careerPaths));
   api.use('/courses', createCourseRoutes(courses));
   api.use('/lessons', createLessonRoutes(courses), createSubmissionRoutes(submissions));
   api.use('/cohorts', createCohortRoutes(cohorts));
   api.use('/assessment', createAssessmentRoutes(assessment));
-  api.use('/mentor', createMentorRoutes(mentor));
+  api.use('/mentor', createMentorRoutes(mentor, keepAlive));
   api.use('/events', createEventRoutes(events));
   api.use('/jobs', createJobRoutes(jobs));
   api.use('/reading-room', createReadingRoomRoutes(books));
   api.use('/books', createBookRoutes(books));
-  api.use('/community', createCommunityRoutes(community));
+  api.use('/community', createCommunityRoutes(community, limit));
   api.use('/me/notifications', createNotificationRoutes(notifications));
   api.use('/me/activity', createActivityRoutes(createActivityRepository(db)));
   api.use('/me/events', createMyEventRoutes(events));

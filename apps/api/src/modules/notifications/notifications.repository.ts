@@ -3,6 +3,8 @@ import { NOTIFICATION_KEEP_DAYS } from '@wta/shared';
 import type { Db } from '../../lib/prisma.ts';
 
 const DAY_MS = 86_400_000;
+/** A day and an hour: on Vercel the check runs once a day, up to an hour late. */
+const REMIND_AHEAD_MS = DAY_MS + 3_600_000;
 
 export interface Notice {
   type: NotificationType;
@@ -46,7 +48,7 @@ export const createNotificationsRepository = (db: Db) => ({
     }),
 
   /**
-   * Reminds people of events that start within a day. Marking the event in the same transaction
+   * Reminds people of events that start within about a day. Marking the event in the same transaction
    * means that nobody is reminded twice.
    */
   remindOfEvents: () =>
@@ -56,7 +58,7 @@ export const createNotificationsRepository = (db: Db) => ({
         where: {
           status: 'PUBLISHED',
           remindedAt: null,
-          startsAt: { gt: now, lt: new Date(now.getTime() + DAY_MS) },
+          startsAt: { gt: now, lt: new Date(now.getTime() + REMIND_AHEAD_MS) },
         },
         data: { remindedAt: now },
         select: { id: true, slug: true, title: true },

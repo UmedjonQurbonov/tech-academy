@@ -1,14 +1,15 @@
+import { randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { MentorEvent, MentorOverview } from '@wta/shared';
 import { pino } from 'pino';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Answer, Question } from '../src/modules/mentor/mentor.model.ts';
 import { createClaudeModel } from '../src/modules/mentor/mentor.model.ts';
 import { createMentorRepository } from '../src/modules/mentor/mentor.repository.ts';
 import { makeTitle, recall } from '../src/modules/mentor/mentor.service.ts';
-import { createTestApp, publishCourse, signInAs } from './helpers.ts';
+import { createTestApp, PASSWORD, publishCourse, signInAs } from './helpers.ts';
 
 const complete = (text: string): Answer => ({
   outcome: 'COMPLETE',
@@ -128,15 +129,20 @@ describe('a conversation', () => {
     expect(await t.db.mentorConversation.count({ where: { userId } })).toBe(0);
   });
 
-  it('keeps what was written before the student stopped it', async () => {
-    const { agent } = await student();
+  it('keeps what was written before the student stopped it, even through another API', async () => {
+    const { agent, email } = await student();
+    const other = createTestApp();
+    const phone = other.agent();
+    await phone.post('/api/v1/auth/login').send({ email, password: PASSWORD }).expect(200);
     reply = async ({ signal, onText }) => {
       onText('Half');
-      await agent.post('/api/v1/mentor/stop').expect(204);
+      await phone.post('/api/v1/mentor/stop').expect(204);
+      await vi.waitFor(() => expect(signal.aborted).toBe(true), 5000);
       return { ...complete('Half'), outcome: signal.aborted ? 'STOPPED' : 'COMPLETE' };
     };
     const { events: received } = await start(agent);
     expect(received.at(-1)).toMatchObject({ answer: { content: 'Half', status: 'STOPPED' } });
+    await other.db.$disconnect();
   });
 
   it('answers one question at a time', async () => {
@@ -149,6 +155,17 @@ describe('a conversation', () => {
     };
     await start(agent);
     expect(second).toBe(409);
+  });
+
+  it('is possible again after the API died in the middle of an answer', async () => {
+    const { agent, id: userId } = await student();
+    const lost = { userId, id: randomUUID() };
+    await t.db.mentorAnswer.create({ data: lost });
+    await agent.post('/api/v1/mentor/conversations').send({ content: 'Hi' }).expect(409);
+    const startedAt = new Date(Date.now() - 6 * 60_000);
+    await t.db.mentorAnswer.update({ where: { userId }, data: { startedAt } });
+    expect((await start(agent)).events.at(-1)?.type).toBe('done');
+    expect(await t.db.mentorAnswer.count({ where: { userId } })).toBe(0);
   });
 });
 

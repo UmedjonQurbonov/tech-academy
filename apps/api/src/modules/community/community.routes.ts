@@ -10,21 +10,21 @@ import {
 import { Router } from 'express';
 import { idParam } from '../../lib/params.ts';
 import { currentUser, requireAuth } from '../../middleware/auth.ts';
-import { createRateLimit } from '../../middleware/rate-limit.ts';
+import type { CreateRateLimit } from '../../middleware/rate-limit.ts';
 import type { CommunityService } from './community.service.ts';
-
-const perHour = (limit: number) => createRateLimit({ windowMinutes: 60, limit, perUser: true });
 
 /**
  * What members write is for members: people tell personal things here, some of them are minors,
  * and nothing of it should end up in a search engine. Visitors only learn which boards exist.
  */
-export function createCommunityRoutes(community: CommunityService): Router {
+export function createCommunityRoutes(community: CommunityService, limit: CreateRateLimit): Router {
   const router = Router();
-  const postLimit = perHour(20);
-  const commentLimit = perHour(60);
-  const likeLimit = perHour(300);
-  const reportLimit = perHour(20);
+  const perHour = (name: string, max: number) =>
+    limit({ name, windowMinutes: 60, limit: max, perUser: true });
+  const postLimit = perHour('post', 20);
+  const commentLimit = perHour('comment', 60);
+  const likeLimit = perHour('like', 300);
+  const reportLimit = perHour('report', 20);
 
   router.get('/topics', async (_req, res) => {
     res.json(await community.listTopics());

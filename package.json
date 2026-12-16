@@ -26,6 +26,7 @@
     "test": "npm run test -w @wta/shared && npm run test -w @wta/web && npm run test -w @wta/api",
     "test:e2e": "playwright test -c e2e",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
+    "build:vercel": "node scripts/vercel-build.mjs",
     "postinstall": "npm run db:generate",
     "db:seed": "npm run db:seed -w @wta/api --"
   },
@@ -45,6 +46,9 @@
     "vitest": "5.1.2"
   },
   "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    },
     "@typescript-eslint/visitor-keys": {
       "eslint-visitor-keys": "^4.2.1"
     }

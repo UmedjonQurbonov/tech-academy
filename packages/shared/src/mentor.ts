@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 
 export const MENTOR_MESSAGE_MAX = 4000;
 

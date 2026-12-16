@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod.ts';
 import { paginationSchema, searchSchema } from './api.ts';
 import type { UserRole } from './users.ts';
 
