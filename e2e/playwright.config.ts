@@ -11,7 +11,8 @@ export default defineConfig({
   outputDir: '../test-results',
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
-  reporter: 'list',
+  // On GitHub, failures also show on the run's page, which needs no download of the log.
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {
     baseURL: origin,
     trace: 'retain-on-failure',

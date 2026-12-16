@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/ci-e2e]
   pull_request:
 
 permissions:
@@ -32,6 +32,10 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -41,10 +45,11 @@ jobs:
       - run: npm ci
       - run: npm run services:up
       # Google Chrome is part of the runner image.
+      - run: echo "::notice::$ImageVersion $(google-chrome --version)"
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: test-results
+          name: test-results-${{ matrix.copy }}
           path: test-results
           retention-days: 7
