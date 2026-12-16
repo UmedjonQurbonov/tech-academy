@@ -149,12 +149,16 @@ export function Chat({
     shownId.current = conversationId;
   }, [conversationId]);
 
+  /** Opens the address of the chat. An event may arrive before React has drawn it. */
+  function show(id: string | undefined) {
+    shownId.current = id;
+    void navigate(id ? `/mentor/${id}` : '/mentor', { replace: true, state: { keepFocus: true } });
+  }
+
   const ask = useAsk({
     onStart: (id) => {
       setLive({ conversationId: id, answer: '' });
-      if (shownId.current === undefined) {
-        void navigate(`/mentor/${id}`, { replace: true, state: { keepFocus: true } });
-      }
+      if (shownId.current === undefined) show(id);
     },
     onText: (part) => setLive((old) => old && { ...old, answer: old.answer + part }),
   });
@@ -185,9 +189,7 @@ export function Chat({
         onError: () => {
           // Nothing was kept, so the question goes back to where it was written.
           setDraft((current) => current || content);
-          if (!conversationId && shownId.current) {
-            void navigate('/mentor', { replace: true, state: { keepFocus: true } });
-          }
+          if (!conversationId && shownId.current) show(undefined);
         },
         onSettled: () => setLive(null),
       },

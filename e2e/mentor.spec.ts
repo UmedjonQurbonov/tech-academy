@@ -69,6 +69,55 @@ test('a student changes her settings and leaves Aira', async ({ page, email, isM
   await expect(page.getByRole('heading', { name: 'Before you talk to Aira' })).toBeVisible();
 });
 
+test('an answer that fails as soon as it starts leads back to a new conversation', async ({
+  page,
+  email,
+}) => {
+  // React draws through message ports. Holding them back makes every device a slow one, on which
+  // the failure arrives before the page has drawn the new address.
+  await page.addInitScript(() => {
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- called with its port below
+    const post = MessagePort.prototype.postMessage;
+    MessagePort.prototype.postMessage = function (this: MessagePort, message: unknown) {
+      setTimeout(() => post.call(this, message), 50);
+    };
+  });
+  await register(page, email);
+  await page.getByRole('main').getByRole('link', { name: 'Talk to Aira' }).click();
+  await page.getByRole('button', { name: 'Agree and start' }).click();
+
+  const id = '01a27ea6-0000-7000-8000-000000000000';
+  const now = new Date().toISOString();
+  const content = 'What is an API?';
+  const events = [
+    {
+      type: 'start',
+      conversation: { id, title: content, lastMessageAt: now },
+      question: { id, role: 'STUDENT', content, status: 'COMPLETE', createdAt: now },
+    },
+    { type: 'error', message: 'Aira could not answer. Try again in a few minutes.' },
+  ];
+  const address = '**/api/v1/mentor/conversations';
+  await page.route(address, (route) =>
+    route.fulfill({
+      contentType: 'text/event-stream',
+      body: events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(''),
+    }),
+  );
+  const field = page.getByLabel('Your question');
+  await field.fill(content);
+  await field.press('Enter');
+  await expect(page.getByRole('alert')).toContainText('Aira could not answer');
+  await expect(page).toHaveURL('/mentor');
+  await expect(field).toHaveValue(content);
+
+  // The next question opens its conversation as usual.
+  await page.unroute(address);
+  await field.press('Enter');
+  await expect(page.getByText('Backend is what works behind it.')).toBeVisible();
+  await expect(page).toHaveURL(/\/mentor\/[0-9a-f-]{36}$/);
+});
+
 for (const language of ['en', 'ru', 'tg']) {
   test(`the consent in ${language} names Google when Gemini answers`, async ({ page, email }) => {
     await page.route('**/api/v1/mentor', async (route) => {
