@@ -21,6 +21,15 @@ import { createSessionCookie } from './modules/auth/session-cookie.ts';
 import { createBookmarksRepository } from './modules/bookmarks/bookmarks.repository.ts';
 import { createBookmarkRoutes } from './modules/bookmarks/bookmarks.routes.ts';
 import { createBookmarksService } from './modules/bookmarks/bookmarks.service.ts';
+import { createBooksRepository } from './modules/books/books.repository.ts';
+import {
+  createBookRoutes,
+  createManageBookRoutes,
+  createManageCollectionRoutes,
+  createMyReadingRoutes,
+  createReadingRoomRoutes,
+} from './modules/books/books.routes.ts';
+import { createBooksService } from './modules/books/books.service.ts';
 import { createCareerPathsRepository } from './modules/career-paths/career-paths.repository.ts';
 import { createCareerPathRoutes } from './modules/career-paths/career-paths.routes.ts';
 import { createCareerPathsService } from './modules/career-paths/career-paths.service.ts';
@@ -31,6 +40,12 @@ import {
   createMyCohortRoutes,
 } from './modules/cohorts/cohorts.routes.ts';
 import { createCohortsService } from './modules/cohorts/cohorts.service.ts';
+import { createCommunityRepository } from './modules/community/community.repository.ts';
+import { createCommunityRoutes, createMyPostRoutes } from './modules/community/community.routes.ts';
+import { createCommunityService } from './modules/community/community.service.ts';
+import { createModerationRepository } from './modules/community/moderation.repository.ts';
+import { createModerationRoutes } from './modules/community/moderation.routes.ts';
+import { createModerationService } from './modules/community/moderation.service.ts';
 import { createCatalogRepository } from './modules/courses/catalog.repository.ts';
 import {
   createCourseRoutes,
@@ -116,6 +131,9 @@ export function createApp({ env, db, mailer, logger, ask, webDist }: AppDeps) {
     webOrigin,
   });
   const jobs = createJobsService(createJobsRepository(db));
+  const books = createBooksService(createBooksRepository(db));
+  const community = createCommunityService(createCommunityRepository(db));
+  const moderation = createModerationService(createModerationRepository(db));
   const bookmarks = createBookmarksService(createBookmarksRepository(db));
   const assessment = createAssessmentService(createAssessmentRepository(db));
   const mentor = createMentorService({
@@ -181,9 +199,14 @@ export function createApp({ env, db, mailer, logger, ask, webDist }: AppDeps) {
   api.use('/mentor', createMentorRoutes(mentor));
   api.use('/events', createEventRoutes(events));
   api.use('/jobs', createJobRoutes(jobs));
+  api.use('/reading-room', createReadingRoomRoutes(books));
+  api.use('/books', createBookRoutes(books));
+  api.use('/community', createCommunityRoutes(community));
   api.use('/me/events', createMyEventRoutes(events));
   api.use('/me/applications', createMyApplicationRoutes(jobs));
   api.use('/me/bookmarks', createBookmarkRoutes(bookmarks));
+  api.use('/me/reading', createMyReadingRoutes(books));
+  api.use('/me/posts', createMyPostRoutes(community));
   api.use('/me/cohorts', createMyCohortRoutes(cohorts));
   api.use('/me/courses', createMyCourseRoutes(courses));
   api.use('/me', createMeRoutes(users));
@@ -196,12 +219,23 @@ export function createApp({ env, db, mailer, logger, ask, webDist }: AppDeps) {
   api.use('/admin/submissions', createManageSubmissionRoutes(submissions));
   api.use('/admin/events', createManageEventRoutes(events));
   api.use('/admin/jobs', createManageJobRoutes(jobs));
+  api.use('/admin/books', createManageBookRoutes(books));
+  api.use('/admin/book-lists', createManageCollectionRoutes(books));
+  api.use('/admin/reports', createModerationRoutes(moderation));
   app.use('/api/v1', api);
   app.use('/api', handleNotFound);
 
   if (webDist) {
     app.use(
-      createSiteRoutes({ webDist, origin: env.WEB_ORIGIN, courses, careerPaths, events, jobs }),
+      createSiteRoutes({
+        webDist,
+        origin: env.WEB_ORIGIN,
+        courses,
+        careerPaths,
+        events,
+        jobs,
+        books,
+      }),
     );
   }
 

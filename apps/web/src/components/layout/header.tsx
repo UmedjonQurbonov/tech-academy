@@ -20,7 +20,8 @@ const pages = [
   ['/courses', text.nav.courses],
   ['/discover', text.nav.discover],
   ['/mentor', text.nav.mentor],
-  ['/events', text.nav.events],
+  ['/reading-room', text.nav.books],
+  ['/community', text.nav.community],
   ['/career-center', text.nav.career],
 ] as const;
 
@@ -74,7 +75,7 @@ export function Header() {
                 <NavLink to="/dashboard" className={navLink}>
                   {text.nav.dashboard}
                 </NavLink>
-                {(user.role === 'ADMIN' || user.role === 'TEACHER') && (
+                {user.role !== 'STUDENT' && (
                   <NavLink to="/admin" className={navLink}>
                     {text.nav.manage}
                   </NavLink>

@@ -30,7 +30,7 @@ export function EventList({ events, action = text.events.view, compact }: EventL
               <EventStart event={event} />
               <span className="flex flex-wrap gap-2">
                 {event.status === 'CANCELLED' && <Badge tone="danger">Cancelled</Badge>}
-                <Badge>{formatEnum(event.type)}</Badge>
+                <Badge>{event.book ? text.books.name : formatEnum(event.type)}</Badge>
                 {event.isDemo && <Badge tone="dark">Demo</Badge>}
               </span>
             </div>

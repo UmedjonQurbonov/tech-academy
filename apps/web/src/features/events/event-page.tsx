@@ -149,6 +149,14 @@ function EventView({ event }: { event: EventDetail }) {
             <dt className="text-sm text-muted">Type</dt>
             <dd className="mt-0.5 font-semibold">{formatEnum(event.type)}</dd>
           </div>
+          {event.book && (
+            <div>
+              <dt className="text-sm text-muted">Book</dt>
+              <dd className="mt-0.5">
+                <TextLink to={`/reading-room/${event.book.slug}`}>{event.book.title}</TextLink>
+              </dd>
+            </div>
+          )}
           {event.seatsLeft !== null && (
             <div>
               <dt className="text-sm text-muted">Seats</dt>

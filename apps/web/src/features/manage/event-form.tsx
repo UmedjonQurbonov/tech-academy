@@ -1,13 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { EventInput } from '@wta/shared';
+import type { EventInput, ManagedBookListItem } from '@wta/shared';
 import { EVENT_TYPES, eventInputSchema, fromWallTime, toWallTime } from '@wta/shared';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
+import { QueryView } from '../../components/shared/query-view.tsx';
 import { Alert } from '../../components/ui/alert.tsx';
 import { Button } from '../../components/ui/button.tsx';
 import { TextAreaField, TextField } from '../../components/ui/field.tsx';
 import { SelectField } from '../../components/ui/select.tsx';
 import { toOptions } from '../../lib/format.ts';
+import { useManagedItems } from './queries.ts';
 import type { SaveProps } from './use-save.ts';
 import { useSave } from './use-save.ts';
 
@@ -29,6 +31,7 @@ const formSchema = z
     endsAt: z.string(),
     timeZone: z.string(),
     capacity: z.string(),
+    bookId: z.string(),
   })
   .transform((form) => ({
     ...form,
@@ -36,6 +39,7 @@ const formSchema = z
     startsAt: toMoment(form.startsAt, form.timeZone),
     endsAt: toMoment(form.endsAt, form.timeZone),
     capacity: form.capacity.trim() === '' ? null : Number(form.capacity),
+    bookId: form.bookId || null,
   }))
   .pipe(eventInputSchema);
 
@@ -45,7 +49,12 @@ interface EventFormProps<T> extends SaveProps<EventInput, T> {
   event?: EventInput;
 }
 
-export function EventForm<T>({ event, submitLabel, ...handlers }: EventFormProps<T>) {
+function LoadedForm<T>({
+  books,
+  event,
+  submitLabel,
+  ...handlers
+}: EventFormProps<T> & { books: ManagedBookListItem[] }) {
   const timeZone = event?.timeZone ?? ownTimeZone;
   const form = useForm({
     resolver: zodResolver(formSchema),
@@ -61,6 +70,7 @@ export function EventForm<T>({ event, submitLabel, ...handlers }: EventFormProps
       endsAt: event ? toWallTime(event.endsAt, timeZone) : '',
       timeZone,
       capacity: event?.capacity?.toString() ?? '',
+      bookId: event?.bookId ?? '',
     },
   });
   const { errors, isSubmitting } = form.formState;
@@ -141,6 +151,14 @@ export function EventForm<T>({ event, submitLabel, ...handlers }: EventFormProps
         error={errors.capacity?.message}
         {...form.register('capacity')}
       />
+      <SelectField
+        label="Book"
+        hint="For meetings of The Reading Room. They appear there and on the page of the book."
+        placeholder="Not about a book"
+        options={books.map(({ id, title }) => ({ value: id, label: title }))}
+        error={errors.bookId?.message}
+        {...form.register('bookId')}
+      />
       <TextAreaField
         label="About the event"
         hint="Markdown works here. Needed for publishing."
@@ -155,5 +173,17 @@ export function EventForm<T>({ event, submitLabel, ...handlers }: EventFormProps
       </Button>
       {warning}
     </form>
+  );
+}
+
+/** Archived books stay in the list, or saving an old event would lose its book. */
+export function EventForm<T>(props: EventFormProps<T>) {
+  const books = useManagedItems('books', 'pageSize=100');
+  return (
+    <QueryView query={books} lines={8}>
+      {({ items }) => (
+        <LoadedForm books={items.filter(({ status }) => status !== 'DRAFT')} {...props} />
+      )}
+    </QueryView>
   );
 }

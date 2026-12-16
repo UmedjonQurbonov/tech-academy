@@ -18,8 +18,8 @@ export function useSessionMutation<T>(method: 'POST' | 'PATCH', path: string) {
     mutationFn: (body: T) => api<SessionResponse>(path, { method, body }),
     onSuccess: (session) => {
       queryClient.setQueryData(SESSION_KEY, session);
-      // These pages say whether this visitor is enrolled, registered or has applied.
-      for (const key of ['courses', 'events', 'jobs']) {
+      // These pages show what belongs to this visitor, such as a registration or a name.
+      for (const key of ['courses', 'events', 'jobs', 'books', 'community']) {
         void queryClient.invalidateQueries({ queryKey: [key] });
       }
     },

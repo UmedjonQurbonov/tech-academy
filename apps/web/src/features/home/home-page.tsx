@@ -1,4 +1,5 @@
 import { PUBLIC_PAGES } from '@wta/shared';
+import { Link } from 'react-router';
 import { Lines } from '../../components/shared/lines.tsx';
 import { PageMeta } from '../../components/shared/page.tsx';
 import { QueryView } from '../../components/shared/query-view.tsx';
@@ -9,8 +10,11 @@ import { Badge } from '../../components/ui/badge.tsx';
 import { ButtonLink } from '../../components/ui/button.tsx';
 import { Icon } from '../../components/ui/icon.tsx';
 import { text } from '../../i18n/index.ts';
+import { BookCover } from '../books/book-cover.tsx';
+import { useBooks, useReadingRoom } from '../books/queries.ts';
 import { CourseGrid } from '../courses/course-card.tsx';
 import { useCareerPaths, useCourses } from '../courses/queries.ts';
+import { EventStart } from '../events/event-time.tsx';
 import { EventList } from '../events/event-list.tsx';
 import { useEvents } from '../events/queries.ts';
 import { PathList } from '../paths/path-list.tsx';
@@ -19,8 +23,7 @@ import { CirclesArt, DoorwaysArt } from './art.tsx';
 const latestCourses = new URLSearchParams({ pageSize: '6' });
 const nextEvents = new URLSearchParams({ pageSize: '3' });
 
-// Sections for The Reading Room, Community and student stories join this page together with
-// those parts of the platform (docs/design.md).
+// Student stories join this page when there are real ones (docs/design.md).
 
 function Hero() {
   const { hero } = text.home;
@@ -188,6 +191,92 @@ function Mentor() {
   );
 }
 
+/** Stays out until moderators have chosen a Book of the Month. */
+function ReadingRoomPreview() {
+  const { readingRoom } = text.home;
+  const room = useReadingRoom().data;
+  const books = useBooks('pageSize=4').data;
+  if (!room?.pick || !books) return null;
+  const { pick, salon } = room;
+  const others = books.items.filter(({ id }) => id !== pick.book.id).slice(0, 3);
+  return (
+    <section className="border-b border-line bg-lilac/35">
+      <div className="container-page section-y grid items-center gap-12 lg:grid-cols-2">
+        <div>
+          <p className="eyebrow mb-4 text-berry">{readingRoom.eyebrow}</p>
+          <h2 className="text-h1">
+            <Lines>{readingRoom.title}</Lines>
+          </h2>
+          <p className="mt-6 text-muted">{readingRoom.body}</p>
+          <div className="mt-8 flex flex-col gap-6 rounded-panel border border-line bg-white p-6 sm:flex-row">
+            <BookCover book={pick.book} size="small" />
+            <div className="flex flex-col items-start">
+              <Badge>{text.books.monthBadge}</Badge>
+              <h3 className="mt-3 text-h4">{pick.book.title}</h3>
+              {salon && (
+                <div className="mt-2 text-sm">
+                  <EventStart event={salon} />
+                  <p className="mt-1 text-muted">{salon.title}</p>
+                </div>
+              )}
+              <ButtonLink to="/reading-room" className="mt-5">
+                {text.books.join}
+              </ButtonLink>
+            </div>
+          </div>
+        </div>
+        <ul className="grid gap-5 sm:grid-cols-3">
+          {others.map((book) => (
+            <li key={book.id} className="group relative">
+              <BookCover book={book} size="medium" />
+              <h3 className="mt-4 font-sans text-base font-semibold group-hover:text-primary">
+                <Link to={`/reading-room/${book.slug}`} className="after:absolute after:inset-0">
+                  {book.title}
+                </Link>
+              </h3>
+              <p className="mt-1 text-sm text-muted">{text.books.categories[book.category]}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function CommunityPreview() {
+  const { community } = text.home;
+  return (
+    <section className="border-b border-line">
+      <div className="container-page section-y grid items-center gap-12 lg:grid-cols-2">
+        <CirclesArt className="aspect-video w-full rounded-card bg-sand max-lg:order-last" />
+        <div>
+          <p className="eyebrow mb-4">{text.community.eyebrow}</p>
+          <h2 className="text-h1">
+            <Lines>{text.community.title}</Lines>
+          </h2>
+          <p className="mt-6 text-muted">{community.body}</p>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+            {community.tiles.map(({ to, icon, title, body }) => (
+              <li
+                key={to}
+                className="group relative rounded-card border border-line bg-white p-5 transition-colors hover:border-primary"
+              >
+                <Icon name={icon} className="size-5 text-primary" />
+                <p className="mt-3 font-semibold">
+                  <Link to={to} className="after:absolute after:inset-0">
+                    {title}
+                  </Link>
+                </p>
+                <p className="mt-1 text-sm text-muted">{body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function HomePage() {
   const { paths, courses, events, faq } = text.home;
   const pathList = useCareerPaths();
@@ -228,6 +317,8 @@ export function HomePage() {
       )}
 
       <Mentor />
+      <ReadingRoomPreview />
+      <CommunityPreview />
 
       {eventList.data && eventList.data.total > 0 && (
         <section className="border-b border-line">

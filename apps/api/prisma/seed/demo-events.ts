@@ -48,4 +48,21 @@ export const demoEvents = [
     minutes: 90,
     capacity: 30,
   },
+  {
+    slug: 'demo-reading-room-salon',
+    title: 'Reading Room Salon: Everyday Things',
+    summary: 'We talk about the Book of the Month. You can come even if you have not finished it.',
+    description:
+      'Bring one object from your home that is difficult to use. We start from there and move on to screens.\n\n## Questions\n\n- What does the object fail to tell you?\n- How would you change it?',
+    type: 'MEETUP',
+    isOnline: true,
+    place: '',
+    joinUrl: 'https://example.com/demo-reading-room-salon',
+    timeZone: 'Asia/Dushanbe',
+    inDays: 8,
+    time: '18:00',
+    minutes: 60,
+    capacity: null,
+    book: 'the-design-of-everyday-things',
+  },
 ] as const;

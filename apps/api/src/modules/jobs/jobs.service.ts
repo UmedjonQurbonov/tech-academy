@@ -13,7 +13,7 @@ import type {
 } from '@wta/shared';
 import { Prisma } from '../../generated/prisma/client.ts';
 import { toDay, today } from '../../lib/day.ts';
-import { AppError, conflict, notFound } from '../../lib/errors.ts';
+import { conflict, invalid, notFound } from '../../lib/errors.ts';
 import { uniqueSlug } from '../../lib/slug.ts';
 import { isOpen, toJobCard } from './job.mapper.ts';
 import type { JobsRepository, ManagedJobRow } from './jobs.repository.ts';
@@ -34,7 +34,7 @@ export function createJobsService(repository: JobsRepository) {
   async function requireCareerPath(id: string) {
     if (!(await repository.careerPathExists(id))) {
       const message = 'Choose a career path from the list.';
-      throw new AppError(400, 'VALIDATION_ERROR', message, { careerPathId: message });
+      throw invalid('careerPathId', message);
     }
   }
 

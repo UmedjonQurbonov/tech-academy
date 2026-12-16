@@ -10,5 +10,7 @@ export const toSessionUser = (user: User & { profile: UserProfile | null }): Ses
   bio: user.profile?.bio ?? '',
   headline: user.profile?.headline ?? '',
   teacherBio: user.profile?.teacherBio ?? '',
+  isPublic: user.profile?.isPublic ?? false,
+  about: user.profile?.about ?? '',
   createdAt: user.createdAt.toISOString(),
 });

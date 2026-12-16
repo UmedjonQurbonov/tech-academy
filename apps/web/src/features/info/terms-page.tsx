@@ -29,6 +29,17 @@ The academy publishes jobs but is not the employer. It does not promise an answe
 
 Aira is a computer program that uses an AI model. Its answers can be wrong or out of date, and they are not medical, legal or financial advice. Check what matters before you act on it. The number of questions a day is limited.
 
+## Community and The Reading Room
+
+You are responsible for what you write, and it stays yours. You allow the academy to show it to other members.
+
+- Be kind. Insults, threats and harassment are not allowed.
+- Do not publish personal data, yours or anyone else's.
+- No advertising, no requests for money, nothing illegal or dangerous.
+- Do not copy long passages from books. Say it in your own words.
+
+Report what breaks these rules. A moderator can hide a text from everyone.
+
 ## What we ask of you
 
 - Do not try to open other people's accounts or data.

@@ -10,6 +10,7 @@ export const createBookmarksService = (repository: BookmarksRepository) => ({
     return {
       courses: bookmarks.flatMap(({ course }) => (course ? [toCourseCard(course)] : [])),
       jobs: bookmarks.flatMap(({ job }) => (job ? [toJobCard(job)] : [])),
+      books: bookmarks.flatMap(({ book }) => book ?? []),
     };
   },
 

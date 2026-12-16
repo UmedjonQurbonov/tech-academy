@@ -6,9 +6,10 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { Badge } from '../../components/ui/badge.tsx';
 import type { IconName } from '../../components/ui/icon.tsx';
 import { Icon } from '../../components/ui/icon.tsx';
+import type { UserRole } from '@wta/shared';
 import { formatEnum } from '../../lib/format.ts';
 import { useLogout, useSession } from '../auth/session.ts';
-import { usePendingApplications, useSubmissions } from './queries.ts';
+import { useOpenReports, usePendingApplications, useSubmissions } from './queries.ts';
 
 interface MenuItem {
   to: string;
@@ -21,12 +22,21 @@ const teacherMenu: MenuItem[] = [
   { to: '/admin/cohorts', label: 'Cohorts & Applications', icon: 'groups' },
   { to: '/admin/submissions', label: 'Student Work', icon: 'rate_review' },
 ];
+const moderatorMenu: MenuItem[] = [
+  { to: '/admin/community', label: 'Reports', icon: 'flag' },
+  { to: '/admin/books', label: 'Books', icon: 'local_library' },
+  { to: '/admin/book-lists', label: 'Reading Lists', icon: 'bookmark' },
+];
 const adminMenu: MenuItem[] = [
   { to: '/admin/users', label: 'Users & Students', icon: 'group' },
   ...teacherMenu,
   { to: '/admin/events', label: 'Events', icon: 'calendar_month' },
   { to: '/admin/jobs', label: 'Jobs & Applications', icon: 'work' },
+  ...moderatorMenu,
 ];
+
+type StaffRole = Exclude<UserRole, 'STUDENT'>;
+const menus = { TEACHER: teacherMenu, MODERATOR: moderatorMenu, ADMIN: adminMenu };
 
 /** The list behind the link, so that one request serves both. */
 const WAITING_WORK = 'status=SUBMITTED';
@@ -36,20 +46,23 @@ const item =
   'transition-colors hover:bg-ink-raised hover:text-white aria-[current=page]:bg-primary-deep ' +
   'aria-[current=page]:font-semibold aria-[current=page]:text-lilac-bright';
 
-function Sidebar({ name, role }: { name: string; role: 'ADMIN' | 'TEACHER' }) {
+function Sidebar({ name, role }: { name: string; role: StaffRole }) {
   const [open, setOpen] = useState(false);
   const logout = useLogout();
-  const applications = usePendingApplications().data?.count;
-  const work = useSubmissions(WAITING_WORK).data?.total;
+  const teaches = role !== 'MODERATOR';
+  const applications = usePendingApplications(teaches).data?.count;
+  const work = useSubmissions(WAITING_WORK, teaches).data?.total;
+  const reports = useOpenReports(role !== 'TEACHER').data?.total;
   const waiting: Record<string, number | undefined> = {
     '/admin/cohorts': applications,
     '/admin/submissions': work,
+    '/admin/community': reports,
   };
   return (
     <aside className="on-dark flex flex-col bg-ink p-4 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:p-6">
       <div className="flex items-center gap-3">
         <span className="font-serif text-h3 tracking-[-0.7px]">WIT.</span>
-        <Badge tone="onDark">{role === 'ADMIN' ? 'ADMIN' : 'TEACHER'}</Badge>
+        <Badge tone="onDark">{role}</Badge>
         <Link
           to="/"
           aria-label="Open the website"
@@ -75,7 +88,7 @@ function Sidebar({ name, role }: { name: string; role: 'ADMIN' | 'TEACHER' }) {
       >
         <nav aria-label="Management">
           <ul className="space-y-1">
-            {(role === 'ADMIN' ? adminMenu : teacherMenu).map(({ to, label, icon }) => (
+            {menus[role].map(({ to, label, icon }) => (
               <li key={to}>
                 <NavLink to={to} className={item}>
                   <Icon name={icon} className="size-4" />
@@ -123,7 +136,7 @@ function Sidebar({ name, role }: { name: string; role: 'ADMIN' | 'TEACHER' }) {
 export function ManageLayout() {
   const user = useSession().data?.user;
   const { pathname } = useLocation();
-  if (user?.role !== 'ADMIN' && user?.role !== 'TEACHER') return <SiteLayout />;
+  if (!user || user.role === 'STUDENT') return <SiteLayout />;
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
       {/* The key closes the menu on small screens after navigation. */}
@@ -137,4 +150,8 @@ export function ManageLayout() {
   );
 }
 
-export const ManageIndex = () => <Navigate to="/admin/courses" replace />;
+/** The first page of the menu that everyone in that role can open. */
+export function ManageIndex() {
+  const isModerator = useSession().data?.user?.role === 'MODERATOR';
+  return <Navigate to={isModerator ? '/admin/community' : '/admin/courses'} replace />;
+}

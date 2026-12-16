@@ -6,7 +6,7 @@ const DAY_MS = 86_400_000;
 const PAST_LIMIT = 50;
 const registrationCount = { _count: { select: { registrations: true } } } as const;
 
-const cardSelect = {
+export const eventCardSelect = {
   id: true,
   slug: true,
   title: true,
@@ -20,13 +20,15 @@ const cardSelect = {
   timeZone: true,
   capacity: true,
   isDemo: true,
+  book: { select: { slug: true, title: true, status: true } },
   ...registrationCount,
 } satisfies Prisma.EventSelect;
-export type EventCardRow = Prisma.EventGetPayload<{ select: typeof cardSelect }>;
+export type EventCardRow = Prisma.EventGetPayload<{ select: typeof eventCardSelect }>;
 
 const managedSelect = {
-  ...cardSelect,
+  ...eventCardSelect,
   description: true,
+  bookId: true,
   joinUrl: true,
 } satisfies Prisma.EventSelect;
 export type ManagedEventRow = Prisma.EventGetPayload<{ select: typeof managedSelect }>;
@@ -54,6 +56,9 @@ const createEventEditor = (tx: Prisma.TransactionClient, eventId: string) => ({
 export type EventEditor = ReturnType<typeof createEventEditor>;
 
 export const createEventsRepository = (db: Db) => ({
+  bookExists: async (id: string) =>
+    (await db.book.count({ where: { id, status: { not: 'DRAFT' } } })) > 0,
+
   listPublished({ type, place, when, page, pageSize }: EventListQuery, now: Date) {
     const where: Prisma.EventWhereInput = {
       status: 'PUBLISHED',
@@ -65,7 +70,7 @@ export const createEventsRepository = (db: Db) => ({
     return db.$transaction([
       db.event.findMany({
         where,
-        select: cardSelect,
+        select: eventCardSelect,
         orderBy: [{ startsAt: direction }, { id: direction }],
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -86,12 +91,12 @@ export const createEventsRepository = (db: Db) => ({
     return db.$transaction([
       db.event.findMany({
         where: { ...mine, endsAt: { gt: now } },
-        select: cardSelect,
+        select: eventCardSelect,
         orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
       }),
       db.event.findMany({
         where: { ...mine, endsAt: { lte: now } },
-        select: cardSelect,
+        select: eventCardSelect,
         orderBy: [{ startsAt: 'desc' }, { id: 'desc' }],
         take: PAST_LIMIT,
       }),

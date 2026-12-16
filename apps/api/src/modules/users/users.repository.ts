@@ -1,4 +1,5 @@
 import type {
+  CommunityProfileInput,
   TeacherProfileInput,
   UpdateProfileInput,
   UpdateUserAccessInput,
@@ -24,7 +25,7 @@ export const createUsersRepository = (db: Db) => ({
       include: { profile: true },
     }),
 
-  updateTeacherProfile: (userId: string, data: TeacherProfileInput) =>
+  updatePublicProfile: (userId: string, data: TeacherProfileInput | CommunityProfileInput) =>
     db.user.update({
       where: { id: userId },
       data: { profile: { update: data } },

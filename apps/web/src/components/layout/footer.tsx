@@ -15,6 +15,8 @@ const groups = [
   {
     title: text.footer.community,
     links: [
+      ['/reading-room', text.books.name],
+      ['/community', text.footer.community],
       ['/events', text.footer.events],
       ['/career-center', text.footer.careerCenter],
       ['/about', text.footer.about],

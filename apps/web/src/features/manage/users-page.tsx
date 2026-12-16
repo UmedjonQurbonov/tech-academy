@@ -47,7 +47,7 @@ function AccessDialog({ user, onClose }: { user: AdminUserListItem; onClose: () 
         {errors.root?.message && <Alert tone="error">{errors.root.message}</Alert>}
         <SelectField
           label="Role"
-          hint="Teachers manage their own courses. Administrators manage everything."
+          hint="Teachers manage their own courses. Moderators look after the community and the library. Administrators manage everything."
           options={toOptions(USER_ROLES)}
           {...form.register('role')}
         />

@@ -1,9 +1,10 @@
 /**
  * Fills reference data. Safe to repeat: existing rows are updated, nothing is deleted.
- *   npm run db:seed              career paths
+ *   npm run db:seed              career paths, and the first books if the library is empty
  *   npm run db:seed -- --demo    also sample courses, cohorts, events and jobs, labelled as demo (never in production)
  */
 import { fromWallTime } from '@wta/shared';
+import { bookLists, books, firstPick } from '../prisma/seed/books.ts';
 import { careerPaths } from '../prisma/seed/career-paths.ts';
 import { demoCohorts } from '../prisma/seed/demo-cohorts.ts';
 import { demoCourses } from '../prisma/seed/demo-courses.ts';
@@ -84,7 +85,8 @@ export async function seedDemoCohorts(db: Db) {
 }
 
 export async function seedDemoEvents(db: Db) {
-  for (const { inDays, time, minutes, ...event } of demoEvents) {
+  for (const { inDays, time, minutes, ...sample } of demoEvents) {
+    const { book, ...event } = { book: undefined, ...sample };
     const existing = await db.event.findUnique({ where: { slug: event.slug } });
     // Leave it alone while it is ahead, and plan it anew once it is over.
     if (existing && existing.endsAt > new Date()) continue;
@@ -93,8 +95,31 @@ export async function seedDemoEvents(db: Db) {
     if (!startsAt) throw new Error(`Demo event ${event.slug} has no valid start.`);
     const times = { startsAt, endsAt: new Date(startsAt.getTime() + minutes * 60_000) };
     if (existing) await db.event.update({ where: { id: existing.id }, data: times });
-    else await db.event.create({ data: { ...event, ...times, isDemo: true, status: 'PUBLISHED' } });
+    else {
+      const found = book && (await db.book.findUnique({ where: { slug: book } }));
+      const bookId = found ? found.id : null;
+      await db.event.create({
+        data: { ...event, ...times, bookId, isDemo: true, status: 'PUBLISHED' },
+      });
+    }
   }
+}
+
+/** Only into an empty library, so that the changes of moderators are never undone. */
+export async function seedBooks(db: Db) {
+  if ((await db.book.count()) > 0) return;
+  const ids = new Map<string, string>();
+  for (const book of books) {
+    const { id } = await db.book.create({ data: { ...book, status: 'PUBLISHED' } });
+    ids.set(book.slug, id);
+  }
+  const idOf = (slug: string) => ids.get(slug) ?? '';
+  for (const { books: slugs, ...list } of bookLists) {
+    const items = slugs.map((slug, position) => ({ bookId: idOf(slug), position }));
+    await db.bookList.create({ data: { ...list, items: { create: items } } });
+  }
+  const month = new Date(`${new Date().toISOString().slice(0, 7)}-01`);
+  await db.bookPick.create({ data: { month, bookId: idOf(firstPick) } });
 }
 
 export async function seedDemoJobs(db: Db) {
@@ -122,13 +147,16 @@ async function main() {
   const db = createPrisma(process.env.DATABASE_URL);
   try {
     await seedCareerPaths(db);
+    await seedBooks(db);
     if (demo) {
       await seedDemoCourses(db);
       await seedDemoCohorts(db);
       await seedDemoEvents(db);
       await seedDemoJobs(db);
     }
-    console.log(demo ? 'Career paths and demo data are ready.' : 'Career paths are ready.');
+    console.log(
+      demo ? 'Career paths, books and demo data are ready.' : 'Career paths and books are ready.',
+    );
   } finally {
     await db.$disconnect();
   }

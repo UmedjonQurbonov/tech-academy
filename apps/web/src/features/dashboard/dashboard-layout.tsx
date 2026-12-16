@@ -6,6 +6,7 @@ const links = [
   { to: '/dashboard/courses', label: 'Courses' },
   { to: '/dashboard/events', label: 'Events' },
   { to: '/dashboard/career', label: 'Applications' },
+  { to: '/dashboard/community', label: 'Community' },
   { to: '/dashboard/bookmarks', label: 'Saved' },
   { to: '/dashboard/assessment', label: 'Strengths' },
   { to: '/dashboard/profile', label: 'Profile' },

@@ -1,3 +1,6 @@
+import { enBooks } from './en-books.ts';
+import { enCommunity } from './en-community.ts';
+
 /** A line break in a title applies on wide screens only. */
 export const en = {
   nav: {
@@ -10,7 +13,8 @@ export const en = {
     courses: 'Programs',
     discover: 'Discover Yourself',
     mentor: 'AI Mentor',
-    events: 'Events',
+    books: 'Book Club',
+    community: 'Community',
     career: 'Career',
     dashboard: 'Dashboard',
     manage: 'Manage',
@@ -116,6 +120,28 @@ export const en = {
       title: 'Live workshops & open salons.',
       all: 'See all events',
     },
+    readingRoom: {
+      eyebrow: 'The Reading Room • Literary community',
+      title: 'Beyond technology,\nthere is a world of ideas.',
+      body: 'Great technologists are broad thinkers. Join The Reading Room to explore psychology, philosophy, fiction, science, and design literature with thoughtful peers.',
+    },
+    community: {
+      body: 'Learning accelerates when you are surrounded by peers who share your ambition. Ask questions, show your projects, attend live workshops, and find people to build with.',
+      tiles: [
+        {
+          to: '/community',
+          icon: 'forum' as const,
+          title: 'Student Community',
+          body: 'Boards for questions, projects and careers',
+        },
+        {
+          to: '/events',
+          icon: 'calendar_month' as const,
+          title: 'Workshops & Events',
+          body: 'Meet others online and in person',
+        },
+      ],
+    },
     faq: {
       eyebrow: 'Questions',
       title: 'Frequently asked\nquestions.',
@@ -131,6 +157,11 @@ export const en = {
           question: 'Is the career assessment a psychological test?',
           answer:
             'No. It is a guide for exploring careers, based on what you choose in everyday situations. It does not measure intelligence or diagnose anything, and no result closes a door.',
+        },
+        {
+          question: 'Can I join The Reading Room without enrolling in a coding course?',
+          answer:
+            'Yes. The book club is open to everyone with an account, and an account is free. You do not need to take any course.',
         },
         {
           question: 'Which languages are supported on the platform?',
@@ -473,4 +504,6 @@ export const en = {
     view: 'View event',
     online: 'Online',
   },
+  books: enBooks,
+  community: enCommunity,
 };

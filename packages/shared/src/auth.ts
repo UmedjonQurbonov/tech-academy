@@ -50,6 +50,9 @@ export interface SessionUser {
   bio: string;
   headline: string;
   teacherBio: string;
+  /** The community page. */
+  isPublic: boolean;
+  about: string;
   createdAt: string;
 }
 

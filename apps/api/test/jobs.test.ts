@@ -186,8 +186,8 @@ it('keeps bookmarks per person', async () => {
     courses: [{ id: course.id }],
     jobs: [{ id: job.id, isOpen: true }],
   });
-  expect((await admin.agent.get(BOOKMARKS)).body).toEqual({ courses: [], jobs: [] });
+  expect((await admin.agent.get(BOOKMARKS)).body).toEqual({ courses: [], jobs: [], books: [] });
   await agent.delete(`${BOOKMARKS}/jobs/${job.id}`).expect(204);
   await t.db.course.update({ where: { id: course.id }, data: { status: 'ARCHIVED' } });
-  expect((await agent.get(BOOKMARKS)).body).toEqual({ courses: [], jobs: [] });
+  expect((await agent.get(BOOKMARKS)).body).toEqual({ courses: [], jobs: [], books: [] });
 });

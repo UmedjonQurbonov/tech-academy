@@ -40,6 +40,16 @@ export const PUBLIC_PAGES = {
     description:
       'Ask about careers in technology, plan your studies and get ideas explained in plain words by the AI mentor of the academy.',
   },
+  '/reading-room': {
+    title: 'The Reading Room',
+    description:
+      'The book club of Women in Tech Academy: a book each month, reading lists and discussions beyond technology.',
+  },
+  '/community': {
+    title: 'Community',
+    description:
+      'Boards where members of Women in Tech Academy ask for help, share projects and talk about work and study.',
+  },
   '/events': {
     title: 'Events',
     description:

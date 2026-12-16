@@ -1,5 +1,6 @@
 import type { SessionResponse } from '@wta/shared';
 import {
+  communityProfileSchema,
   teacherProfileSchema,
   updateProfileSchema,
   updateUserAccessSchema,
@@ -23,7 +24,14 @@ export function createMeRoutes(users: UsersService): Router {
 
   router.patch('/teacher-profile', requireRole('TEACHER', 'ADMIN'), async (req, res) => {
     const input = teacherProfileSchema.parse(req.body);
-    const user = await users.updateTeacherProfile(currentUser(res).id, input);
+    const user = await users.updatePublicProfile(currentUser(res).id, input);
+    const body: SessionResponse = { user };
+    res.json(body);
+  });
+
+  router.patch('/community-profile', async (req, res) => {
+    const input = communityProfileSchema.parse(req.body);
+    const user = await users.updatePublicProfile(currentUser(res).id, input);
     const body: SessionResponse = { user };
     res.json(body);
   });

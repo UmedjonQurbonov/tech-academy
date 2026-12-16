@@ -10,7 +10,7 @@ import type {
   Paginated,
 } from '@wta/shared';
 import { formatMoment } from '@wta/shared';
-import { conflict, notFound } from '../../lib/errors.ts';
+import { conflict, invalid, notFound } from '../../lib/errors.ts';
 import type { SendLater } from '../../lib/mail-sender.ts';
 import { uniqueSlug } from '../../lib/slug.ts';
 import type {
@@ -20,14 +20,29 @@ import type {
   ManagedEventRow,
 } from './events.repository.ts';
 
-const toCard = ({ _count, capacity, startsAt, endsAt, ...event }: EventCardRow): EventCard => ({
+export const toEventCard = ({
+  _count,
+  capacity,
+  startsAt,
+  endsAt,
+  book,
+  ...event
+}: EventCardRow): EventCard => ({
   ...event,
+  // Only a published book has a page to open.
+  book: book?.status === 'PUBLISHED' ? { slug: book.slug, title: book.title } : null,
   startsAt: startsAt.toISOString(),
   endsAt: endsAt.toISOString(),
   seatsLeft: capacity === null ? null : Math.max(0, capacity - _count.registrations),
 });
 
-const toManaged = ({ _count, startsAt, endsAt, ...event }: ManagedEventRow): ManagedEvent => ({
+const toManaged = ({
+  _count,
+  startsAt,
+  endsAt,
+  book: _,
+  ...event
+}: ManagedEventRow): ManagedEvent => ({
   ...event,
   startsAt: startsAt.toISOString(),
   endsAt: endsAt.toISOString(),
@@ -62,19 +77,25 @@ export function createEventsService({ repository, sendLater, webOrigin }: Events
       return emails.map((to) => ({ to, subject, text }));
     });
 
+  const checkBook = async ({ bookId }: EventInput) => {
+    if (bookId !== null && !(await repository.bookExists(bookId))) {
+      throw invalid('bookId', 'Choose a published book.');
+    }
+  };
+
   return {
     async list(query: EventListQuery): Promise<Paginated<EventCard>> {
       const [events, total] = await repository.listPublished(query, new Date());
-      return { items: events.map(toCard), page: query.page, pageSize: query.pageSize, total };
+      return { items: events.map(toEventCard), page: query.page, pageSize: query.pageSize, total };
     },
 
     async getPublic(slug: string, userId: string | undefined): Promise<EventDetail> {
       const event = await repository.findPublic(slug);
       if (!event) throw notFound('Event');
-      const { description, joinUrl, ...card } = event;
+      const { description, joinUrl, bookId: _, ...card } = event;
       const registered = userId !== undefined && (await repository.isRegistered(event.id, userId));
       return {
-        ...toCard(card),
+        ...toEventCard(card),
         description,
         registered,
         joinUrl: registered && event.status === 'PUBLISHED' ? joinUrl : '',
@@ -83,7 +104,7 @@ export function createEventsService({ repository, sendLater, webOrigin }: Events
 
     async listMine(userId: string): Promise<MyEvents> {
       const [upcoming, past] = await repository.listMine(userId, new Date());
-      return { upcoming: upcoming.map(toCard), past: past.map(toCard) };
+      return { upcoming: upcoming.map(toEventCard), past: past.map(toEventCard) };
     },
 
     register: (userId: string, eventId: string): Promise<void> =>
@@ -122,11 +143,13 @@ export function createEventsService({ repository, sendLater, webOrigin }: Events
     },
 
     async create(input: EventInput): Promise<ManagedEvent> {
+      await checkBook(input);
       const slug = await uniqueSlug(input.title, 'event', repository.slugExists);
       return toManaged(await repository.create(input, slug));
     },
 
     async update(eventId: string, input: EventInput): Promise<ManagedEvent> {
+      await checkBook(input);
       const now = new Date();
       const { before, after } = await edit(eventId, async (editor, event) => {
         if (event.status === 'CANCELLED') throw conflict('A cancelled event cannot be changed.');

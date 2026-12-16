@@ -25,6 +25,7 @@ const input = (change: Partial<EventInput> = {}): EventInput => ({
   endsAt: fromNow(50),
   timeZone: 'Asia/Dushanbe',
   capacity: null,
+  bookId: null,
   ...change,
 });
 

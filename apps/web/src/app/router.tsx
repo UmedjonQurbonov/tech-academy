@@ -49,6 +49,39 @@ export const router = createBrowserRouter([
           page('paths/:slug', () => import('../features/paths/path-page.tsx'), 'PathPage'),
           page('courses', () => import('../features/courses/catalog-page.tsx'), 'CatalogPage'),
           page('courses/:slug', () => import('../features/courses/course-page.tsx'), 'CoursePage'),
+          page(
+            'reading-room',
+            () => import('../features/books/reading-room-page.tsx'),
+            'ReadingRoomPage',
+          ),
+          page('reading-room/:slug', () => import('../features/books/book-page.tsx'), 'BookPage'),
+          page(
+            'community',
+            () => import('../features/community/community-page.tsx'),
+            'CommunityPage',
+          ),
+          {
+            path: 'community',
+            element: <RequireAuth />,
+            children: [
+              page('new', () => import('../features/community/post-form-page.tsx'), 'NewPostPage'),
+              page(
+                'posts/:postId',
+                () => import('../features/community/post-page.tsx'),
+                'PostPage',
+              ),
+              page(
+                'posts/:postId/edit',
+                () => import('../features/community/post-form-page.tsx'),
+                'EditPostPage',
+              ),
+              page(
+                'members/:memberId',
+                () => import('../features/community/member-page.tsx'),
+                'MemberPage',
+              ),
+            ],
+          },
           page('events', () => import('../features/events/events-page.tsx'), 'EventsPage'),
           page('events/:slug', () => import('../features/events/event-page.tsx'), 'EventPage'),
           page(
@@ -129,6 +162,11 @@ export const router = createBrowserRouter([
                     'ApplicationsPage',
                   ),
                   page(
+                    'community',
+                    () => import('../features/community/my-community-page.tsx'),
+                    'MyCommunityPage',
+                  ),
+                  page(
                     'bookmarks',
                     () => import('../features/bookmarks/bookmarks-page.tsx'),
                     'BookmarksPage',
@@ -172,9 +210,38 @@ export const router = createBrowserRouter([
         }),
         children: [
           {
-            element: <RequireAuth roles={['TEACHER', 'ADMIN']} />,
+            element: <RequireAuth roles={['TEACHER', 'MODERATOR', 'ADMIN']} />,
             children: [
               page('', () => import('../features/manage/manage-layout.tsx'), 'ManageIndex'),
+            ],
+          },
+          {
+            element: <RequireAuth roles={['MODERATOR', 'ADMIN']} />,
+            children: [
+              page('community', () => import('../features/manage/reports-page.tsx'), 'ReportsPage'),
+              page('books', () => import('../features/manage/books-page.tsx'), 'BooksPage'),
+              page('books/new', () => import('../features/manage/book-page.tsx'), 'NewBookPage'),
+              page('books/:bookId', () => import('../features/manage/book-page.tsx'), 'BookPage'),
+              page(
+                'book-lists',
+                () => import('../features/manage/book-lists-page.tsx'),
+                'BookListsPage',
+              ),
+              page(
+                'book-lists/new',
+                () => import('../features/manage/book-list-page.tsx'),
+                'NewBookListPage',
+              ),
+              page(
+                'book-lists/:listId',
+                () => import('../features/manage/book-list-page.tsx'),
+                'BookListPage',
+              ),
+            ],
+          },
+          {
+            element: <RequireAuth roles={['TEACHER', 'ADMIN']} />,
+            children: [
               page('courses', () => import('../features/manage/courses-page.tsx'), 'CoursesPage'),
               page(
                 'courses/new',

@@ -18,6 +18,7 @@ const tones = {
 } as const;
 
 type Status =
+  /** Books have the same ones. */
   | CourseStatus
   | EventStatus
   | JobStatus

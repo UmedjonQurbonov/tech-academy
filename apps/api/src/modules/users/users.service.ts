@@ -1,5 +1,6 @@
 import type {
   AdminUserListItem,
+  CommunityProfileInput,
   Paginated,
   SessionUser,
   TeacherProfileInput,
@@ -24,8 +25,12 @@ export const createUsersService = (repository: UsersRepository) => ({
     return toSessionUser(await repository.updateProfile(userId, input));
   },
 
-  async updateTeacherProfile(userId: string, input: TeacherProfileInput): Promise<SessionUser> {
-    return toSessionUser(await repository.updateTeacherProfile(userId, input));
+  /** The part of the profile that others can read. */
+  async updatePublicProfile(
+    userId: string,
+    input: TeacherProfileInput | CommunityProfileInput,
+  ): Promise<SessionUser> {
+    return toSessionUser(await repository.updatePublicProfile(userId, input));
   },
 
   async listUsers(query: UserListQuery): Promise<Paginated<AdminUserListItem>> {

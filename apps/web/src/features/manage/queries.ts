@@ -1,8 +1,15 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  BookCollectionInput,
+  BookInput,
+  BookPick,
+  BookPickInput,
   EventInput,
   JobInput,
+  ManagedBook,
+  ManagedBookListItem,
   ManagedCohort,
+  ManagedCollection,
   ManagedCourse,
   ManagedCoursePage,
   ManagedEvent,
@@ -12,6 +19,8 @@ import type {
   ManagedLesson,
   NewCohortInput,
   Paginated,
+  Report,
+  ReportDecisionInput,
   ReceivedSubmission,
   ReceivedSubmissionListItem,
   ReviewInput,
@@ -83,12 +92,15 @@ export type ItemChange = Pick<CourseChange, 'isPending' | 'error' | 'reset'> & {
 interface ManagedItems {
   cohorts: { item: ManagedCohort; row: ManagedCohort; input: NewCohortInput };
   events: { item: ManagedEvent; row: ManagedEventListItem; input: EventInput };
+  books: { item: ManagedBook; row: ManagedBookListItem; input: BookInput };
+  'book-lists': { item: ManagedCollection; row: ManagedCollection; input: BookCollectionInput };
   jobs: { item: ManagedJob; row: ManagedJobListItem; input: JobInput };
 }
 type ItemKind = keyof ManagedItems;
 
-export const useManagedItems = <K extends ItemKind>(kind: K, query: string) =>
+export const useManagedItems = <K extends ItemKind>(kind: K, query: string, enabled = true) =>
   useQuery({
+    enabled,
     queryKey: ['manage', kind, 'list', query],
     queryFn: () => api<Paginated<ManagedItems[K]['row']>>(`/admin/${kind}?${query}`),
     placeholderData: keepPreviousData,
@@ -121,20 +133,24 @@ export const useManagedItemChange = <K extends ItemKind>(kind: K, id: string) =>
       ['manage', kind, 'applications'],
       ['manage', kind, 'pending'],
       [kind],
+      // Reading lists stand among the books.
+      ['books'],
       // Their cards show the next cohort.
       ['courses'],
       ['bookmarks'],
     ],
   );
 
-export const usePendingApplications = () =>
+export const usePendingApplications = (enabled = true) =>
   useQuery({
+    enabled,
     queryKey: ['manage', 'cohorts', 'pending'],
     queryFn: () => api<{ count: number }>('/admin/cohorts/pending'),
   });
 
-export const useSubmissions = (query: string) =>
+export const useSubmissions = (query: string, enabled = true) =>
   useQuery({
+    enabled,
     queryKey: ['manage', 'submissions', 'list', query],
     queryFn: () => api<Paginated<ReceivedSubmissionListItem>>(`/admin/submissions?${query}`),
     placeholderData: keepPreviousData,
@@ -154,6 +170,50 @@ export function useReview(id: string) {
     onSuccess: (submission) => {
       queryClient.setQueryData(['manage', 'submissions', 'item', id], submission);
       void queryClient.invalidateQueries({ queryKey: ['manage', 'submissions', 'list'] });
+    },
+  });
+}
+
+const PICKS = ['manage', 'books', 'picks'];
+
+export const useBookPicks = () =>
+  useQuery({ queryKey: PICKS, queryFn: () => api<BookPick[]>('/admin/books/picks') });
+
+/** Sets the Book of the Month, or clears the month when there is no book. */
+export function useBookPickChange() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ month, bookId }: Pick<BookPickInput, 'month'> & { bookId?: string }) =>
+      bookId
+        ? api('/admin/books/picks', { method: 'PUT', body: { month, bookId } })
+        : api(`/admin/books/picks/${month}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['books'] });
+      return queryClient.invalidateQueries({ queryKey: PICKS });
+    },
+  });
+}
+
+export const useReports = (query: string, enabled = true) =>
+  useQuery({
+    queryKey: ['manage', 'reports', query],
+    queryFn: () => api<Paginated<Report>>(`/admin/reports?${query}`),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+/** The first page of the queue, so that one request serves the menu and the page. */
+export const useOpenReports = (enabled: boolean) => useReports('', enabled);
+
+export function useReportChange(reportId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (decision: ReportDecisionInput | 'restore') =>
+      decision === 'restore'
+        ? api(`/admin/reports/${reportId}/restore`, { method: 'POST' })
+        : api(`/admin/reports/${reportId}/decision`, { method: 'POST', body: decision }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['community'] });
+      return queryClient.invalidateQueries({ queryKey: ['manage', 'reports'] });
     },
   });
 }

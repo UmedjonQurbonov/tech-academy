@@ -50,6 +50,8 @@ export const eventInputSchema = z
       .min(1, 'Enter at least 1.')
       .max(100_000, 'Enter at most 100,000.')
       .nullable(),
+    /** For events of The Reading Room. */
+    bookId: z.uuid('Choose a book.').nullable(),
   })
   .refine((event) => event.isOnline || event.place !== '', {
     message: 'Say where the event takes place.',
@@ -82,6 +84,8 @@ export interface EventCard {
   timeZone: string;
   /** null when the number of seats is not limited. */
   seatsLeft: number | null;
+  /** The book under discussion. */
+  book: { slug: string; title: string } | null;
   isDemo: boolean;
 }
 

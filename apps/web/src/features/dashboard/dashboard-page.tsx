@@ -12,6 +12,8 @@ import { formatDate, formatEnum } from '../../lib/format.ts';
 import { PathsSummary } from '../assessment/paths-summary.tsx';
 import { useSession } from '../auth/session.ts';
 import { useBookmarks } from '../bookmarks/queries.ts';
+import { useMyReading } from '../books/queries.ts';
+import { ReadingList } from '../books/reading-list.tsx';
 import { MyCohorts } from '../cohorts/my-cohorts.tsx';
 import { EventList } from '../events/event-list.tsx';
 import { useMyEvents } from '../events/queries.ts';
@@ -39,9 +41,10 @@ function ComingUp() {
 
 function SavedItems() {
   const { data } = useBookmarks();
-  if (!data || data.courses.length + data.jobs.length === 0) return null;
+  if (!data || data.courses.length + data.jobs.length + data.books.length === 0) return null;
   const items = [
     ...data.courses.map(({ slug, title }) => ({ to: `/courses/${slug}`, title })),
+    ...data.books.map(({ slug, title }) => ({ to: `/reading-room/${slug}`, title })),
     ...data.jobs.map(({ slug, title }) => ({ to: `/career-center/jobs/${slug}`, title })),
   ];
   return (
@@ -60,6 +63,23 @@ function SavedItems() {
         See everything saved
       </ButtonLink>
     </Card>
+  );
+}
+
+/** Books the student is reading now. Finished ones stay on their own pages. */
+function Reading() {
+  const open = (useMyReading().data ?? []).filter(({ finishedAt }) => !finishedAt);
+  if (open.length === 0) return null;
+  return (
+    <section>
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-h4">{text.books.yourReading}</h2>
+        <ActionLink to="/reading-room">{text.books.name}</ActionLink>
+      </div>
+      <Card>
+        <ReadingList items={open.slice(0, SHOWN)} />
+      </Card>
+    </section>
   );
 }
 
@@ -101,7 +121,7 @@ function Welcome({ user }: { user: SessionUser }) {
   const facts = [
     [courses && progress.filter((value) => value < 1).length, 'Active Courses'],
     [courses && `${Math.round(average * 100)}%`, 'Avg. Progress'],
-    [saved && saved.courses.length + saved.jobs.length, 'Saved Items'],
+    [saved && saved.courses.length + saved.jobs.length + saved.books.length, 'Saved Items'],
     [events?.upcoming.length, 'Upcoming Events'],
   ] as const;
   return (
@@ -159,6 +179,7 @@ export function DashboardPage() {
             </QueryView>
           </section>
           <MyCohorts />
+          <Reading />
           <ComingUp />
         </div>
         <div className="space-y-6">

@@ -19,3 +19,10 @@ export function showServerErrors<T extends FieldValues, Output = T>(
     form.setError('root', { message });
   }
 }
+
+/** The message about a list that is edited as one text: about the list or about its first bad item. */
+export function listError(error: unknown): string | undefined {
+  const errors = Array.isArray(error) ? (error as unknown[]) : [error];
+  const first = errors.find(Boolean) as { message?: string } | undefined;
+  return first?.message;
+}

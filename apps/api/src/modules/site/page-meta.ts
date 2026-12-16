@@ -1,6 +1,7 @@
 import type { PageInfo } from '@wta/shared';
 import { pageTitle, PUBLIC_PAGES, SITE_NAME } from '@wta/shared';
 import { AppError } from '../../lib/errors.ts';
+import type { BooksService } from '../books/books.service.ts';
 import type { CareerPathsService } from '../career-paths/career-paths.service.ts';
 import type { CoursesService } from '../courses/courses.service.ts';
 import type { EventsService } from '../events/events.service.ts';
@@ -11,6 +12,7 @@ export interface PageSources {
   careerPaths: CareerPathsService;
   events: EventsService;
   jobs: JobsService;
+  books: BooksService;
 }
 
 export interface ResolvedPage {
@@ -42,16 +44,17 @@ export async function resolvePage(path: string, sources: PageSources): Promise<R
   const clean = path.length > 1 ? path.replace(/\/+$/, '') : path;
   if (isPublicPage(clean)) return { status: 200, info: PUBLIC_PAGES[clean] };
   if (
-    /^\/((dashboard|admin)(\/|$)|mentor\/[0-9a-f-]+$|discover\/(questions|result|example)$)/.test(
+    /^\/((dashboard|admin)(\/|$)|mentor\/[0-9a-f-]+$|community\/(new|posts|members)(\/|$)|discover\/(questions|result|example)$)/.test(
       clean,
     )
   )
     return { status: 200 };
-  const { courses, careerPaths, events, jobs } = sources;
+  const { courses, careerPaths, events, jobs, books } = sources;
   const sections = new Map<string | undefined, (slug: string) => Promise<PageContent>>([
     ['courses', (slug) => courses.getPublished(slug, undefined)],
     ['paths', (slug) => careerPaths.get(slug)],
     ['events', (slug) => events.getPublic(slug, undefined)],
+    ['reading-room', (slug) => books.getPublished(slug, undefined)],
     ['career-center/jobs', (slug) => jobs.getPublic(slug, undefined)],
   ]);
   const [, section, slug] = /^\/(.+)\/([a-z0-9-]+)$/.exec(clean) ?? [];

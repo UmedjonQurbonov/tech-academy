@@ -7,7 +7,7 @@ import type {
   ManagedLesson,
   SessionUser,
 } from '@wta/shared';
-import { AppError, conflict, notFound } from '../../lib/errors.ts';
+import { conflict, invalid, notFound } from '../../lib/errors.ts';
 import { uniqueSlug } from '../../lib/slug.ts';
 import { canManage, managedTeacherId } from './course-access.ts';
 import { readMaterials } from './materials.ts';
@@ -39,7 +39,7 @@ export function createManageService(repository: ManageRepository) {
   async function requireCareerPath(id: string) {
     if (!(await repository.careerPathExists(id))) {
       const message = 'Choose a career path from the list.';
-      throw new AppError(400, 'VALIDATION_ERROR', message, { careerPathId: message });
+      throw invalid('careerPathId', message);
     }
   }
 
