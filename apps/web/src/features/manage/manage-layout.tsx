@@ -139,7 +139,8 @@ export function ManageLayout() {
   const { pathname } = useLocation();
   if (!user || user.role === 'STUDENT') return <SiteLayout />;
   return (
-    <div className="flex min-h-dvh flex-col lg:flex-row">
+    // English whatever language the site is in, see `inEnglish`.
+    <div lang="en" className="flex min-h-dvh flex-col lg:flex-row">
       {/* The key closes the menu on small screens after navigation. */}
       <Sidebar key={pathname} name={user.displayName} role={user.role} />
       <main {...mainProps} className="min-w-0 flex-1 px-4 py-8 outline-none sm:px-6 lg:px-8">

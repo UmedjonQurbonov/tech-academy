@@ -21,7 +21,7 @@ function Cohort({ cohort }: { cohort: MyCohort }) {
         ) : (
           <Badge tone={tones[status]}>{t.status[status]}</Badge>
         )}
-        {course.isDemo && <Badge tone="dark">Demo</Badge>}
+        {course.isDemo && <Badge tone="dark">{text.common.demo}</Badge>}
       </p>
       <h3 className="mt-4 text-h5">{course.title}</h3>
       <p className="mt-1 mb-5 text-sm text-muted">

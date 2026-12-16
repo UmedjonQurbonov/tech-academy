@@ -1,4 +1,4 @@
-export const enBooks = {
+export const books = {
   categories: {
     PSYCHOLOGY: 'Psychology',
     FICTION: 'Fiction',
@@ -34,8 +34,6 @@ export const enBooks = {
     all: 'All',
     categories: 'Category',
     showing: 'Showing',
-    one: 'title',
-    many: 'titles',
     read: 'Read & Discuss',
     empty: 'No books here yet',
     emptyBody: 'Choose another category.',
@@ -44,8 +42,6 @@ export const enBooks = {
   lists: {
     eyebrow: 'Reading lists',
     title: 'Books that belong together.',
-    one: 'book',
-    many: 'books',
     list: 'Reading list',
     related: 'Related reading lists',
   },
@@ -74,8 +70,7 @@ export const enBooks = {
     signIn: 'Sign in to mark your chapters',
     topics: 'Questions to talk about',
     discussion: 'Reader Reflections & Discussion',
-    one: 'Note',
-    many: 'Notes',
+    note: 'Note',
     share: 'Share a reflection or question',
     shareHint: 'Other members will see your name and this text. Please do not copy long passages.',
     about_: 'What it is about',

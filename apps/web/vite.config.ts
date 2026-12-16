@@ -4,6 +4,8 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Vite allows one dev server per cache, so the E2E server has its own.
+  cacheDir: process.env.WEB_CACHE_DIR ?? 'node_modules/.vite',
   server: {
     port: Number(process.env.WEB_PORT ?? 5173),
     strictPort: true,

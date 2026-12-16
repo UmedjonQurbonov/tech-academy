@@ -10,6 +10,7 @@ import type {
 import { endOfWeek } from '@wta/shared';
 import { conflict, notFound } from '../../lib/errors.ts';
 import type { SendLater } from '../../lib/mail-sender.ts';
+import { mailTexts } from '../../mails/index.ts';
 import type { CohortsService } from '../cohorts/cohorts.service.ts';
 import { canManage, managedTeacherId } from '../courses/course-access.ts';
 import type { Notify } from '../notifications/notifications.service.ts';
@@ -96,19 +97,10 @@ export function createSubmissionsService(deps: SubmissionsServiceDeps) {
         subject: reviewed.lesson.title,
         link,
       });
-      sendLater({ submissionId: id }, () => [
-        {
-          to: reviewed.enrollment.user.email,
-          subject: `${accepted ? 'Accepted' : 'An answer to your work'}: ${reviewed.lesson.title}`,
-          text: [
-            accepted
-              ? `Your work for "${reviewed.lesson.title}" in "${courseOf(reviewed).title}" is accepted.`
-              : `Your teacher has read your work for "${reviewed.lesson.title}" in "${courseOf(reviewed).title}" and suggests some changes.`,
-            'Read the answer next to the task:',
-            `${webOrigin}${link}`,
-          ].join('\n\n'),
-        },
-      ]);
+      const { email, language } = reviewed.enrollment.user;
+      const work = { lesson: reviewed.lesson.title, course: courseOf(reviewed).title };
+      const write = mailTexts[language][accepted ? 'workAccepted' : 'workReturned'];
+      sendLater({ submissionId: id }, () => [{ to: email, ...write(work, `${webOrigin}${link}`) }]);
       return toReceived(reviewed);
     },
   };

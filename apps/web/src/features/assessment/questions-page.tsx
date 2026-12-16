@@ -13,7 +13,7 @@ import { Badge } from '../../components/ui/badge.tsx';
 import { Button } from '../../components/ui/button.tsx';
 import { Icon } from '../../components/ui/icon.tsx';
 import { TextLink } from '../../components/ui/text-link.tsx';
-import { text } from '../../i18n/index.ts';
+import { text, translate } from '../../i18n/index.ts';
 import { useSession } from '../auth/session.ts';
 import { readGuestAnswers, writeGuestAnswers } from './guest-answers.ts';
 import {
@@ -23,6 +23,7 @@ import {
   useQuestions,
   useSaveAnswer,
 } from './queries.ts';
+import { publicPage } from '../../i18n/pages.ts';
 
 interface FlowProps {
   questions: AssessmentQuestion[];
@@ -36,6 +37,7 @@ interface FlowProps {
 }
 
 const t = text.discover;
+const a = text.assessment;
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
 function Flow({ questions, initialAnswers, onAnswer, onFinish, exit, exitSlot }: FlowProps) {
@@ -81,7 +83,7 @@ function Flow({ questions, initialAnswers, onAnswer, onFinish, exit, exitSlot }:
       }
       await then();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Something went wrong. Try again.');
+      setError(failure instanceof Error ? failure.message : text.common.wrong);
     } finally {
       setPending(false);
     }
@@ -94,7 +96,7 @@ function Flow({ questions, initialAnswers, onAnswer, onFinish, exit, exitSlot }:
 
   function submit() {
     if (!chosen) {
-      setError('Choose the answer that is closest to you.');
+      setError(a.choose);
       return;
     }
     void leave(() => (isLast ? onFinish() : goTo(index + 1)));
@@ -116,19 +118,20 @@ function Flow({ questions, initialAnswers, onAnswer, onFinish, exit, exitSlot }:
         )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Badge>
-          {t.module} {sectionIndex + 1} of {ASSESSMENT_SECTIONS.length} • {t.modules[section].title}
+          {t.module} {a.sectionOf(sectionIndex + 1, ASSESSMENT_SECTIONS.length)} •{' '}
+          {t.modules[section].title}
         </Badge>
         <span className="mono text-muted">
-          Question {twoDigits(index + 1)} / {questions.length}
+          {a.question} {twoDigits(index + 1)} / {questions.length}
         </span>
       </div>
       <div
         role="progressbar"
-        aria-label="Assessment progress"
+        aria-label={a.progress}
         aria-valuemin={0}
         aria-valuemax={questions.length}
         aria-valuenow={index + 1}
-        aria-valuetext={`Question ${index + 1} of ${questions.length}`}
+        aria-valuetext={a.questionOf(index + 1, questions.length)}
         className="mt-4 h-2 overflow-hidden rounded-full bg-line"
       >
         <div
@@ -136,7 +139,7 @@ function Flow({ questions, initialAnswers, onAnswer, onFinish, exit, exitSlot }:
           style={{ width: `${((index + 1) / questions.length) * 100}%` }}
         />
       </div>
-      <nav ref={sections} aria-label="Sections" className="-mx-1 mt-5 overflow-x-auto p-1">
+      <nav ref={sections} aria-label={a.sections} className="-mx-1 mt-5 overflow-x-auto p-1">
         <ol className="grid w-max min-w-full grid-cols-6 gap-2">
           {ASSESSMENT_SECTIONS.map((item, i) => {
             const start = questions.findIndex((q) => q.section === item);
@@ -167,7 +170,7 @@ function Flow({ questions, initialAnswers, onAnswer, onFinish, exit, exitSlot }:
         }}
       >
         <h1 ref={heading} id="question" tabIndex={-1} className="text-h3 outline-none">
-          {question.text}
+          {translate(question.text)}
         </h1>
         <div
           role="radiogroup"
@@ -191,7 +194,7 @@ function Flow({ questions, initialAnswers, onAnswer, onFinish, exit, exitSlot }:
                 }}
                 className="size-5 shrink-0 accent-primary"
               />
-              {option.text}
+              {translate(option.text)}
             </label>
           ))}
         </div>
@@ -208,11 +211,11 @@ function Flow({ questions, initialAnswers, onAnswer, onFinish, exit, exitSlot }:
               onClick={() => void leave(() => goTo(index - 1))}
             >
               <Icon name="arrow_back" className="size-4" />
-              Back
+              {a.back}
             </Button>
           )}
           <Button type="submit" pending={pending} className="ml-auto">
-            {isLast ? 'See my result' : 'Continue'}
+            {isLast ? a.finish : a.next}
             <Icon name="arrow_forward" className="size-4" />
           </Button>
         </div>
@@ -304,7 +307,7 @@ export function QuestionsPage() {
     <FocusLayout>
       {(exitSlot) => (
         <>
-          <PageMeta title="Discover yourself" />
+          <PageMeta title={publicPage('/discover').title} />
           <QueryView query={session} lines={6}>
             {({ user }) => (
               <QueryView query={questions} lines={6}>

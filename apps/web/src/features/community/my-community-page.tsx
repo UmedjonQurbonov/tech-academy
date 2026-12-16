@@ -77,7 +77,7 @@ export function MyCommunityPage() {
               data.total > 0 ? (
                 <>
                   <PostList posts={data.items} />
-                  <Pagination data={data} noun={text.community.onePost} onPage={setPage} />
+                  <Pagination data={data} noun={text.common.units.post} onPage={setPage} />
                 </>
               ) : (
                 <EmptyState title={t.none}>

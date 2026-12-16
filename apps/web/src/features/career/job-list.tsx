@@ -2,6 +2,7 @@ import type { JobCard } from '@wta/shared';
 import { Link } from 'react-router';
 import { Badge } from '../../components/ui/badge.tsx';
 import { formatDay, formatEnum } from '../../lib/format.ts';
+import { text, translate } from '../../i18n/index.ts';
 
 export function JobList({ jobs }: { jobs: JobCard[] }) {
   return (
@@ -22,15 +23,19 @@ export function JobList({ jobs }: { jobs: JobCard[] }) {
           </h3>
           <p className="mt-2 max-w-3xl">{job.summary}</p>
           <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
-            {job.isDemo && <Badge>Demo</Badge>}
-            {!job.isOpen && <Badge>Closed</Badge>}
-            <span>{job.careerPath.title}</span>
+            {job.isDemo && <Badge>{text.common.demo}</Badge>}
+            {!job.isOpen && <Badge>{text.common.closed}</Badge>}
+            <span>{translate(job.careerPath.title)}</span>
             <span>{formatEnum(job.type)}</span>
             <span>{formatEnum(job.level)}</span>
             <span>
               {job.location}, {formatEnum(job.workplace).toLowerCase()}
             </span>
-            {job.isOpen && job.closesOn && <span>Apply by {formatDay(job.closesOn)}</span>}
+            {job.isOpen && job.closesOn && (
+              <span>
+                {text.career.applyBy} {formatDay(job.closesOn)}
+              </span>
+            )}
           </p>
         </li>
       ))}

@@ -12,7 +12,7 @@ export function NotificationBell({ className }: { className: string }) {
   return (
     <Link
       to="/dashboard/notifications"
-      aria-label={unread ? `${t.title}, ${unread} ${t.unread}` : t.title}
+      aria-label={unread ? `${t.title}, ${t.unreadCount(unread)}` : t.title}
       className={`relative size-11 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:text-ink ${className}`}
     >
       <Icon name="notifications" className="size-6" />

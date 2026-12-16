@@ -3,6 +3,8 @@
 @import '@fontsource-variable/playfair-display';
 @import '@fontsource-variable/playfair-display/wght-italic.css';
 @import '@fontsource-variable/source-code-pro';
+@import '@fontsource-variable/noto-serif-display';
+@import '@fontsource-variable/noto-serif-display/wght-italic.css';
 
 /* Values come from the layout, see docs/design.md. */
 @theme {
@@ -71,12 +73,26 @@
   --radius-control: 0.5rem;
   --radius-card: 0.75rem;
   --radius-panel: 1rem;
+}
 
-  /* Where the main menu fits into one row. */
-  --breakpoint-nav: 68.75rem;
+/* Where the main menu fits into one row in every language. Staff have one more link. */
+@custom-variant nav {
+  @media (width >= 80rem) {
+    &:not([data-staff] *) {
+      @slot;
+    }
+  }
+  @media (width >= 90rem) {
+    @slot;
+  }
 }
 
 @layer base {
+  /* Playfair Display has no ғ ӣ қ ӯ ҳ ҷ. */
+  :root:lang(tg) {
+    --font-serif: 'Noto Serif Display Variable', ui-serif, Georgia, serif;
+  }
+
   html {
     /* Keeps focused fields and headings clear of the sticky header. */
     scroll-padding-top: 6.5rem;
@@ -105,6 +121,10 @@
   h2,
   h3 {
     @apply font-serif text-balance;
+    /* Russian and Tajik have words wider than a phone. Only those are divided. */
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 16 6 6;
   }
 
   :focus-visible {

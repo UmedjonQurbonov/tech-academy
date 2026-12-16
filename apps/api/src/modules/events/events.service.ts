@@ -9,10 +9,10 @@ import type {
   MyEvents,
   Paginated,
 } from '@wta/shared';
-import { formatMoment } from '@wta/shared';
 import { conflict, invalid, notFound } from '../../lib/errors.ts';
 import type { SendLater } from '../../lib/mail-sender.ts';
 import { uniqueSlug } from '../../lib/slug.ts';
+import { mailTexts } from '../../mails/index.ts';
 import type { Notify } from '../notifications/notifications.service.ts';
 import type {
   EventCardRow,
@@ -50,9 +50,6 @@ const toManaged = ({
   registrationCount: _count.registrations,
 });
 
-const describeWhen = ({ startsAt, timeZone }: ManagedEventRow) =>
-  `${formatMoment(startsAt, timeZone)} (${timeZone})`;
-
 interface EventsServiceDeps {
   repository: EventsRepository;
   sendLater: SendLater;
@@ -77,18 +74,19 @@ export function createEventsService(deps: EventsServiceDeps) {
   const writeToRegistered = (
     event: ManagedEventRow,
     type: 'EVENT_CHANGED' | 'EVENT_CANCELLED',
-    subject: string,
-    lines: string[],
+    text: 'eventChanged' | 'eventCancelled',
   ) =>
     sendLater({ eventId: event.id }, async () => {
       const link = `/events/${event.slug}`;
-      const text = [...lines, `${webOrigin}${link}`].join('\n\n');
       const people = await repository.listRegistered(event.id);
       await notify(
         people.map(({ id }) => id),
         { type, subject: event.title, link },
       );
-      return people.map(({ email }) => ({ to: email, subject, text }));
+      return people.map(({ email, language }) => ({
+        to: email,
+        ...mailTexts[language][text](event, `${webOrigin}${link}`),
+      }));
     });
 
   const checkBook = async ({ bookId }: EventInput) => {
@@ -187,12 +185,7 @@ export function createEventsService(deps: EventsServiceDeps) {
         before.place !== after.place ||
         before.joinUrl !== after.joinUrl;
       if (after.status === 'PUBLISHED' && changed && after.startsAt > now) {
-        writeToRegistered(after, 'EVENT_CHANGED', `Changed: ${after.title}`, [
-          `The time or place of "${after.title}" has changed.`,
-          `When: ${describeWhen(after)}`,
-          `Where: ${after.isOnline ? 'online, the link is on the event page' : after.place}`,
-          'If it no longer suits you, cancel your registration on the event page:',
-        ]);
+        writeToRegistered(after, 'EVENT_CHANGED', 'eventChanged');
       }
       return toManaged(after);
     },
@@ -214,11 +207,7 @@ export function createEventsService(deps: EventsServiceDeps) {
         return { event: await editor.update({ status: 'CANCELLED' }), justCancelled: true };
       });
       if (justCancelled) {
-        writeToRegistered(event, 'EVENT_CANCELLED', `Cancelled: ${event.title}`, [
-          `"${event.title}" will not take place.`,
-          `It was planned for ${describeWhen(event)}.`,
-          'We are sorry. You do not need to do anything.',
-        ]);
+        writeToRegistered(event, 'EVENT_CANCELLED', 'eventCancelled');
       }
       return toManaged(event);
     },

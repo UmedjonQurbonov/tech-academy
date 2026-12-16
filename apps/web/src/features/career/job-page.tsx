@@ -22,6 +22,9 @@ import { useUnsavedWarning } from '../../lib/use-unsaved-warning.tsx';
 import { useSession } from '../auth/session.ts';
 import { SaveButton } from '../bookmarks/save-button.tsx';
 import { useApplication, useJob } from './queries.ts';
+import { text, translate } from '../../i18n/index.ts';
+
+const t = text.career.job;
 
 function ApplicationForm({ job, email }: { job: JobDetail; email: string }) {
   const application = useApplication(job.id);
@@ -39,19 +42,17 @@ function ApplicationForm({ job, email }: { job: JobDetail; email: string }) {
         application.mutateAsync(values).catch((error: unknown) => showServerErrors(form, error)),
       )}
     >
-      <p className="text-sm text-muted">
-        Administrators of the academy will see your name, {email}, and what you write here.
-      </p>
+      <p className="text-sm text-muted">{t.seenBy(email)}</p>
       <TextAreaField
-        label="About you"
-        hint="Why this job, and what have you already tried or learned?"
+        label={t.message}
+        hint={t.messageHint}
         rows={6}
         error={errors.message?.message}
         {...form.register('message')}
       />
       <TextField
-        label="Link to your resume or portfolio"
-        hint="Optional."
+        label={t.link}
+        hint={text.common.optional}
         type="url"
         placeholder="https://"
         error={errors.link?.message}
@@ -59,7 +60,7 @@ function ApplicationForm({ job, email }: { job: JobDetail; email: string }) {
       />
       {errors.root?.message && <Alert tone="error">{errors.root.message}</Alert>}
       <Button type="submit" pending={isSubmitting}>
-        Send application
+        {t.send}
       </Button>
       {warning}
     </form>
@@ -71,23 +72,23 @@ function Applied({ job, appliedAt }: { job: JobDetail; appliedAt: string }) {
   const [confirming, setConfirming] = useState(false);
   return (
     <div className="space-y-5">
-      <Alert tone="success">You applied on {formatDate(appliedAt)}.</Alert>
+      <Alert tone="success">{t.appliedOn(formatDate(appliedAt))}</Alert>
       <div className="flex flex-wrap items-center gap-5">
         <Button variant="secondary" onClick={() => setConfirming(true)}>
-          Withdraw application
+          {t.withdraw}
         </Button>
-        <TextLink to="/dashboard/career">See my applications</TextLink>
+        <TextLink to="/dashboard/career">{t.seeMine}</TextLink>
       </div>
       {confirming && (
         <ConfirmDialog
-          title="Withdraw your application?"
-          confirmLabel="Withdraw"
+          title={t.withdrawTitle}
+          confirmLabel={t.withdrawConfirm}
           pending={application.isPending}
           error={application.error}
           onCancel={() => setConfirming(false)}
           onConfirm={() => application.mutate(undefined, { onSuccess: () => setConfirming(false) })}
         >
-          <p>Your text will be deleted. You can apply again while the job is open.</p>
+          <p>{t.withdrawBody}</p>
         </ConfirmDialog>
       )}
     </div>
@@ -98,13 +99,13 @@ function Apply({ job }: { job: JobDetail }) {
   const user = useSession().data?.user;
   const from = { from: `/career-center/jobs/${job.slug}` };
   if (job.appliedAt) return <Applied job={job} appliedAt={job.appliedAt} />;
-  if (!job.isOpen) return <p>This job no longer accepts applications.</p>;
+  if (!job.isOpen) return <p>{t.isClosed}</p>;
   if (job.applyUrl) {
     return (
       <p>
-        The employer accepts applications on another website:{' '}
+        {t.elsewhere}{' '}
         <ExternalLink href={job.applyUrl}>
-          Apply on {new URL(job.applyUrl).hostname.replace(/^www\./, '')}
+          {t.applyOn(new URL(job.applyUrl).hostname.replace(/^www\./, ''))}
         </ExternalLink>
       </p>
     );
@@ -113,12 +114,12 @@ function Apply({ job }: { job: JobDetail }) {
     return (
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <ButtonLink to="/register" state={from}>
-          Create an account to apply
+          {t.createAccount}
         </ButtonLink>
         <span>
-          Already with us?{' '}
+          {text.common.haveAccount}{' '}
           <TextLink to="/login" state={from}>
-            Sign in
+            {text.common.signIn}
           </TextLink>
         </span>
       </div>
@@ -129,25 +130,25 @@ function Apply({ job }: { job: JobDetail }) {
 
 function JobView({ job }: { job: JobDetail }) {
   const facts = [
-    ['Type', formatEnum(job.type)],
-    ['Level', formatEnum(job.level)],
-    ['Workplace', formatEnum(job.workplace)],
-    ['Location', job.location],
-    ['Apply by', job.closesOn && formatDay(job.closesOn)],
+    [text.common.type, formatEnum(job.type)],
+    [text.common.level, formatEnum(job.level)],
+    [text.career.workplace, formatEnum(job.workplace)],
+    [t.location, job.location],
+    [text.career.applyBy, job.closesOn && formatDay(job.closesOn)],
   ];
   return (
     <div className="container-page grid grid-cols-1 items-start gap-x-16 gap-y-10 py-12 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
       <PageMeta title={`${job.title}, ${job.company}`} description={job.summary} />
       <header>
         <p className="text-sm">
-          <TextLink to="/career-center">All positions</TextLink>
+          <TextLink to="/career-center">{t.all}</TextLink>
         </p>
         <h1 className="mt-3 text-h1">{job.title}</h1>
         <p className="mt-3 text-h5">{job.company}</p>
         <p className="mt-4 max-w-2xl text-lg text-muted">{job.summary}</p>
         {job.isDemo && (
           <p className="mt-5 flex flex-wrap items-center gap-3 text-sm">
-            <Badge>Demo</Badge> A sample, not a real job. The employer does not exist.
+            <Badge>{text.common.demo}</Badge> {t.demo}
           </p>
         )}
       </header>
@@ -163,9 +164,11 @@ function JobView({ job }: { job: JobDetail }) {
               ),
           )}
           <div className="flex justify-between gap-4">
-            <dt className="text-muted">Career path</dt>
+            <dt className="text-muted">{text.common.careerPath}</dt>
             <dd className="text-right">
-              <TextLink to={`/paths/${job.careerPath.slug}`}>{job.careerPath.title}</TextLink>
+              <TextLink to={`/paths/${job.careerPath.slug}`}>
+                {translate(job.careerPath.title)}
+              </TextLink>
             </dd>
           </div>
         </dl>
@@ -173,12 +176,12 @@ function JobView({ job }: { job: JobDetail }) {
       </aside>
       <div className="space-y-12">
         <section>
-          <h2 className="mb-5 text-h3">About the job</h2>
+          <h2 className="mb-5 text-h3">{t.about}</h2>
           <Markdown>{job.description}</Markdown>
         </section>
         <Card aria-labelledby="apply-heading">
           <h2 id="apply-heading" className="mb-5 text-h3">
-            {job.appliedAt ? 'Your application' : 'Apply'}
+            {job.appliedAt ? t.yours : t.apply}
           </h2>
           <Apply job={job} />
         </Card>

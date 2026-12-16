@@ -1,4 +1,4 @@
-import { plural } from '../../lib/format.ts';
+import { commonText } from '../../i18n/index.ts';
 
 interface ProgressBarProps {
   done: number;
@@ -11,8 +11,8 @@ interface ProgressBarProps {
 export function ProgressBar({
   done,
   total,
-  label = 'Course progress',
-  text = `${done} of ${plural(total, 'lesson')} completed`,
+  label = commonText().courseProgress,
+  text = commonText().lessonsDone(done, total),
 }: ProgressBarProps) {
   return (
     <div>

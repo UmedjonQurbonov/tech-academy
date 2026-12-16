@@ -9,6 +9,9 @@ import { Card } from '../../components/ui/card.tsx';
 import { TextAreaField, TextField } from '../../components/ui/field.tsx';
 import { showServerErrors } from '../../lib/form-errors.ts';
 import { useSession, useSessionMutation } from '../auth/session.ts';
+import { text } from '../../i18n/index.ts';
+
+const t = text.profile;
 
 function ProfileForm({ user }: { user: SessionUser }) {
   const update = useSessionMutation<UpdateProfileInput>('PATCH', '/me/profile');
@@ -32,21 +35,21 @@ function ProfileForm({ user }: { user: SessionUser }) {
       })}
     >
       <TextField
-        label="Your name"
+        label={text.auth.name}
         autoComplete="name"
         error={errors.displayName?.message}
         {...form.register('displayName')}
       />
       <TextAreaField
-        label="About you"
-        hint={`Optional, up to ${BIO_MAX} characters. Only you can see it.`}
+        label={t.about}
+        hint={t.aboutHint(BIO_MAX)}
         error={errors.bio?.message}
         {...form.register('bio')}
       />
       {errors.root?.message && <Alert tone="error">{errors.root.message}</Alert>}
-      {update.isSuccess && !isDirty && <Alert tone="success">Your profile is saved.</Alert>}
+      {update.isSuccess && !isDirty && <Alert tone="success">{t.saved}</Alert>}
       <Button type="submit" pending={isSubmitting}>
-        Save profile
+        {t.save}
       </Button>
     </form>
   );
@@ -73,21 +76,21 @@ function TeacherForm({ user }: { user: SessionUser }) {
       })}
     >
       <TextField
-        label="What you do"
-        hint="For example: Product designer, 8 years in education."
+        label={t.teacher.headline}
+        hint={t.teacher.headlineHint}
         error={errors.headline?.message}
         {...form.register('headline')}
       />
       <TextAreaField
-        label="A few words to your students"
-        hint={`Up to ${BIO_MAX} characters.`}
+        label={t.teacher.bio}
+        hint={t.teacher.bioHint(BIO_MAX)}
         error={errors.teacherBio?.message}
         {...form.register('teacherBio')}
       />
       {errors.root?.message && <Alert tone="error">{errors.root.message}</Alert>}
-      {update.isSuccess && !isDirty && <Alert tone="success">Students can see it now.</Alert>}
+      {update.isSuccess && !isDirty && <Alert tone="success">{t.teacher.saved}</Alert>}
       <Button type="submit" pending={isSubmitting}>
-        Save for students
+        {t.teacher.save}
       </Button>
     </form>
   );
@@ -98,19 +101,17 @@ export function ProfilePage() {
   if (!user) return null;
   return (
     <div className="container-page py-12">
-      <PageMeta title="Profile" />
-      <PageHeader title="Your profile">Tell us what to call you and what interests you.</PageHeader>
+      <PageMeta title={t.tab} />
+      <PageHeader title={t.title}>{t.lead}</PageHeader>
       <Card className="max-w-2xl">
         <ProfileForm user={user} />
       </Card>
       {(user.role === 'TEACHER' || user.role === 'ADMIN') && (
         <Card className="mt-8 max-w-2xl" aria-labelledby="teacher-heading">
           <h2 id="teacher-heading" className="text-h3">
-            On the pages of your courses
+            {t.teacher.title}
           </h2>
-          <p className="mt-2 mb-6 text-sm text-muted">
-            Your name and these lines are public. Both are optional.
-          </p>
+          <p className="mt-2 mb-6 text-sm text-muted">{t.teacher.lead}</p>
           <TeacherForm user={user} />
         </Card>
       )}

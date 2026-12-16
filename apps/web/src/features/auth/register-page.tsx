@@ -10,6 +10,9 @@ import { TextLink } from '../../components/ui/text-link.tsx';
 import { showServerErrors } from '../../lib/form-errors.ts';
 import { AuthPage } from './auth-page.tsx';
 import { useSessionMutation } from './session.ts';
+import { language, text } from '../../i18n/index.ts';
+
+const t = text.auth.register;
 
 export function RegisterPage() {
   const state: unknown = useLocation().state;
@@ -22,13 +25,13 @@ export function RegisterPage() {
 
   return (
     <AuthPage
-      title="Create your account"
-      intro="It takes a minute. You can change your name later."
+      title={t.title}
+      intro={t.intro}
       footer={
         <>
-          Already have an account?{' '}
+          {t.haveAccount}{' '}
           <TextLink to="/login" state={state}>
-            Sign in
+            {text.common.signIn}
           </TextLink>
         </>
       }
@@ -37,36 +40,49 @@ export function RegisterPage() {
         noValidate
         className="space-y-5"
         onSubmit={form.handleSubmit((values) =>
-          register.mutateAsync(values).catch((error: unknown) => showServerErrors(form, error)),
+          register
+            .mutateAsync({ ...values, language })
+            .catch((error: unknown) => showServerErrors(form, error)),
         )}
       >
         {errors.root?.message && <Alert tone="error">{errors.root.message}</Alert>}
         <TextField
-          label="Your name"
+          label={text.auth.name}
           autoComplete="name"
           error={errors.displayName?.message}
           {...form.register('displayName')}
         />
         <TextField
-          label="Email"
+          label={text.auth.email}
           type="email"
           autoComplete="email"
           error={errors.email?.message}
           {...form.register('email')}
         />
         <PasswordField
-          label="Password"
+          label={text.auth.password}
           autoComplete="new-password"
-          hint={`At least ${PASSWORD_MIN} characters. A few random words work well.`}
+          hint={text.auth.passwordHint(PASSWORD_MIN)}
           error={errors.password?.message}
           {...form.register('password')}
         />
         <Button type="submit" className="w-full" pending={form.formState.isSubmitting}>
-          Create account
+          {t.submit}
         </Button>
         <p className="text-sm text-muted">
-          By creating an account you accept the <TextLink to="/terms">Terms of Service</TextLink>.
-          The <TextLink to="/privacy">Privacy Policy</TextLink> explains how we use your data.
+          {t.agreement.split(/(\{terms\}|\{privacy\})/).map((part) =>
+            part === '{terms}' ? (
+              <TextLink key={part} to="/terms">
+                {text.footer.terms}
+              </TextLink>
+            ) : part === '{privacy}' ? (
+              <TextLink key={part} to="/privacy">
+                {text.footer.privacy}
+              </TextLink>
+            ) : (
+              part
+            ),
+          )}
         </p>
       </form>
     </AuthPage>

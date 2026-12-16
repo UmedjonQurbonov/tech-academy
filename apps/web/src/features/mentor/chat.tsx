@@ -11,11 +11,12 @@ import { ConfirmDialog } from '../../components/ui/dialog.tsx';
 import { control } from '../../components/ui/field.tsx';
 import { Icon } from '../../components/ui/icon.tsx';
 import { text } from '../../i18n/index.ts';
-import { plural } from '../../lib/format.ts';
+import { countOf } from '../../lib/format.ts';
 import { useAsk, useConversation, useDeleteConversation, useStopAnswer } from './queries.ts';
+import { dateFormat } from '../../i18n/dates.ts';
 
 const t = text.mentor;
-const time = new Intl.DateTimeFormat('en', { timeStyle: 'short' });
+const time = dateFormat({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 /** Closer to the end than this, the page follows the answer as it grows. */
 const FOLLOW_DISTANCE = 120;
 
@@ -27,7 +28,7 @@ function Message({ message }: { message: MentorMessage }) {
   return (
     <li className={`flex flex-col ${isStudent ? 'items-end' : 'items-start'}`}>
       <p className="mb-1.5 text-xs text-muted">
-        {isStudent ? t.you : t.name} • {time.format(new Date(createdAt))}
+        {isStudent ? t.you : t.name} • {time(new Date(createdAt))}
       </p>
       {isStudent ? (
         <p className={`${bubble} border-lilac bg-lilac whitespace-pre-line wrap-anywhere`}>
@@ -296,7 +297,9 @@ export function Chat({
           <p className="flex flex-wrap justify-between gap-x-6 text-xs text-muted">
             <span>{t.caution}</span>
             <span>
-              {noneLeft ? t.noneLeft : `${plural(overview.remaining, t.question)} ${t.left}`}
+              {noneLeft
+                ? t.noneLeft
+                : t.left(countOf(overview.remaining, text.common.units.question))}
             </span>
           </p>
         </div>

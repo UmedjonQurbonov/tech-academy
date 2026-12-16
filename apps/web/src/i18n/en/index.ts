@@ -1,9 +1,11 @@
-import { enBooks } from './en-books.ts';
-import { enDashboard } from './en-dashboard.ts';
-import { enCommunity } from './en-community.ts';
+import { books } from './books.ts';
+import { common, enums } from './common.ts';
+import { community } from './community.ts';
+import { dashboard } from './dashboard.ts';
+import * as pages from './pages.ts';
 
 /** A line break in a title applies on wide screens only. */
-export const en = {
+export const dictionary = {
   nav: {
     main: 'Main',
     openMenu: 'Open menu',
@@ -166,7 +168,8 @@ export const en = {
         },
         {
           question: 'Which languages are supported on the platform?',
-          answer: 'The platform is in English for now. Russian and Tajik versions are planned.',
+          answer:
+            'The site works in English, Russian and Tajik. The language of a course, a book or an event is chosen by the people who run it and can differ.',
         },
       ],
     },
@@ -365,8 +368,7 @@ export const en = {
     placeholder: 'Ask Aira AI about careers or study plans...',
     send: 'Send',
     stop: 'Stop',
-    left: 'left today',
-    question: 'question',
+    left: (questions: string) => `${questions} left today`,
     noneLeft: 'You have asked all your questions for today. Come back tomorrow.',
     caution: 'Aira can be wrong. Check what matters.',
     lessonDraft: 'I am studying the lesson “{lesson}” in the course “{course}”. ',
@@ -391,8 +393,9 @@ export const en = {
   course: {
     back: 'Back to All Programs',
     demo: 'A sample course that shows how learning here works.',
-    hoursPerWeek: 'a week',
-    format: 'format',
+    perWeek: (hours: string) => `${hours} a week`,
+    formatNote: (format: string) => `${format} format`,
+    until: (length: string, date: string) => `${length}, until ${date}`,
     nextCohort: 'Next Cohort',
     anyDay: 'Any Day',
     anyDayNote: 'Start when you like',
@@ -475,6 +478,7 @@ export const en = {
     finished: 'You have completed every lesson of this course. Well done!',
     findNext: 'Find your next course',
     materials: 'Learning Materials',
+    video: 'Video',
     task: 'Try it yourself',
     assignment: 'Practical Assignment',
     due: 'Due',
@@ -496,16 +500,18 @@ export const en = {
     submittedOn: 'Submitted on',
     feedback: "Teacher's answer",
     earlierFeedback: "Teacher's answer to the earlier version",
+    notEnrolledTab: 'Not enrolled',
     notEnrolledTitle: 'You are not enrolled in this course',
     notEnrolled: 'Find it in the catalogue and enroll to open its lessons.',
     browse: 'Browse courses',
   },
-  events: {
-    register: 'Register Free',
-    view: 'View event',
-    online: 'Online',
-  },
-  books: enBooks,
-  community: enCommunity,
-  dashboard: enDashboard,
+  common,
+  enums,
+  books,
+  community,
+  dashboard,
+  ...pages,
 };
+
+/** Every language has the same texts, so a missing translation does not compile. */
+export type Dictionary = typeof dictionary;

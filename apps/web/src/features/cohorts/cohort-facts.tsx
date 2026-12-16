@@ -1,8 +1,9 @@
 import type { CohortCard, MyCohort } from '@wta/shared';
 import { text } from '../../i18n/index.ts';
-import { formatEnum, formatShortDay, plural } from '../../lib/format.ts';
+import { countOf, formatEnum, formatShortDay } from '../../lib/format.ts';
 
 const t = text.course.cohort;
+const { units } = text.common;
 
 /** When a cohort runs, in which language and when it meets. */
 export function CohortFacts({ cohort }: { cohort: CohortCard | MyCohort }) {
@@ -11,7 +12,10 @@ export function CohortFacts({ cohort }: { cohort: CohortCard | MyCohort }) {
     [t.starts, formatShortDay(startsOn)],
     [
       t.length,
-      `${plural(weeks, 'week')}, ${plural(weeklyHours, 'hour')} ${text.course.hoursPerWeek}, until ${formatShortDay(endsOn)}`,
+      text.course.until(
+        `${countOf(weeks, units.week)}, ${text.course.perWeek(countOf(weeklyHours, units.hour))}`,
+        formatShortDay(endsOn),
+      ),
     ],
     [t.language, formatEnum(language)],
     [t.meetings, schedule],

@@ -1,4 +1,4 @@
-export const enCommunity = {
+export const community = {
   eyebrow: 'Community & collaboration',
   title: 'Grow together.\nBuild together.',
   lead: 'Learning accelerates when you are surrounded by peers who share your ambition. Ask for help, show what you are working on, and talk about work and study.',
@@ -18,8 +18,7 @@ export const enCommunity = {
     MODERATOR: 'Moderator',
     ADMIN: 'Academy team',
   },
-  onePost: 'post',
-  manyPosts: 'posts',
+  postsTitle: 'Posts',
   guestTitle: 'Discussions are for members',
   guestBody:
     'Posts are visible only to people with an account, and never to search engines. Joining is free.',
@@ -48,14 +47,11 @@ export const enCommunity = {
   edited: 'edited',
   like: 'Like',
   comments: 'Comments',
-  oneComment: 'comment',
-  manyComments: 'comments',
   comment: 'Your comment',
   send: 'Post comment',
   noComments: 'No comments yet.',
   reply: 'Reply',
-  oneReply: 'Reply',
-  manyReplies: 'Replies',
+  replies: (count: number) => `${count} ${count === 1 ? 'Reply' : 'Replies'}`,
   back: 'Community',
   edit: 'Edit',
   remove: 'Delete',

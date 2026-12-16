@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { PageMeta } from '../../components/shared/page.tsx';
+import { text } from '../../i18n/index.ts';
 
 interface AuthPageProps {
   title: string;
@@ -14,16 +15,13 @@ export function AuthPage({ title, intro, children, footer }: AuthPageProps) {
       <PageMeta title={title} />
       <aside className="hidden flex-col justify-end rounded-panel bg-ink p-12 text-lilac lg:flex">
         <p className="font-serif text-h1 text-white">
-          Your Potential.
-          <br />
-          Your Path.
-          <br />
-          Your Future.
+          {text.auth.slogan.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
         </p>
-        <p className="mt-6 max-w-sm">
-          A calm place to explore what you enjoy, learn at your own pace and find where you fit in
-          the digital world.
-        </p>
+        <p className="mt-6 max-w-sm">{text.auth.mission}</p>
       </aside>
       <div className="w-full max-w-md justify-self-center lg:py-10">
         <h1 className="text-h1">{title}</h1>

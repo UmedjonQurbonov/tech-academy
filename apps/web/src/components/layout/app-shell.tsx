@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { text } from '../../i18n/index.ts';
 
 const MAIN_ID = 'main';
 
@@ -28,7 +29,7 @@ export function AppShell() {
         href={`#${MAIN_ID}`}
         className="sr-only z-50 rounded-control bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
-        Skip to content
+        {text.common.skip}
       </a>
       <Outlet />
       <ScrollRestoration />

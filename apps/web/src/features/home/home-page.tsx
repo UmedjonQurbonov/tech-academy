@@ -1,4 +1,3 @@
-import { PUBLIC_PAGES } from '@wta/shared';
 import { Link } from 'react-router';
 import { Lines } from '../../components/shared/lines.tsx';
 import { PageMeta } from '../../components/shared/page.tsx';
@@ -19,6 +18,7 @@ import { EventList } from '../events/event-list.tsx';
 import { useEvents } from '../events/queries.ts';
 import { PathList } from '../paths/path-list.tsx';
 import { CirclesArt, DoorwaysArt } from './art.tsx';
+import { publicPage } from '../../i18n/pages.ts';
 
 const latestCourses = new URLSearchParams({ pageSize: '6' });
 const nextEvents = new URLSearchParams({ pageSize: '3' });
@@ -285,7 +285,7 @@ export function HomePage() {
 
   return (
     <>
-      <PageMeta {...PUBLIC_PAGES['/']} />
+      <PageMeta {...publicPage('/')} />
       <Hero />
       <Philosophy />
 

@@ -11,6 +11,9 @@ import { api } from '../../lib/api.ts';
 import { showServerErrors } from '../../lib/form-errors.ts';
 import { SESSION_KEY } from '../../lib/query-client.ts';
 import { AuthPage } from './auth-page.tsx';
+import { text } from '../../i18n/index.ts';
+
+const t = text.auth.reset;
 
 const passwordSchema = resetPasswordSchema.pick({ password: true });
 
@@ -26,20 +29,17 @@ export function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <AuthPage
-        title="This link is incomplete"
-        intro="Open the link from your email again, or request a new one."
-      >
-        <ButtonLink to="/forgot-password">Request a new link</ButtonLink>
+      <AuthPage title={t.incompleteTitle} intro={t.incomplete}>
+        <ButtonLink to="/forgot-password">{t.request}</ButtonLink>
       </AuthPage>
     );
   }
 
   return (
     <AuthPage
-      title="Choose a new password"
-      intro="You will be signed out on every device and can sign in with the new password."
-      footer={<TextLink to="/forgot-password">Request a new link</TextLink>}
+      title={t.title}
+      intro={t.intro}
+      footer={<TextLink to="/forgot-password">{t.request}</TextLink>}
     >
       <form
         noValidate
@@ -56,14 +56,14 @@ export function ResetPasswordPage() {
       >
         {errors.root?.message && <Alert tone="error">{errors.root.message}</Alert>}
         <PasswordField
-          label="New password"
+          label={text.auth.newPassword}
           autoComplete="new-password"
-          hint={`At least ${PASSWORD_MIN} characters. A few random words work well.`}
+          hint={text.auth.passwordHint(PASSWORD_MIN)}
           error={errors.password?.message}
           {...form.register('password')}
         />
         <Button type="submit" className="w-full" pending={form.formState.isSubmitting}>
-          Save new password
+          {t.submit}
         </Button>
       </form>
     </AuthPage>

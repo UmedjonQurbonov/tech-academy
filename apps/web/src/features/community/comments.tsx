@@ -76,7 +76,7 @@ export function Comments({ postId }: { postId: string }) {
                 ))}
               </ul>
               {data.total > data.pageSize && (
-                <Pagination data={data} noun={t.oneComment} onPage={setPage} />
+                <Pagination data={data} noun={text.common.units.comment} onPage={setPage} />
               )}
             </div>
           )

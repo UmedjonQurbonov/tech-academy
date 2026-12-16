@@ -151,7 +151,7 @@ export const createEventsRepository = (db: Db) => ({
   listRegistered: (eventId: string) =>
     db.user.findMany({
       where: { status: 'ACTIVE', eventRegistrations: { some: { eventId } } },
-      select: { id: true, email: true },
+      select: { id: true, email: true, language: true },
     }),
 });
 

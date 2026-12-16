@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useId, useLayoutEffect, useRef } from 'react';
 import { Alert } from './alert.tsx';
 import { Button } from './button.tsx';
+import { commonText } from '../../i18n/index.ts';
 
 interface DialogProps {
   title: string;
@@ -48,7 +49,7 @@ interface ConfirmDialogProps extends DialogProps {
 
 export function ConfirmDialog({
   confirmLabel,
-  cancelLabel = 'Cancel',
+  cancelLabel = commonText().cancel,
   onConfirm,
   pending,
   error,

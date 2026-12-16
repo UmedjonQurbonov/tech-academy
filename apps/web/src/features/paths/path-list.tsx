@@ -1,7 +1,7 @@
 import type { CareerPathSummary } from '@wta/shared';
 import { ActionLink } from '../../components/ui/action-link.tsx';
 import { Icon } from '../../components/ui/icon.tsx';
-import { text } from '../../i18n/index.ts';
+import { text, translate } from '../../i18n/index.ts';
 import { pathIcon } from './path-icons.ts';
 
 interface PathListProps {
@@ -35,7 +35,8 @@ function spanOf(index: number, count: number): keyof typeof spans {
 export function PathList({ paths, headingLevel: Heading }: PathListProps) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {paths.map(({ id, slug, title, summary }, index) => {
+      {paths.map(({ id, slug, title: englishTitle, summary }, index) => {
+        const title = translate(englishTitle);
         const span = spanOf(index, paths.length);
         const wide = span > 1;
         const tone = tones[slug] ?? plain;
@@ -57,7 +58,7 @@ export function PathList({ paths, headingLevel: Heading }: PathListProps) {
               />
             )}
             <Heading className={`mt-5 ${wide ? 'text-h4' : 'font-sans text-h5'}`}>{title}</Heading>
-            <p className={`mt-2 mb-6 text-sm ${tone.body}`}>{summary}</p>
+            <p className={`mt-2 mb-6 text-sm ${tone.body}`}>{translate(summary)}</p>
             <ActionLink
               to={`/paths/${slug}`}
               icon={wide ? 'arrow_forward' : 'arrow_outward'}

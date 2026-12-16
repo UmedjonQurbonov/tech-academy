@@ -17,7 +17,7 @@ export function SalonCard({ event }: { event: EventCard | null }) {
           <p className="mt-2 mb-4 text-sm text-muted">{event.summary}</p>
           {event.isDemo && (
             <p className="mb-4">
-              <Badge tone="dark">Demo</Badge>
+              <Badge tone="dark">{text.common.demo}</Badge>
             </p>
           )}
           <ActionLink to={`/events/${event.slug}`}>{t.reserve}</ActionLink>

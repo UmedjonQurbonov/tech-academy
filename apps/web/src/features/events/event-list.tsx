@@ -2,7 +2,7 @@ import type { EventCard } from '@wta/shared';
 import { Badge } from '../../components/ui/badge.tsx';
 import { ButtonLink } from '../../components/ui/button.tsx';
 import { text } from '../../i18n/index.ts';
-import { formatEnum, plural } from '../../lib/format.ts';
+import { countOf, formatEnum } from '../../lib/format.ts';
 import { EventStart } from './event-time.tsx';
 
 const LOW_SEATS = 5;
@@ -29,9 +29,11 @@ export function EventList({ events, action = text.events.view, compact }: EventL
             <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
               <EventStart event={event} />
               <span className="flex flex-wrap gap-2">
-                {event.status === 'CANCELLED' && <Badge tone="danger">Cancelled</Badge>}
+                {event.status === 'CANCELLED' && (
+                  <Badge tone="danger">{text.common.cancelled}</Badge>
+                )}
                 <Badge>{event.book ? text.books.name : formatEnum(event.type)}</Badge>
-                {event.isDemo && <Badge tone="dark">Demo</Badge>}
+                {event.isDemo && <Badge tone="dark">{text.common.demo}</Badge>}
               </span>
             </div>
             <h3 className="mt-5 text-h4">{event.title}</h3>
@@ -40,7 +42,7 @@ export function EventList({ events, action = text.events.view, compact }: EventL
               {event.isOnline ? text.events.online : event.place}
               {event.seatsLeft !== null &&
                 event.seatsLeft <= LOW_SEATS &&
-                ` • ${isFull ? 'No seats left' : `${plural(event.seatsLeft, 'seat')} left`}`}
+                ` • ${isFull ? text.events.noSeats : text.events.seatsLeft(countOf(event.seatsLeft, text.common.units.seat))}`}
             </p>
             <ButtonLink
               to={`/events/${event.slug}`}

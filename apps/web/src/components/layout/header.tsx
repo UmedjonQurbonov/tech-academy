@@ -6,10 +6,11 @@ import { text } from '../../i18n/index.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button, ButtonLink } from '../ui/button.tsx';
 import { Icon } from '../ui/icon.tsx';
+import { LanguageSwitch } from './language-switch.tsx';
 import { Wordmark } from './wordmark.tsx';
 
 const navLink =
-  'inline-flex min-h-11 items-center border-b-2 border-transparent px-1.5 text-sm text-muted ' +
+  'inline-flex min-h-11 items-center border-b-2 border-transparent px-1.5 text-sm whitespace-nowrap text-muted ' +
   'transition-colors hover:text-ink aria-[current=page]:border-primary ' +
   'aria-[current=page]:font-semibold aria-[current=page]:text-ink';
 
@@ -31,6 +32,7 @@ export function Header() {
   const session = useSession();
   const logout = useLogout();
   const user = session.data?.user;
+  const isStaff = user !== undefined && user !== null && user.role !== 'STUDENT';
 
   useEffect(() => {
     if (!open) return;
@@ -42,8 +44,15 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 print:hidden border-b border-line bg-cream">
-      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between gap-x-6 px-4 sm:px-6">
+    <header
+      data-staff={isStaff || undefined}
+      className="sticky top-0 z-40 print:hidden border-b border-line bg-cream"
+    >
+      <div
+        className={`mx-auto flex h-20 w-full items-center justify-between gap-x-6 px-4 sm:px-6 ${
+          isStaff ? 'max-w-[90rem]' : 'max-w-7xl'
+        }`}
+      >
         <Wordmark />
         {user && <NotificationBell className="ml-auto flex nav:hidden" />}
         <button
@@ -72,13 +81,14 @@ export function Header() {
             </NavLink>
           ))}
           <div className="mt-4 flex w-full flex-col items-start gap-2 border-t border-line pt-6 nav:mt-0 nav:ml-auto nav:w-auto nav:flex-row nav:items-center nav:border-0 nav:pt-0">
+            <LanguageSwitch />
             {user && (
               <>
                 <NotificationBell className="hidden nav:flex" />
                 <NavLink to="/dashboard" className={navLink}>
                   {text.nav.dashboard}
                 </NavLink>
-                {user.role !== 'STUDENT' && (
+                {isStaff && (
                   <NavLink to="/admin" className={navLink}>
                     {text.nav.manage}
                   </NavLink>

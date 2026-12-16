@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import type { Language } from './languages.ts';
+import { LANGUAGES } from './languages.ts';
 import type { UserRole } from './users.ts';
 import { displayNameSchema } from './users.ts';
 
@@ -23,6 +25,8 @@ export const registerSchema = z.object({
   displayName: displayNameSchema,
   email: emailSchema,
   password: newPasswordSchema,
+  /** For emails. The site sends the language the person reads it in. */
+  language: z.enum(LANGUAGES).optional(),
 });
 
 export const loginSchema = z.object({
@@ -60,6 +64,8 @@ export interface SessionUser {
   id: string;
   email: string;
   role: UserRole;
+  /** Of emails. The site itself follows the choice made in the browser. */
+  language: Language;
   displayName: string;
   bio: string;
   headline: string;

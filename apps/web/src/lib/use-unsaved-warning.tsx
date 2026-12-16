@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useBlocker } from 'react-router';
 import { ConfirmDialog } from '../components/ui/dialog.tsx';
+import { commonText } from '../i18n/index.ts';
 
 /**
  * Asks before leaving a form with unsaved changes. Call `allowLeaving` right before navigating
@@ -26,12 +27,12 @@ export function useUnsavedWarning(dirty: boolean) {
     },
     warning: blocker.state === 'blocked' && (
       <ConfirmDialog
-        title="Leave without saving?"
-        confirmLabel="Discard changes"
+        title={commonText().leave.title}
+        confirmLabel={commonText().leave.confirm}
         onConfirm={() => blocker.proceed()}
         onCancel={() => blocker.reset()}
       >
-        <p>Your changes on this page will be lost.</p>
+        <p>{commonText().leave.body}</p>
       </ConfirmDialog>
     ),
   };

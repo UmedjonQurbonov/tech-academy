@@ -10,6 +10,7 @@ import { AppError, conflict, invalid } from '../../lib/errors.ts';
 import type { SendLater } from '../../lib/mail-sender.ts';
 import type { Mailer } from '../../lib/mailer.ts';
 import { createToken, hashToken } from '../../lib/tokens.ts';
+import { mailTexts } from '../../mails/index.ts';
 import { toSessionUser } from '../users/user.mapper.ts';
 import type { AuthRepository } from './auth.repository.ts';
 import { hashPassword, verifyPassword } from './password.ts';
@@ -98,11 +99,7 @@ export function createAuthService({
       sendLater({ userId: user.id }, () => [
         {
           to: user.email,
-          subject: 'Your Women in Tech Academy password was changed',
-          text: [
-            'The password of your account was changed, and other devices were signed out.',
-            `If this was not you, choose a new password at once:\n${webOrigin}/forgot-password`,
-          ].join('\n\n'),
+          ...mailTexts[user.language].passwordChanged(`${webOrigin}/forgot-password`),
         },
       ]);
     },
@@ -120,11 +117,7 @@ export function createAuthService({
       }
       // Without the id: the log must not keep what was just deleted.
       sendLater({ about: 'deleted account' }, () => [
-        {
-          to: user.email,
-          subject: 'Your Women in Tech Academy account is deleted',
-          text: 'Your account and everything that belonged to it are deleted, as you asked. We will not write to you again.',
-        },
+        { to: user.email, ...mailTexts[user.language].accountDeleted() },
       ]);
     },
 
@@ -138,16 +131,11 @@ export function createAuthService({
         userId: user.id,
         expiresAt,
       });
+      // The token is in the fragment, which browsers never send to servers or in Referer.
+      const link = `${webOrigin}/reset-password#token=${token}`;
       await mailer.send({
         to: user.email,
-        subject: 'Reset your Women in Tech Academy password',
-        text: [
-          'Someone asked to reset the password for this account.',
-          // The token is in the fragment, which browsers never send to servers or in Referer.
-          `To choose a new password, open this link:\n${webOrigin}/reset-password#token=${token}`,
-          `The link works once and expires in ${RESET_TTL_MINUTES} minutes.`,
-          'If this was not you, ignore this email. Your password stays the same.',
-        ].join('\n\n'),
+        ...mailTexts[user.language].passwordReset(link, RESET_TTL_MINUTES),
       });
     },
 

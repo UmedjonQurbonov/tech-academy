@@ -11,9 +11,9 @@ import { text } from '../../i18n/index.ts';
 import { isNotFound } from '../../lib/api.ts';
 import { PostList } from './post-list.tsx';
 import { useMember, useMemberPosts } from './queries.ts';
+import { formatMonthOfYear } from '../../lib/format.ts';
 
 const t = text.community;
-const month = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
 
 export function MemberPage() {
   const { memberId = '' } = useParams();
@@ -35,7 +35,7 @@ export function MemberPage() {
               <div className="min-w-0">
                 <h1 className="text-h3 wrap-anywhere">{data.name}</h1>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
-                  {t.member.since} {month.format(new Date(data.joinedAt))}
+                  {t.member.since} {formatMonthOfYear(new Date(data.joinedAt))}
                   {t.roles[data.role] && <Badge>{t.roles[data.role]}</Badge>}
                 </p>
                 {data.about && (
@@ -56,7 +56,7 @@ export function MemberPage() {
                   list.total > 0 ? (
                     <>
                       <PostList posts={list.items} />
-                      <Pagination data={list} noun={t.onePost} onPage={setPage} />
+                      <Pagination data={list} noun={text.common.units.post} onPage={setPage} />
                     </>
                   ) : (
                     <p className="text-muted">{t.member.none}</p>

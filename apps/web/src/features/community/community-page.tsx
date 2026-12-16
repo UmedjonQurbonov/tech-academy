@@ -1,4 +1,4 @@
-import { POST_TOPICS, PUBLIC_PAGES } from '@wta/shared';
+import { POST_TOPICS } from '@wta/shared';
 import { useLocation } from 'react-router';
 import { EmptyState } from '../../components/shared/empty-state.tsx';
 import { Lines } from '../../components/shared/lines.tsx';
@@ -12,11 +12,12 @@ import { Icon } from '../../components/ui/icon.tsx';
 import { SelectField } from '../../components/ui/select.tsx';
 import { Skeleton } from '../../components/ui/skeleton.tsx';
 import { text } from '../../i18n/index.ts';
-import { plural } from '../../lib/format.ts';
+import { countOf } from '../../lib/format.ts';
 import { useFilters } from '../../lib/use-filters.ts';
 import { useSession } from '../auth/session.ts';
 import { PostList } from './post-list.tsx';
 import { usePosts, useTopics } from './queries.ts';
+import { publicPage } from '../../i18n/pages.ts';
 
 const t = text.community;
 const boards = POST_TOPICS.map((value) => ({ value, label: t.topics[value].name }));
@@ -50,7 +51,7 @@ function Boards() {
               <h2 className="text-h4">{t.topics[topic].name}</h2>
               <p className="mt-2 text-sm text-muted">{t.topics[topic].body}</p>
               {count > 0 && (
-                <p className="mono mt-4 text-primary">{plural(count, t.onePost, t.manyPosts)}</p>
+                <p className="mono mt-4 text-primary">{countOf(count, text.common.units.post)}</p>
               )}
             </li>
           );
@@ -93,7 +94,7 @@ function Feed() {
       </div>
       <div className="grid items-start gap-x-8 gap-y-10 lg:grid-cols-[800fr_384fr]">
         <div className="min-w-0">
-          <h2 className="sr-only">{t.manyPosts}</h2>
+          <h2 className="sr-only">{t.postsTitle}</h2>
           {tag && (
             <p className="mb-5 flex flex-wrap items-center gap-3">
               {t.tag} <strong className="wrap-anywhere">#{tag}</strong>
@@ -109,7 +110,7 @@ function Feed() {
                   <PostList posts={data.items} />
                   <Pagination
                     data={data}
-                    noun={t.onePost}
+                    noun={text.common.units.post}
                     onPage={(page) => filters.set('page', String(page))}
                   />
                 </>
@@ -161,7 +162,7 @@ export function CommunityPage() {
   const session = useSession();
   return (
     <div className="container-page py-12">
-      <PageMeta {...PUBLIC_PAGES['/community']} />
+      <PageMeta {...publicPage('/community')} />
       <header className="mb-10">
         <p className="eyebrow mb-4">{t.eyebrow}</p>
         <h1 className="text-h1">

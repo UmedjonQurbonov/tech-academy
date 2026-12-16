@@ -1,4 +1,4 @@
-import { JOB_LEVELS, JOB_TYPES, JOB_WORKPLACES, PUBLIC_PAGES } from '@wta/shared';
+import { JOB_LEVELS, JOB_TYPES, JOB_WORKPLACES } from '@wta/shared';
 import { Icon } from '../../components/ui/icon.tsx';
 import { Link } from 'react-router';
 import { EmptyState } from '../../components/shared/empty-state.tsx';
@@ -14,12 +14,16 @@ import { useCareerPaths } from '../courses/queries.ts';
 import { guidePaths } from './guide-paths.ts';
 import { JobList } from './job-list.tsx';
 import { useJobs } from './queries.ts';
+import { text, translate } from '../../i18n/index.ts';
+import { publicPage } from '../../i18n/pages.ts';
+
+const t = text.career;
 
 function Guides() {
   return (
     <section className="border-t border-line bg-white">
       <div className="container-page py-16">
-        <h2 className="text-h2">Prepare for the next step</h2>
+        <h2 className="text-h2">{t.guides}</h2>
         <ul className="mt-8 grid gap-x-14 border-t border-line md:grid-cols-2">
           {guidePaths.map((path) => (
             <li key={path} className="group relative flex gap-6 border-b border-line py-6">
@@ -29,10 +33,10 @@ function Guides() {
                     to={path}
                     className="decoration-pink decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0"
                   >
-                    {PUBLIC_PAGES[path].title}
+                    {publicPage(path).title}
                   </Link>
                 </h3>
-                <p className="mt-2 text-sm text-muted">{PUBLIC_PAGES[path].description}</p>
+                <p className="mt-2 text-sm text-muted">{publicPage(path).description}</p>
               </div>
               <Icon name="arrow_forward" className="mt-1 size-5 text-primary" />
             </li>
@@ -51,58 +55,59 @@ export function CareerCenterPage() {
   return (
     <>
       <div className="container-page py-12">
-        <PageMeta {...PUBLIC_PAGES['/career-center']} />
-        <PageHeader title="Career Center">
-          Jobs and internships, and practical guides to getting one.
-        </PageHeader>
+        <PageMeta {...publicPage('/career-center')} />
+        <PageHeader title={t.title}>{t.lead}</PageHeader>
         <search className="mb-10 block rounded-card border border-line bg-white p-5 sm:p-6">
           <form key={key} {...form} className="grid items-end gap-4 sm:grid-cols-[2fr_1fr_auto]">
             <TextField
-              label="Job or employer"
+              label={t.search}
               name="search"
               type="search"
               maxLength={100}
               defaultValue={filters.params.get('search') ?? ''}
             />
             <TextField
-              label="City or country"
+              label={t.place}
               name="location"
               type="search"
               maxLength={100}
               defaultValue={filters.params.get('location') ?? ''}
             />
             <Button type="submit" className="min-h-12">
-              Search
+              {text.common.search}
             </Button>
           </form>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <SelectField
-              label="Career path"
-              placeholder="All paths"
-              options={(paths.data ?? []).map((path) => ({ value: path.slug, label: path.title }))}
+              label={text.common.careerPath}
+              placeholder={t.allPaths}
+              options={(paths.data ?? []).map((path) => ({
+                value: path.slug,
+                label: translate(path.title),
+              }))}
               {...filters.select('path')}
             />
             <SelectField
-              label="Type"
-              placeholder="Any type"
+              label={text.common.type}
+              placeholder={text.common.anyType}
               options={toOptions(JOB_TYPES)}
               {...filters.select('type')}
             />
             <SelectField
-              label="Level"
-              placeholder="Any level"
+              label={text.common.level}
+              placeholder={text.common.anyLevel}
               options={toOptions(JOB_LEVELS)}
               {...filters.select('level')}
             />
             <SelectField
-              label="Workplace"
-              placeholder="Any workplace"
+              label={t.workplace}
+              placeholder={t.anyWorkplace}
               options={toOptions(JOB_WORKPLACES)}
               {...filters.select('workplace')}
             />
           </div>
         </search>
-        <h2 className="mb-6 text-h3">Open positions</h2>
+        <h2 className="mb-6 text-h3">{t.open}</h2>
         <QueryView query={jobs} lines={8}>
           {(data) =>
             data.items.length > 0 ? (
@@ -110,21 +115,21 @@ export function CareerCenterPage() {
                 <JobList jobs={data.items} />
                 <Pagination
                   data={data}
-                  noun="position"
+                  noun={text.common.units.position}
                   onPage={(page) => filters.set('page', String(page))}
                 />
               </>
             ) : (
-              <EmptyState title="No positions found">
+              <EmptyState title={t.none}>
                 {filters.params.size > 0 ? (
                   <>
-                    <p>Try another word or fewer filters.</p>
+                    <p>{text.common.fewerFilters}</p>
                     <Button variant="secondary" onClick={filters.clear}>
-                      Clear all filters
+                      {text.common.clearFilters}
                     </Button>
                   </>
                 ) : (
-                  <p>There are no open positions right now. The guides below are always here.</p>
+                  <p>{t.empty}</p>
                 )}
               </EmptyState>
             )

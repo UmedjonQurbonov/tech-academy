@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Link } from 'react-router';
+import { commonText } from '../../i18n/index.ts';
 
 const style = 'font-semibold text-primary underline underline-offset-4 hover:text-ink';
 
@@ -11,6 +12,6 @@ export const TextLink = (props: ComponentProps<typeof Link>) => (
 export const ExternalLink = ({ href, children }: { href: string; children: ReactNode }) => (
   <a href={href} target="_blank" rel="noreferrer" className={style}>
     {children}
-    <span className="sr-only"> (opens in a new tab)</span>
+    <span className="sr-only"> {commonText().newTab}</span>
   </a>
 );

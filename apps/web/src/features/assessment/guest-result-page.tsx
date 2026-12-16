@@ -10,6 +10,9 @@ import { useSession } from '../auth/session.ts';
 import { readGuestAnswers } from './guest-answers.ts';
 import { resultUrl, useGuestResult, useSaveGuestResult } from './queries.ts';
 import { ResultView } from './result-view.tsx';
+import { text } from '../../i18n/index.ts';
+
+const t = text.assessment.result;
 
 /** Logging in and registering return here, and then the result moves to the account. */
 const returnHere = { from: '/discover/result' };
@@ -33,23 +36,20 @@ function GuestResult({ answers }: { answers: AssessmentAnswers }) {
       result={result.data}
       actions={
         <ButtonLink to="/discover/questions" variant="outline">
-          Change my answers
+          {t.change}
         </ButtonLink>
       }
     >
-      <h2 className="text-h4">Keep this result</h2>
-      <p className="mt-2 mb-6 max-w-2xl text-sm">
-        Without an account it disappears when you close this tab. Create one to save it, take the
-        courses and compare results later.
-      </p>
+      <h2 className="text-h4">{t.keepTitle}</h2>
+      <p className="mt-2 mb-6 max-w-2xl text-sm">{t.keep}</p>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <ButtonLink to="/register" state={returnHere} variant="dark">
-          Create an account
+          {text.common.createAccount}
         </ButtonLink>
         <span className="text-sm">
-          Already with us?{' '}
+          {text.common.haveAccount}{' '}
           <TextLink to="/login" state={returnHere}>
-            Sign in
+            {text.common.signIn}
           </TextLink>
         </span>
       </div>
@@ -75,7 +75,7 @@ export function GuestResultPage() {
   if (Object.keys(answers).length === 0) return <Navigate to="/discover" replace />;
   return (
     <>
-      <PageMeta title="Your result" />
+      <PageMeta title={t.tab} />
       {session.data ? (
         session.data.user ? (
           <SaveResult answers={answers} />

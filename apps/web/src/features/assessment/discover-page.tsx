@@ -1,4 +1,4 @@
-import { ASSESSMENT_SECTIONS, PUBLIC_PAGES } from '@wta/shared';
+import { ASSESSMENT_SECTIONS } from '@wta/shared';
 import { Lines } from '../../components/shared/lines.tsx';
 import { PageMeta } from '../../components/shared/page.tsx';
 import { RadarChart } from '../../components/shared/radar-chart.tsx';
@@ -10,6 +10,7 @@ import { text } from '../../i18n/index.ts';
 import { useSession } from '../auth/session.ts';
 import { resultUrl, useAssessmentOverview } from './queries.ts';
 import { radarAxes, sectionIcons } from './sections.ts';
+import { publicPage } from '../../i18n/pages.ts';
 
 const t = text.discover;
 
@@ -32,7 +33,7 @@ function useProgress() {
     action: unfinished ? t.resume : latest ? t.retake : t.start,
     latest,
     progress: unfinished
-      ? `You have answered ${data.answeredCount} of ${data.questionCount} questions.`
+      ? text.assessment.answered(data.answeredCount, data.questionCount)
       : undefined,
   };
 }
@@ -156,7 +157,7 @@ function Structure() {
             ))}
           </ol>
           <p className="mt-6 text-sm text-muted">
-            {t.privacy} <TextLink to="/privacy">Privacy Policy</TextLink>
+            {t.privacy} <TextLink to="/privacy">{text.footer.privacy}</TextLink>
           </p>
         </div>
       </div>
@@ -167,7 +168,7 @@ function Structure() {
 export function DiscoverPage() {
   return (
     <>
-      <PageMeta {...PUBLIC_PAGES['/discover']} />
+      <PageMeta {...publicPage('/discover')} />
       <Hero />
       <Structure />
     </>

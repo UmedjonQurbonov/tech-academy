@@ -2,7 +2,7 @@ import type { BookCollectionCard } from '@wta/shared';
 import { Link } from 'react-router';
 import { Icon } from '../../components/ui/icon.tsx';
 import { text } from '../../i18n/index.ts';
-import { plural } from '../../lib/format.ts';
+import { countOf } from '../../lib/format.ts';
 
 export const collectionUrl = (slug: string) => `/reading-room?list=${slug}`;
 
@@ -17,7 +17,7 @@ export const CollectionLinks = ({ items }: { items: BookCollectionCard[] }) => (
             </Link>
           </p>
           <p className="mt-0.5 text-sm text-muted">
-            {plural(list.bookCount, text.books.lists.one, text.books.lists.many)}
+            {countOf(list.bookCount, text.common.units.book)}
           </p>
         </div>
         <Icon name="arrow_outward" className="size-4 text-primary" />

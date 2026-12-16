@@ -9,6 +9,9 @@ import { TextLink } from '../../components/ui/text-link.tsx';
 import { api } from '../../lib/api.ts';
 import { showServerErrors } from '../../lib/form-errors.ts';
 import { AuthPage } from './auth-page.tsx';
+import { text } from '../../i18n/index.ts';
+
+const t = text.auth.forgot;
 
 export function ForgotPasswordPage() {
   const [sentTo, setSentTo] = useState('');
@@ -19,16 +22,9 @@ export function ForgotPasswordPage() {
   const { errors } = form.formState;
 
   return (
-    <AuthPage
-      title="Reset your password"
-      intro="Enter the email you registered with and we will send you a link."
-      footer={<TextLink to="/login">Back to login</TextLink>}
-    >
+    <AuthPage title={t.title} intro={t.intro} footer={<TextLink to="/login">{t.back}</TextLink>}>
       {sentTo ? (
-        <Alert tone="success">
-          If {sentTo} has an account, a reset link is on its way. It works for 30 minutes. Check
-          your spam folder if you do not see it.
-        </Alert>
+        <Alert tone="success">{t.sent(sentTo)}</Alert>
       ) : (
         <form
           noValidate
@@ -41,14 +37,14 @@ export function ForgotPasswordPage() {
         >
           {errors.root?.message && <Alert tone="error">{errors.root.message}</Alert>}
           <TextField
-            label="Email"
+            label={text.auth.email}
             type="email"
             autoComplete="email"
             error={errors.email?.message}
             {...form.register('email')}
           />
           <Button type="submit" className="w-full" pending={form.formState.isSubmitting}>
-            Send reset link
+            {t.submit}
           </Button>
         </form>
       )}

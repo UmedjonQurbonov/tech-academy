@@ -19,7 +19,7 @@ export function ResultPage() {
   if (isNotFound(result.error)) return <NotFoundPage />;
   return (
     <>
-      <PageMeta title="Your result" />
+      <PageMeta title={text.assessment.result.tab} />
       {!result.data && (
         <div className="container-page py-12">
           <QueryView query={result} lines={10}>
@@ -31,7 +31,7 @@ export function ResultPage() {
         <ResultView
           result={result.data}
           title={name ? `${text.result.title}, ${name}` : undefined}
-          note={`Completed on ${formatDate(result.data.completedAt)}.`}
+          note={text.assessment.result.completedOn(formatDate(result.data.completedAt))}
           actions={
             <ButtonLink to="/discover/questions" variant="outline">
               <Icon name="restart_alt" className="size-4" />
@@ -46,7 +46,7 @@ export function ResultPage() {
               <Icon name="wand_stars" className="size-4" />
               {text.mentor.talk}
             </ButtonLink>
-            <TextLink to="/dashboard/assessment">All results</TextLink>
+            <TextLink to="/dashboard/assessment">{text.assessment.result.all}</TextLink>
           </div>
         </ResultView>
       )}

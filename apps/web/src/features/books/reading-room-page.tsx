@@ -1,5 +1,5 @@
 import type { BookPick, ReadingRoom } from '@wta/shared';
-import { BOOK_CATEGORIES, PUBLIC_PAGES } from '@wta/shared';
+import { BOOK_CATEGORIES } from '@wta/shared';
 import { useState } from 'react';
 import { EmptyState } from '../../components/shared/empty-state.tsx';
 import { Lines } from '../../components/shared/lines.tsx';
@@ -13,7 +13,7 @@ import { Button, ButtonLink } from '../../components/ui/button.tsx';
 import { FilterChips } from '../../components/ui/chips.tsx';
 import { Icon } from '../../components/ui/icon.tsx';
 import { text } from '../../i18n/index.ts';
-import { plural } from '../../lib/format.ts';
+import { countOf, formatMonthOfYear } from '../../lib/format.ts';
 import { useFilters } from '../../lib/use-filters.ts';
 import { useSession } from '../auth/session.ts';
 import { CirclesArt } from '../home/art.tsx';
@@ -23,12 +23,11 @@ import { collectionUrl } from './collection-links.tsx';
 import { useBooks, useMyReading, useReadingRoom } from './queries.ts';
 import { ReadingList } from './reading-list.tsx';
 import { SalonCard } from './salon-card.tsx';
+import { publicPage } from '../../i18n/pages.ts';
 
 const t = text.books;
 const LIBRARY = 'library';
 const OPEN_SHOWN = 3;
-
-const thisMonth = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
 
 function Hero() {
   const session = useSession();
@@ -37,7 +36,7 @@ function Hero() {
       <div className="container-page section-y grid items-center gap-12 lg:grid-cols-2">
         <div>
           <p className="eyebrow mb-6 text-berry">
-            {t.name} • {thisMonth.format(new Date())}
+            {t.name} • {formatMonthOfYear(new Date())}
           </p>
           <h1 className="text-display">
             <Lines>{t.title}</Lines>
@@ -151,7 +150,7 @@ function Library({ room }: { room: ReadingRoom | undefined }) {
         >
           {books.data && (
             <p className="mono text-muted" aria-live="polite">
-              {t.library.showing} {plural(books.data.total, t.library.one, t.library.many)}
+              {t.library.showing} {countOf(books.data.total, text.common.units.title)}
             </p>
           )}
         </SectionHeading>
@@ -180,7 +179,7 @@ function Library({ room }: { room: ReadingRoom | undefined }) {
                 {data.total > data.pageSize && (
                   <Pagination
                     data={data}
-                    noun={t.library.one}
+                    noun={text.common.units.title}
                     onPage={(page) => filters.set('page', String(page))}
                   />
                 )}
@@ -206,7 +205,7 @@ export function ReadingRoomPage() {
   const room = useReadingRoom();
   return (
     <>
-      <PageMeta {...PUBLIC_PAGES['/reading-room']} />
+      <PageMeta {...publicPage('/reading-room')} />
       <Hero />
       <div className="border-b border-line">
         <div className="container-page py-12">
@@ -237,7 +236,7 @@ export function ReadingRoomPage() {
                   className="flex flex-col items-start rounded-card border border-line bg-white p-6"
                 >
                   <p className="mono text-primary">
-                    {plural(list.bookCount, t.lists.one, t.lists.many)}
+                    {countOf(list.bookCount, text.common.units.book)}
                   </p>
                   <h3 className="mt-3 text-h4">{list.title}</h3>
                   <p className="mt-2 mb-5 text-sm text-muted">{list.summary}</p>

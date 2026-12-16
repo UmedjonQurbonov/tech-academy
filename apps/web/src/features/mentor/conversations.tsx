@@ -6,7 +6,7 @@ import { Button, ButtonLink } from '../../components/ui/button.tsx';
 import { Dialog } from '../../components/ui/dialog.tsx';
 import { Icon } from '../../components/ui/icon.tsx';
 import { TextLink } from '../../components/ui/text-link.tsx';
-import { text } from '../../i18n/index.ts';
+import { text, translate } from '../../i18n/index.ts';
 import { useAssessmentOverview, resultUrl } from '../assessment/queries.ts';
 import { useForgetMentor } from './queries.ts';
 import { SettingsForm } from './settings-form.tsx';
@@ -44,7 +44,7 @@ function LinkedProfile({ shared }: { shared: boolean }) {
         {!latest
           ? t.noResult
           : shared
-            ? `${t.directions}: ${latest.paths.map(({ title }) => title).join(', ')}`
+            ? `${t.directions}: ${latest.paths.map(({ title }) => translate(title)).join(', ')}`
             : t.notShared}
       </p>
       <p className="mt-3">

@@ -29,7 +29,7 @@ export function Materials({ materials }: { materials: LessonMaterial[] }) {
                   {title}
                 </span>
                 <span className="mono block wrap-anywhere text-muted">{describeLink(url)}</span>
-                <span className="sr-only"> (opens in a new tab)</span>
+                <span className="sr-only"> {text.common.newTab}</span>
               </span>
               <Icon name="arrow_outward" className="mt-0.5 size-4 text-muted" />
             </a>

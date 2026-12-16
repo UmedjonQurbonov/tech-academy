@@ -5,6 +5,7 @@ import { Alert } from '../../components/ui/alert.tsx';
 import { Button, ButtonLink } from '../../components/ui/button.tsx';
 import { useSession } from '../auth/session.ts';
 import { useBookmarkChange, useBookmarks } from './queries.ts';
+import { text } from '../../i18n/index.ts';
 
 /** Saves a page for later. Visitors without an account are asked to sign in and come back. */
 export function SaveButton({ kind, id }: { kind: BookmarkKind; id: string }) {
@@ -17,7 +18,7 @@ export function SaveButton({ kind, id }: { kind: BookmarkKind; id: string }) {
     return (
       <ButtonLink to="/login" state={{ from: pathname }} variant="secondary" className="w-full">
         <Icon name="bookmark" className="size-4" />
-        Sign in to save
+        {text.saved.signIn}
       </ButtonLink>
     );
   }
@@ -38,7 +39,7 @@ export function SaveButton({ kind, id }: { kind: BookmarkKind; id: string }) {
             className={`size-4 ${saved ? 'text-primary' : ''}`}
           />
         )}
-        {saved ? 'Saved' : 'Save for later'}
+        {saved ? text.saved.isSaved : text.saved.save}
       </Button>
       {change.isError && <Alert tone="error">{change.error.message}</Alert>}
     </>

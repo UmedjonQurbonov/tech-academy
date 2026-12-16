@@ -31,7 +31,7 @@ export function NotificationsPage() {
                 <NotificationList items={data.items} />
                 <Pagination
                   data={data}
-                  noun="notification"
+                  noun={text.common.units.notification}
                   onPage={(next) => filters.set('page', String(next))}
                 />
               </>

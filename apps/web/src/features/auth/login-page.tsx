@@ -10,6 +10,9 @@ import { TextLink } from '../../components/ui/text-link.tsx';
 import { showServerErrors } from '../../lib/form-errors.ts';
 import { AuthPage } from './auth-page.tsx';
 import { useSessionMutation } from './session.ts';
+import { text } from '../../i18n/index.ts';
+
+const t = text.auth.login;
 
 export function LoginPage() {
   const state = useLocation().state as { passwordChanged?: boolean } | null;
@@ -22,13 +25,13 @@ export function LoginPage() {
 
   return (
     <AuthPage
-      title="Welcome back"
-      intro="Sign in to continue where you left off."
+      title={t.title}
+      intro={t.intro}
       footer={
         <>
-          New to the academy?{' '}
+          {t.newHere}{' '}
           <TextLink to="/register" state={state}>
-            Create an account
+            {text.common.createAccount}
           </TextLink>
         </>
       }
@@ -41,27 +44,27 @@ export function LoginPage() {
         )}
       >
         {state?.passwordChanged && !errors.root && (
-          <Alert tone="success">Your password was changed. Sign in with the new one.</Alert>
+          <Alert tone="success">{t.passwordChanged}</Alert>
         )}
         {errors.root?.message && <Alert tone="error">{errors.root.message}</Alert>}
         <TextField
-          label="Email"
+          label={text.auth.email}
           type="email"
           autoComplete="email"
           error={errors.email?.message}
           {...form.register('email')}
         />
         <PasswordField
-          label="Password"
+          label={text.auth.password}
           autoComplete="current-password"
           error={errors.password?.message}
           {...form.register('password')}
         />
         <p className="text-sm">
-          <TextLink to="/forgot-password">Forgot your password?</TextLink>
+          <TextLink to="/forgot-password">{t.forgot}</TextLink>
         </p>
         <Button type="submit" className="w-full" pending={form.formState.isSubmitting}>
-          Sign in
+          {t.submit}
         </Button>
       </form>
     </AuthPage>

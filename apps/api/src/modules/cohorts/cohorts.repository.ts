@@ -22,6 +22,7 @@ const toData = <T extends CohortInput>({ startsOn, ...cohort }: T) => ({
 
 const applicantSelect = {
   email: true,
+  language: true,
   profile: { select: { displayName: true } },
 } satisfies Prisma.UserSelect;
 
@@ -161,7 +162,7 @@ export const createCohortsRepository = (db: Db) => ({
   listApplicants: (cohortId: string, statuses: CohortApplicationStatus[]) =>
     db.user.findMany({
       where: { cohortApplications: { some: { cohortId, status: { in: statuses } } } },
-      select: { id: true, email: true },
+      select: { id: true, email: true, language: true },
     }),
 
   /**

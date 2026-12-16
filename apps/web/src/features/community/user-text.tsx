@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { text } from '../../i18n/index.ts';
 
 const LINK = /(https:\/\/[^\s<>"]+[^\s<>".,;:!?)\]])/;
 
@@ -19,7 +20,7 @@ export const UserText = ({ children }: { children: string }) => (
           className="font-medium text-primary underline underline-offset-4 hover:text-ink"
         >
           {part}
-          <span className="sr-only"> (opens in a new tab)</span>
+          <span className="sr-only"> {text.common.newTab}</span>
         </a>
       ) : (
         <Fragment key={index}>{part}</Fragment>

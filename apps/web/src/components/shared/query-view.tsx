@@ -2,6 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { Skeleton } from '../ui/skeleton.tsx';
 import { LoadError } from './load-error.tsx';
+import { commonText } from '../../i18n/index.ts';
 
 interface QueryViewProps<T> {
   query: UseQueryResult<T, Error>;
@@ -16,7 +17,7 @@ export function QueryView<T>({ query, lines, children }: QueryViewProps<T>) {
   if (query.data === undefined) {
     return (
       <LoadError
-        error={query.error ?? new Error('Something went wrong. Try again.')}
+        error={query.error ?? new Error(commonText().wrong)}
         onRetry={() => void query.refetch()}
       />
     );

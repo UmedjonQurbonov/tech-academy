@@ -1,6 +1,7 @@
 import type {
   AdminUserListItem,
   CommunityProfileInput,
+  LanguageInput,
   Paginated,
   SessionUser,
   TeacherProfileInput,
@@ -23,6 +24,10 @@ const toListItem = ({ profile, createdAt, ...user }: UserRow): AdminUserListItem
 export const createUsersService = (repository: UsersRepository) => ({
   async updateProfile(userId: string, input: UpdateProfileInput): Promise<SessionUser> {
     return toSessionUser(await repository.updateProfile(userId, input));
+  },
+
+  async setLanguage(userId: string, input: LanguageInput): Promise<SessionUser> {
+    return toSessionUser(await repository.setLanguage(userId, input));
   },
 
   /** The part of the profile that others can read. */

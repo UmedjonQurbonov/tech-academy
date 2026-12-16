@@ -5,22 +5,22 @@ import { text } from '../../i18n/index.ts';
 import { useExampleResult } from './queries.ts';
 import { ResultView } from './result-view.tsx';
 
+const t = text.assessment.sample;
+
 export function ExamplePage() {
   const example = useExampleResult();
   return (
     <>
-      <PageMeta title="Sample result" />
+      <PageMeta title={t.tab} />
       {example.data ? (
         <ResultView
           result={example.data}
           badge={text.result.sampleBadge}
           title={text.result.sampleTitle}
-          lead="The answers behind this sample are invented. The result is calculated from them in the same way as yours will be."
+          lead={t.lead}
         >
-          <h2 className="text-h4">Now it is your turn</h2>
-          <p className="mt-2 mb-6 max-w-2xl text-sm">
-            Twenty short questions, no account needed. You can change any answer on the way.
-          </p>
+          <h2 className="text-h4">{t.turnTitle}</h2>
+          <p className="mt-2 mb-6 max-w-2xl text-sm">{t.turn}</p>
           <ButtonLink to="/discover/questions" variant="dark">
             {text.discover.start}
           </ButtonLink>

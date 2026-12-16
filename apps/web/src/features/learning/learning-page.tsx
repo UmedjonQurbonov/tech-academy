@@ -39,7 +39,7 @@ function LessonLink({ courseId, lesson, number, current }: LessonLinkProps) {
       />
       <span className="flex-1">
         {number} {lesson.title}
-        {completed && <span className="sr-only"> (completed)</span>}
+        {completed && <span className="sr-only"> ({t.completed.toLowerCase()})</span>}
         {changes && (
           <span className="mt-0.5 block text-xs font-semibold text-berry">
             {t.states.CHANGES_REQUESTED}
@@ -145,7 +145,7 @@ function LessonView({ course, lessonId }: { course: LearningCourse; lessonId: st
               {embedUrl && (
                 <iframe
                   src={embedUrl}
-                  title={`Video: ${title}`}
+                  title={`${t.video}: ${title}`}
                   loading="lazy"
                   allow="fullscreen; picture-in-picture"
                   // The video sites refuse to play without knowing which site embeds them.
@@ -356,7 +356,7 @@ export function LearningPage() {
       <main {...mainProps} className="container-page flex-1 py-12 outline-none">
         {isNotFound(course.error) ? (
           <>
-            <PageMeta title="Not enrolled" />
+            <PageMeta title={t.notEnrolledTab} />
             <PageHeader title={t.notEnrolledTitle}>{t.notEnrolled}</PageHeader>
             <ButtonLink to="/courses">{t.browse}</ButtonLink>
           </>

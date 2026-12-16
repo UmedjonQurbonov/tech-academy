@@ -27,7 +27,7 @@ export function PostPage() {
           const back = data.book
             ? { to: `/reading-room/${data.book.slug}`, label: data.book.title }
             : { to: '/community', label: t.back };
-          const title = data.title || text.books.book.one;
+          const title = data.title || text.books.book.note;
           return (
             <>
               <PageMeta title={title} />

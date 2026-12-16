@@ -56,7 +56,7 @@ test('an administrator reads the figures and answers an application, the student
   await expect(page.getByText(`${name} — Design a Small App Screen`)).toHaveCount(0);
   if (test.info().project.name === 'desktop') {
     await page.goto('/dashboard');
-    for (const width of [1100, 1280]) {
+    for (const width of [1100, 1280, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       await expect(bell(page)).toBeVisible();
       await expectNoOverflow(page);

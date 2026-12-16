@@ -20,7 +20,7 @@ const receivedSelect = {
   enrollment: {
     select: {
       userId: true,
-      user: { select: { email: true, profile: { select: { displayName: true } } } },
+      user: { select: { email: true, language: true, profile: { select: { displayName: true } } } },
     },
   },
 } satisfies Prisma.SubmissionSelect;

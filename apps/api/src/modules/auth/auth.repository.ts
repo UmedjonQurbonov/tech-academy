@@ -4,9 +4,9 @@ import type { Db } from '../../lib/prisma.ts';
 const withProfile = { profile: true } as const;
 
 export const createAuthRepository = (db: Db) => ({
-  createUser: ({ email, displayName }: RegisterInput, passwordHash: string) =>
+  createUser: ({ email, displayName, language }: RegisterInput, passwordHash: string) =>
     db.user.create({
-      data: { email, passwordHash, profile: { create: { displayName } } },
+      data: { email, passwordHash, language, profile: { create: { displayName } } },
       include: withProfile,
     }),
 

@@ -36,7 +36,7 @@ test('a visitor enrolls in a course and learns it to the end', async ({ page, em
   // Coming back later continues from the same lesson.
   await page.goto('/dashboard');
   await checkPage(page, 'dashboard');
-  await page.getByRole('link', { name: /^Continue First Steps/ }).click();
+  await page.getByRole('link', { name: /^Continue: First Steps/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Your first HTML file' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Complete and continue' }).click();

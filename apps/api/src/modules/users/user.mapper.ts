@@ -6,6 +6,7 @@ export const toSessionUser = (user: User & { profile: UserProfile | null }): Ses
   id: user.id,
   email: user.email,
   role: user.role,
+  language: user.language,
   displayName: user.profile?.displayName ?? '',
   bio: user.profile?.bio ?? '',
   headline: user.profile?.headline ?? '',

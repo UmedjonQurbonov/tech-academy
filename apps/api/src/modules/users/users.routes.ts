@@ -1,6 +1,7 @@
 import type { SessionResponse } from '@wta/shared';
 import {
   communityProfileSchema,
+  languageSchema,
   teacherProfileSchema,
   updateProfileSchema,
   updateUserAccessSchema,
@@ -19,6 +20,12 @@ export function createMeRoutes(users: UsersService): Router {
   router.patch('/profile', async (req, res) => {
     const input = updateProfileSchema.parse(req.body);
     const body: SessionResponse = { user: await users.updateProfile(currentUser(res).id, input) };
+    res.json(body);
+  });
+
+  router.patch('/language', async (req, res) => {
+    const input = languageSchema.parse(req.body);
+    const body: SessionResponse = { user: await users.setLanguage(currentUser(res).id, input) };
     res.json(body);
   });
 

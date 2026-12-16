@@ -1,3 +1,6 @@
+import { dateFormatIn } from './dates.ts';
+import type { Language } from './languages.ts';
+
 /**
  * Events are stored as exact moments, but people plan them on a wall clock: "18:00 in Dushanbe".
  * These helpers translate between the two. A wall time looks like an <input type="datetime-local">
@@ -50,8 +53,12 @@ export function fromWallTime(wallTime: string, timeZone: string): Date | undefin
 }
 
 /** "Thursday, January 15, 2026 at 18:00 GMT+5": the offset leaves no doubt about the zone. */
-export const formatMoment = (moment: Date | string, timeZone: string): string =>
-  new Intl.DateTimeFormat('en', {
+export const formatMoment = (
+  moment: Date | string,
+  timeZone: string,
+  language: Language = 'en',
+): string =>
+  dateFormatIn(language, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -61,4 +68,4 @@ export const formatMoment = (moment: Date | string, timeZone: string): string =>
     hourCycle: 'h23',
     timeZoneName: 'shortOffset',
     timeZone,
-  }).format(new Date(moment));
+  })(new Date(moment));

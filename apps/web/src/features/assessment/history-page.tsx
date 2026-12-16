@@ -6,6 +6,9 @@ import { ButtonLink } from '../../components/ui/button.tsx';
 import { TextLink } from '../../components/ui/text-link.tsx';
 import { formatDate } from '../../lib/format.ts';
 import { resultUrl, useAssessmentOverview } from './queries.ts';
+import { text, translate } from '../../i18n/index.ts';
+
+const t = text.assessment.history;
 
 function History({
   data: { history, answeredCount, questionCount },
@@ -13,16 +16,14 @@ function History({
   data: AssessmentOverview;
 }) {
   const unfinished = answeredCount > 0;
-  const progress = `You have answered ${answeredCount} of ${questionCount} questions.`;
+  const progress = text.assessment.answered(answeredCount, questionCount);
   if (history.length === 0) {
     return (
-      <EmptyState title="No results yet">
-        <p>
-          {unfinished
-            ? progress
-            : 'Twenty short questions show your strengths and the career paths where they are useful.'}
-        </p>
-        <ButtonLink to="/discover/questions">{unfinished ? 'Continue' : 'Start'}</ButtonLink>
+      <EmptyState title={t.none}>
+        <p>{unfinished ? progress : t.noneBody}</p>
+        <ButtonLink to="/discover/questions">
+          {unfinished ? text.assessment.next : t.start}
+        </ButtonLink>
       </EmptyState>
     );
   }
@@ -35,19 +36,24 @@ function History({
               <h2 className="text-h4">{formatDate(completedAt)}</h2>
               <p className="mt-1 text-muted">
                 {paths
-                  .map(({ title, match }) => (match === undefined ? title : `${title} ${match}%`))
+                  .map(({ title, match }) =>
+                    [translate(title), match !== undefined && `${match}%`]
+                      .filter(Boolean)
+                      .join(' '),
+                  )
                   .join(', ')}
               </p>
             </div>
             <TextLink to={resultUrl(id)}>
-              See the result<span className="sr-only"> of {formatDate(completedAt)}</span>
+              {t.open}
+              <span className="sr-only"> {t.of(formatDate(completedAt))}</span>
             </TextLink>
           </li>
         ))}
       </ul>
       <div className="mt-8 flex flex-wrap items-center gap-5">
         <ButtonLink to="/discover/questions">
-          {unfinished ? 'Continue' : 'Take it again'}
+          {unfinished ? text.assessment.next : t.again}
         </ButtonLink>
         {unfinished && <p className="text-sm text-muted">{progress}</p>}
       </div>
@@ -58,10 +64,8 @@ function History({
 export function HistoryPage() {
   return (
     <div className="container-page py-12">
-      <PageMeta title="My results" />
-      <PageHeader title="My results">
-        What you discovered about yourself, newest first. Nobody else sees this page.
-      </PageHeader>
+      <PageMeta title={t.title} />
+      <PageHeader title={t.title}>{t.lead}</PageHeader>
       <QueryView query={useAssessmentOverview()} lines={5}>
         {(data) => <History data={data} />}
       </QueryView>

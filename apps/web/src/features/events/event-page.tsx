@@ -11,42 +11,41 @@ import { Button, ButtonLink } from '../../components/ui/button.tsx';
 import { ConfirmDialog } from '../../components/ui/dialog.tsx';
 import { ExternalLink, TextLink } from '../../components/ui/text-link.tsx';
 import { isNotFound } from '../../lib/api.ts';
-import { formatEnum, plural } from '../../lib/format.ts';
+import { countOf, formatEnum } from '../../lib/format.ts';
 import { useSession } from '../auth/session.ts';
 import { EventTime } from './event-time.tsx';
 import { useEvent, useRegistration } from './queries.ts';
+import { text } from '../../i18n/index.ts';
+
+const t = text.events;
 
 function Registered({ event }: { event: EventDetail }) {
   const registration = useRegistration(event.id);
   const [confirming, setConfirming] = useState(false);
   return (
     <div className="space-y-5">
-      <Alert tone="success">You are registered.</Alert>
+      <Alert tone="success">{t.registered}</Alert>
       {event.joinUrl && (
         <p>
-          <ExternalLink href={event.joinUrl}>Join online</ExternalLink>
-          <span className="mt-1 block text-sm text-muted">
-            Only people who registered see this link.
-          </span>
+          <ExternalLink href={event.joinUrl}>{t.join}</ExternalLink>
+          <span className="mt-1 block text-sm text-muted">{t.joinNote}</span>
         </p>
       )}
-      {event.isOnline && !event.joinUrl && (
-        <p className="text-sm text-muted">The link to join will appear here before the event.</p>
-      )}
+      {event.isOnline && !event.joinUrl && <p className="text-sm text-muted">{t.noLink}</p>}
       <Button variant="secondary" className="w-full" onClick={() => setConfirming(true)}>
-        Cancel registration
+        {t.cancel}
       </Button>
       {confirming && (
         <ConfirmDialog
-          title="Cancel your registration?"
-          confirmLabel="Cancel registration"
-          cancelLabel="Keep it"
+          title={t.cancelTitle}
+          confirmLabel={t.cancel}
+          cancelLabel={t.keep}
           pending={registration.isPending}
           error={registration.error}
           onCancel={() => setConfirming(false)}
           onConfirm={() => registration.mutate(false, { onSuccess: () => setConfirming(false) })}
         >
-          <p>Your seat will be free for someone else.</p>
+          <p>{t.cancelBody}</p>
         </ConfirmDialog>
       )}
     </div>
@@ -61,37 +60,33 @@ function RegisterAction({ event }: { event: EventDetail }) {
   const from = { from: `/events/${event.slug}` };
 
   if (event.status === 'CANCELLED') {
-    return <Alert tone="error">This event is cancelled.</Alert>;
+    return <Alert tone="error">{t.isCancelled}</Alert>;
   }
   if (Date.parse(event.endsAt) <= openedAt) {
-    return <p className="text-sm text-muted">This event is over.</p>;
+    return <p className="text-sm text-muted">{t.isOver}</p>;
   }
   if (Date.parse(event.startsAt) <= openedAt) {
     return (
       <div className="space-y-3 text-sm">
-        <p className="text-muted">This event has started. Registration is closed.</p>
-        {event.joinUrl && <ExternalLink href={event.joinUrl}>Join online</ExternalLink>}
+        <p className="text-muted">{t.started}</p>
+        {event.joinUrl && <ExternalLink href={event.joinUrl}>{t.join}</ExternalLink>}
       </div>
     );
   }
   if (event.registered) return <Registered event={event} />;
   if (event.seatsLeft === 0) {
-    return (
-      <p className="text-sm text-muted">
-        All seats are taken. A seat may become free if someone cancels.
-      </p>
-    );
+    return <p className="text-sm text-muted">{t.full}</p>;
   }
   if (!user) {
     return (
       <>
         <ButtonLink to="/register" state={from} className="w-full">
-          Create an account to register
+          {t.createAccount}
         </ButtonLink>
         <p className="mt-4 text-center text-sm text-muted">
-          Already with us?{' '}
+          {text.common.haveAccount}{' '}
           <TextLink to="/login" state={from}>
-            Sign in
+            {text.common.signIn}
           </TextLink>
         </p>
       </>
@@ -104,7 +99,7 @@ function RegisterAction({ event }: { event: EventDetail }) {
         pending={registration.isPending}
         onClick={() => registration.mutate(true)}
       >
-        Register
+        {t.submit}
       </Button>
       {registration.isError && <Alert tone="error">{registration.error.message}</Alert>}
     </div>
@@ -117,41 +112,41 @@ function EventView({ event }: { event: EventDetail }) {
       <PageMeta title={event.title} description={event.summary} />
       <div>
         <p className="text-sm">
-          <TextLink to="/events">All events</TextLink>
+          <TextLink to="/events">{t.all}</TextLink>
         </p>
         <h1 className="mt-3 text-h1">{event.title}</h1>
         <p className="mt-5 max-w-2xl text-lg text-muted">{event.summary}</p>
         {event.isDemo && (
           <p className="mt-5 flex flex-wrap items-center gap-3 text-sm">
-            <Badge>Demo</Badge> A sample event. It will not take place.
+            <Badge>{text.common.demo}</Badge> {t.demo}
           </p>
         )}
         <section className="mt-12">
-          <h2 className="mb-5 text-h3">About the event</h2>
+          <h2 className="mb-5 text-h3">{t.about}</h2>
           <Markdown>{event.description}</Markdown>
         </section>
       </div>
       <aside className="rounded-card border border-line bg-white p-6">
         <dl className="mb-6 space-y-4">
           <div>
-            <dt className="text-sm text-muted">When</dt>
+            <dt className="text-sm text-muted">{t.when}</dt>
             <dd className="mt-0.5 font-semibold [&_span+span]:font-normal">
               <EventTime event={event} />
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-muted">Where</dt>
+            <dt className="text-sm text-muted">{t.where}</dt>
             <dd className="mt-0.5 font-semibold wrap-anywhere">
-              {event.isOnline ? 'Online' : event.place}
+              {event.isOnline ? t.online : event.place}
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-muted">Type</dt>
+            <dt className="text-sm text-muted">{text.common.type}</dt>
             <dd className="mt-0.5 font-semibold">{formatEnum(event.type)}</dd>
           </div>
           {event.book && (
             <div>
-              <dt className="text-sm text-muted">Book</dt>
+              <dt className="text-sm text-muted">{t.book}</dt>
               <dd className="mt-0.5">
                 <TextLink to={`/reading-room/${event.book.slug}`}>{event.book.title}</TextLink>
               </dd>
@@ -159,8 +154,10 @@ function EventView({ event }: { event: EventDetail }) {
           )}
           {event.seatsLeft !== null && (
             <div>
-              <dt className="text-sm text-muted">Seats</dt>
-              <dd className="mt-0.5 font-semibold">{plural(event.seatsLeft, 'seat')} left</dd>
+              <dt className="text-sm text-muted">{t.seats}</dt>
+              <dd className="mt-0.5 font-semibold">
+                {t.seatsLeft(countOf(event.seatsLeft, text.common.units.seat))}
+              </dd>
             </div>
           )}
         </dl>

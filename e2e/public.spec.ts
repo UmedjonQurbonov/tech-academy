@@ -92,7 +92,7 @@ test('pages fit every screen width', async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByText('Loading')).toHaveCount(0);
-    for (const width of [320, 768, 1024, 1100, 1440, 1920]) {
+    for (const width of [320, 768, 1024, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await expectNoOverflow(page);
     }

@@ -20,6 +20,7 @@ import { Comments } from '../community/comments.tsx';
 import { actionStyle, ContentActions } from '../community/content-actions.tsx';
 import { useAddNote, useNotes } from '../community/queries.ts';
 import { UserText } from '../community/user-text.tsx';
+import { countOf } from '../../lib/format.ts';
 
 const t = text.books.book;
 
@@ -82,7 +83,7 @@ function NoteForm({ book, onAdded }: { book: BookDetail; onAdded: () => void }) 
 
 function Note({ note }: { note: Post }) {
   const [open, setOpen] = useState(false);
-  const { reply, oneReply, manyReplies } = text.community;
+  const { reply, replies } = text.community;
   const count = note.commentCount;
   return (
     <li className="py-7">
@@ -105,7 +106,7 @@ function Note({ note }: { note: Post }) {
           onClick={() => setOpen(!open)}
         >
           <Icon name="forum" className="size-4" />
-          {count === 0 ? reply : `${count} ${count === 1 ? oneReply : manyReplies}`}
+          {count === 0 ? reply : replies(count)}
         </button>
       </ContentActions>
       {open && (
@@ -134,7 +135,7 @@ function Notes({ book }: { book: BookDetail }) {
                   ))}
                 </ul>
                 {data.total > data.pageSize && (
-                  <Pagination data={data} noun={t.one.toLowerCase()} onPage={setPage} />
+                  <Pagination data={data} noun={text.common.units.note} onPage={setPage} />
                 )}
               </>
             ) : (
@@ -158,9 +159,7 @@ export function BookNotes({ book }: { book: BookDetail }) {
         <h2 id="notes-heading" className="text-h3">
           {t.discussion}
         </h2>
-        <p className="mono text-muted">
-          {book.noteCount} {book.noteCount === 1 ? t.one : t.many}
-        </p>
+        <p className="mono text-muted">{countOf(book.noteCount, text.common.units.note)}</p>
       </div>
       {session.data?.user ? (
         <Notes book={book} />

@@ -1,5 +1,6 @@
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { ApiError } from './api.ts';
+import { commonText } from '../i18n/index.ts';
 
 /** Shows server errors next to their fields, and anything else above the form. */
 export function showServerErrors<T extends FieldValues, Output = T>(
@@ -15,7 +16,7 @@ export function showServerErrors<T extends FieldValues, Output = T>(
     form.setError(name as Path<T>, { message }, { shouldFocus: index === 0 });
   });
   if (fields.length === 0) {
-    const message = error instanceof Error ? error.message : 'Something went wrong. Try again.';
+    const message = error instanceof Error ? error.message : commonText().wrong;
     form.setError('root', { message });
   }
 }

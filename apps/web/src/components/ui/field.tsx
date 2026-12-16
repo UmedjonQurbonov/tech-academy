@@ -1,6 +1,7 @@
 import { Icon } from './icon.tsx';
 import type { ComponentProps, ReactNode } from 'react';
 import { useId, useState } from 'react';
+import { commonText, translate } from '../../i18n/index.ts';
 
 export const control =
   'w-full rounded-control border border-field bg-white px-3.5 py-2.5 text-base ' +
@@ -43,7 +44,7 @@ export function Field({
       )}
       {error && (
         <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-danger">
-          {error}
+          {translate(error)}
         </p>
       )}
     </div>
@@ -116,7 +117,7 @@ export function PasswordField({
           <button
             type="button"
             className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-control text-muted hover:text-ink"
-            aria-label={visible ? 'Hide password' : 'Show password'}
+            aria-label={visible ? commonText().hidePassword : commonText().showPassword}
             onClick={() => setVisible(!visible)}
           >
             <Icon name={visible ? 'visibility_off' : 'visibility'} className="size-5" />

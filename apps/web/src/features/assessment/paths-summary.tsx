@@ -3,13 +3,16 @@ import { ButtonLink } from '../../components/ui/button.tsx';
 import { Card } from '../../components/ui/card.tsx';
 import { TextLink } from '../../components/ui/text-link.tsx';
 import { resultUrl, useAssessmentOverview } from './queries.ts';
+import { text, translate } from '../../i18n/index.ts';
+
+const t = text.assessment.card;
 
 /** The assessment on the dashboard: the latest recommendations, or an invitation. */
 export function PathsSummary() {
   return (
     <Card aria-labelledby="paths-heading">
       <h2 id="paths-heading" className="mb-4 text-h4">
-        Career Matches
+        {t.title}
       </h2>
       <QueryView query={useAssessmentOverview()} lines={3}>
         {({ history: [latest], answeredCount, questionCount }) => {
@@ -22,15 +25,15 @@ export function PathsSummary() {
                       key={path.slug}
                       className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0"
                     >
-                      <TextLink to={`/paths/${path.slug}`}>{path.title}</TextLink>
+                      <TextLink to={`/paths/${path.slug}`}>{translate(path.title)}</TextLink>
                       {path.match !== undefined && (
-                        <span className="mono text-muted">{path.match}% match</span>
+                        <span className="mono text-muted">{t.match(path.match)}</span>
                       )}
                     </li>
                   ))}
                 </ol>
                 <ButtonLink to={resultUrl(latest.id)} variant="secondary" className="mt-3">
-                  See your result
+                  {t.open}
                 </ButtonLink>
               </>
             );
@@ -39,12 +42,10 @@ export function PathsSummary() {
           return (
             <>
               <p className="mb-6 text-muted">
-                {unfinished
-                  ? `You have answered ${answeredCount} of ${questionCount} questions.`
-                  : 'Twenty short questions show where your strengths are useful.'}
+                {unfinished ? text.assessment.answered(answeredCount, questionCount) : t.invite}
               </p>
               <ButtonLink to={unfinished ? '/discover/questions' : '/discover'} variant="secondary">
-                {unfinished ? 'Continue the questions' : 'Discover your strengths'}
+                {unfinished ? t.resume : t.start}
               </ButtonLink>
             </>
           );

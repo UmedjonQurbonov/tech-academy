@@ -1,4 +1,3 @@
-import { PUBLIC_PAGES } from '@wta/shared';
 import { Navigate, useParams } from 'react-router';
 import { mainProps } from '../../components/layout/app-shell.tsx';
 import { Footer } from '../../components/layout/footer.tsx';
@@ -17,6 +16,7 @@ import { Chat } from './chat.tsx';
 import { Conversations } from './conversations.tsx';
 import { useConversation, useMentor } from './queries.ts';
 import { SettingsForm } from './settings-form.tsx';
+import { publicPage } from '../../i18n/pages.ts';
 
 const t = text.mentor;
 
@@ -129,7 +129,7 @@ export function MentorPage() {
   const isChat = Boolean(user && data?.available && data.settings);
   return (
     <div className={`flex flex-col ${isChat ? 'h-dvh' : 'min-h-dvh'}`}>
-      <PageMeta {...PUBLIC_PAGES['/mentor']} />
+      <PageMeta {...publicPage('/mentor')} />
       <Header />
       <main {...mainProps} className="flex min-h-0 flex-1 flex-col outline-none">
         {session.isSuccess ? (

@@ -16,6 +16,8 @@ import type {
 import { toDay, today } from '../../lib/day.ts';
 import { conflict, notFound } from '../../lib/errors.ts';
 import type { SendLater } from '../../lib/mail-sender.ts';
+import type { CohortMail, MailTexts } from '../../mails/index.ts';
+import { mailTexts } from '../../mails/index.ts';
 import type { Notify } from '../notifications/notifications.service.ts';
 import { canManage, managedTeacherId } from '../courses/course-access.ts';
 import { isAccepting, isOver, toCohortCard, toDays, toMyCohort } from './cohort.mapper.ts';
@@ -37,16 +39,15 @@ function toManaged(row: ManagedCohortRow): ManagedCohort {
   };
 }
 
-const longDay = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
+const toMail = ({ course, startsOn, weeks, schedule }: ManagedCohortRow): CohortMail => ({
+  course: course.title,
+  startsOn,
+  weeks,
+  schedule,
+});
 
-const describeCohort = ({ startsOn, weeks, schedule }: ManagedCohortRow) =>
-  [
-    `First day: ${longDay.format(startsOn)}`,
-    `Length: ${weeks} ${weeks === 1 ? 'week' : 'weeks'}`,
-    schedule && `Meetings: ${schedule}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
+const samePlan = (a: ManagedCohortRow, b: ManagedCohortRow) =>
+  a.startsOn.getTime() === b.startsOn.getTime() && a.weeks === b.weeks && a.schedule === b.schedule;
 
 /** What matters more: a seat, then a pending application, then a refusal. */
 const rank: Record<CohortApplicationStatus, number> = { APPROVED: 0, PENDING: 1, DECLINED: 2 };
@@ -92,19 +93,18 @@ export function createCohortsService(deps: CohortsServiceDeps) {
     cohort: ManagedCohortRow,
     statuses: CohortApplicationStatus[],
     type: 'COHORT_CHANGED' | 'COHORT_CANCELLED',
-    subject: string,
-    paragraphs: string[],
+    write: (texts: MailTexts, link: string) => ReturnType<MailTexts['cohortChanged']>,
   ) =>
     sendLater({ cohortId: cohort.id }, async () => {
+      const link = '/dashboard/courses';
       const applicants = await repository.listApplicants(cohort.id, statuses);
       await notify(
         applicants.map(({ id }) => id),
-        { type, subject: cohort.course.title, link: '/dashboard/courses' },
+        { type, subject: cohort.course.title, link },
       );
-      return applicants.map(({ email }) => ({
+      return applicants.map(({ email, language }) => ({
         to: email,
-        subject,
-        text: [...paragraphs, `${webOrigin}/dashboard/courses`].join('\n\n'),
+        ...write(mailTexts[language], `${webOrigin}${link}`),
       }));
     });
 
@@ -188,20 +188,13 @@ export function createCohortsService(deps: CohortsServiceDeps) {
         }
         return { before: cohort, after: await editor.update(input) };
       });
-      const replanned = describeCohort(before) !== describeCohort(after);
+      const replanned = !samePlan(before, after);
       if ((replanned || before.meetingUrl !== after.meetingUrl) && !isOver(after)) {
         writeToApplicants(
           after,
           replanned ? ['PENDING', 'APPROVED'] : ['APPROVED'],
           'COHORT_CHANGED',
-          `Changed: your cohort of ${after.course.title}`,
-          [
-            replanned
-              ? `The plan of your cohort of "${after.course.title}" has changed.`
-              : `The meeting link of your cohort of "${after.course.title}" has changed.`,
-            describeCohort(after),
-            'You can see the details, or give up your place, on the page with your courses:',
-          ],
+          (texts, link) => texts.cohortChanged(toMail(after), replanned, link),
         );
       }
       return toManaged(after);
@@ -220,15 +213,8 @@ export function createCohortsService(deps: CohortsServiceDeps) {
         return { before: cohort, after: await editor.setStatus(status) };
       });
       if (after.status === 'CANCELLED' && before.status !== 'CANCELLED') {
-        writeToApplicants(
-          after,
-          ['PENDING', 'APPROVED'],
-          'COHORT_CANCELLED',
-          `Cancelled: your cohort of ${after.course.title}`,
-          [
-            `The cohort of "${after.course.title}" that was planned for ${longDay.format(after.startsOn)} will not take place.`,
-            'We are sorry. If you are enrolled in the course, its lessons stay open to you:',
-          ],
+        writeToApplicants(after, ['PENDING', 'APPROVED'], 'COHORT_CANCELLED', (texts, link) =>
+          texts.cohortCancelled(toMail(after), link),
         );
       }
       return toManaged(after);
@@ -280,37 +266,22 @@ export function createCohortsService(deps: CohortsServiceDeps) {
         if ((await editor.decide(applicationId, status)).count === 0) throw notFound('Application');
         return {
           cohort: (await editor.read()) ?? current,
-          student: { id: application.userId, email: application.user.email },
+          student: { id: application.userId, ...application.user },
         };
       });
       if (student) {
         const { title, slug } = cohort.course;
-        const mail =
-          status === 'APPROVED'
-            ? {
-                subject: `You have a place: ${title}`,
-                text: [
-                  `Your application to the cohort of "${title}" is approved.`,
-                  describeCohort(cohort),
-                  'Your lessons are already open, and the meeting link appears on the same page:',
-                  `${webOrigin}/dashboard/courses`,
-                ],
-              }
-            : {
-                subject: `Your application: ${title}`,
-                text: [
-                  `The teacher could not offer you a place in the cohort of "${title}" that starts on ${longDay.format(cohort.startsOn)}.`,
-                  'This says nothing about your abilities. You can take the course at your own pace or apply to another cohort:',
-                  `${webOrigin}/courses/${slug}`,
-                ],
-              };
+        const approved = status === 'APPROVED';
+        const link = approved ? '/dashboard/courses' : `/courses/${slug}`;
         sendLater({ cohortId }, async () => {
           await notify([student.id], {
-            type: status === 'APPROVED' ? 'COHORT_APPROVED' : 'COHORT_DECLINED',
+            type: approved ? 'COHORT_APPROVED' : 'COHORT_DECLINED',
             subject: title,
-            link: status === 'APPROVED' ? '/dashboard/courses' : `/courses/${slug}`,
+            link,
           });
-          return [{ ...mail, to: student.email, text: mail.text.join('\n\n') }];
+          const texts = mailTexts[student.language];
+          const write = approved ? texts.cohortApproved : texts.cohortDeclined;
+          return [{ to: student.email, ...write(toMail(cohort), `${webOrigin}${link}`) }];
         });
       }
       return toManaged(cohort);

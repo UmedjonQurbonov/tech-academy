@@ -1,0 +1,71 @@
+A cancelled cohort cannot be changed.
+A cancelled event cannot be changed.
+A cancelled event cannot be published.
+A published book needs a description.
+A published course needs #.
+A published event needs a description.
+A published job needs a description.
+Add a description before publishing.
+Add at most # materials.
+Add lesson text or a video link.
+An event can last at most # days.
+Choose a career path from the list.
+Choose a career path.
+Choose a category.
+Choose a cover.
+Choose a first day that is not in the past.
+Choose a format.
+Choose a language.
+Choose a level.
+Choose a month.
+Choose a published book.
+Choose a start in the future.
+Choose a time zone.
+Choose a type.
+Choose a workplace.
+Choose at most # books.
+Delete the draft instead.
+Describe the # in at least # characters.
+Describe the course in at least # characters.
+Describe the event in at least # characters.
+Describe the job in at least # characters.
+Describe the task that students hand in.
+Each book can be in the list only once.
+Enter a city or country.
+Enter a date.
+Enter a number.
+Enter at least # minute.
+Enter at least #.
+Enter at most #.
+Enter the date and time.
+Enter the email of the new teacher.
+Enter the name of the employer.
+Enter the number of a week.
+Enter the number of minutes.
+Keep each outcome under # characters.
+Keep each question under # characters.
+List at most # outcomes.
+List at most # questions.
+Name the material.
+No teacher has this email. Give the person the role of a teacher first.
+Only a published course can be archived. Delete the draft instead.
+Only drafts can be deleted.
+Only drafts can be deleted. Archive it instead.
+Only drafts can be deleted. Close the job instead.
+People have applied to this cohort. Cancel it instead.
+Publish the course first.
+Say what to change.
+Say where the event takes place.
+Some of these books are not published.
+Split lessons longer than # minutes.
+The author has already deleted this. Close the report instead.
+The end must be after the start.
+The last day to apply has passed. Choose a later one.
+The student has changed this work. Reload the page to see the new version.
+This content is not hidden.
+This report is about your own text. Another moderator has to decide.
+This report is already closed.
+Use a YouTube or Vimeo video link.
+Use a whole number.
+Use whole minutes.
+You cannot change your own role or status.

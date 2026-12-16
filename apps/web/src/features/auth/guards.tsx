@@ -5,6 +5,9 @@ import { PageHeader, PageMeta } from '../../components/shared/page.tsx';
 import { ButtonLink } from '../../components/ui/button.tsx';
 import { Skeleton } from '../../components/ui/skeleton.tsx';
 import { useSession } from './session.ts';
+import { text } from '../../i18n/index.ts';
+
+const t = text.common.noAccess;
 
 /**
  * Guards decide what to show. They are not a security boundary: the API checks every request.
@@ -34,11 +37,9 @@ export function RequireAuth({ roles }: { roles?: UserRole[] }) {
   if (roles && !roles.includes(user.role)) {
     return (
       <div className="container-page py-20">
-        <PageMeta title="No access" />
-        <PageHeader title="You do not have access to this page">
-          It is available to academy staff only.
-        </PageHeader>
-        <ButtonLink to="/dashboard">Go to your dashboard</ButtonLink>
+        <PageMeta title={t.tab} />
+        <PageHeader title={t.title}>{t.body}</PageHeader>
+        <ButtonLink to="/dashboard">{t.dashboard}</ButtonLink>
       </div>
     );
   }

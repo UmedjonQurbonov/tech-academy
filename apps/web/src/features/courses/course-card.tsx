@@ -2,20 +2,20 @@ import type { CourseCard as Course } from '@wta/shared';
 import { ActionLink } from '../../components/ui/action-link.tsx';
 import { Avatar } from '../../components/ui/avatar.tsx';
 import { Badge } from '../../components/ui/badge.tsx';
-import { text } from '../../i18n/index.ts';
-import { formatDuration, formatEnum, formatShortDay, plural } from '../../lib/format.ts';
+import { text, translate } from '../../i18n/index.ts';
+import { countOf, formatDuration, formatEnum, formatShortDay } from '../../lib/format.ts';
 
 export function CourseCard({ course }: { course: Course }) {
   return (
     <article className="relative flex h-full flex-col rounded-card border border-line bg-white p-6 transition-colors focus-within:border-primary hover:border-primary">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <span className="flex flex-wrap gap-2">
-          <Badge>{course.careerPath.title}</Badge>
-          {course.isDemo && <Badge tone="dark">Demo</Badge>}
+          <Badge>{translate(course.careerPath.title)}</Badge>
+          {course.isDemo && <Badge tone="dark">{text.common.demo}</Badge>}
         </span>
         <span className="mono text-muted">
           {course.nextCohort
-            ? plural(course.nextCohort.weeks, 'week')
+            ? countOf(course.nextCohort.weeks, text.common.units.week)
             : formatDuration(course.durationMinutes)}
         </span>
       </div>
@@ -37,7 +37,7 @@ export function CourseCard({ course }: { course: Course }) {
         )}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <span className="text-xs text-muted">
-            {formatEnum(course.level)} • {plural(course.lessonCount, 'lesson')}
+            {formatEnum(course.level)} • {countOf(course.lessonCount, text.common.units.lesson)}
           </span>
           <ActionLink
             to={`/courses/${course.slug}`}

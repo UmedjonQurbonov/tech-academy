@@ -1,7 +1,7 @@
 import type { UserRole } from '@wta/shared';
 import { USER_ROLES } from '@wta/shared';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { createTestApp, signInAs as signIn } from './helpers.ts';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createTestApp, PASSWORD, signInAs as signIn, uniqueEmail } from './helpers.ts';
 
 let t: ReturnType<typeof createTestApp>;
 beforeEach(() => {
@@ -123,5 +123,36 @@ describe('PATCH /admin/users/:id', () => {
     expect(await find('&role=MODERATOR&status=ACTIVE')).toBe(1);
     expect(await find('&role=STUDENT')).toBe(0);
     expect(await find('&status=SUSPENDED')).toBe(0);
+  });
+});
+
+describe('the language of emails', () => {
+  const forgot = (email: string) =>
+    t.agent().post('/api/v1/auth/forgot-password').send({ email }).expect(202);
+
+  it('is the one the person registered in, until they choose another', async () => {
+    const email = uniqueEmail();
+    const agent = t.agent();
+    const { body } = await agent
+      .post('/api/v1/auth/register')
+      .send({ displayName: 'Амина', email, password: PASSWORD, language: 'ru' })
+      .expect(201);
+    expect(body.user.language).toBe('ru');
+    await forgot(email);
+    await vi.waitFor(() => expect(t.mails[0]?.subject).toMatch(/^Сброс пароля/));
+
+    await agent.patch('/api/v1/me/language').send({ language: 'de' }).expect(400);
+    const changed = await agent.patch('/api/v1/me/language').send({ language: 'tg' }).expect(200);
+    expect(changed.body.user.language).toBe('tg');
+    await forgot(email);
+    await vi.waitFor(() => expect(t.mails[1]?.subject).toMatch(/^Барқарор кардани рамз/));
+    expect(t.mails[1]?.text).toContain('/reset-password#token=');
+  });
+
+  it('is English if nothing else is known, and only for a signed-in person to change', async () => {
+    const { email } = await signInAs('STUDENT');
+    await forgot(email);
+    await vi.waitFor(() => expect(t.mails[0]?.subject).toMatch(/^Reset your/));
+    await t.agent().patch('/api/v1/me/language').send({ language: 'ru' }).expect(401);
   });
 });

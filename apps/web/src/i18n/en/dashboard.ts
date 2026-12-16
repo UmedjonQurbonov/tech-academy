@@ -1,7 +1,19 @@
-export const enDashboard = {
+export const dashboard = {
   eyebrow: 'Student dashboard',
   welcome: 'Welcome back,',
   since: 'Member since',
+  tabs: {
+    overview: 'Overview',
+    courses: 'Courses',
+    events: 'Events',
+    career: 'Applications',
+    community: 'Community',
+    saved: 'Saved',
+    strengths: 'Strengths',
+    profile: 'Profile',
+  },
+  allCourses: (count: number) => `See all ${count} courses`,
+  allEvents: (count: number) => `See all ${count} events`,
   facts: {
     courses: 'Active Courses',
     progress: 'Avg. Progress',
@@ -34,6 +46,7 @@ export const enDashboard = {
     title: 'Notifications',
     lead: 'What has changed in your courses, events and discussions. Notifications disappear after three months.',
     unread: 'unread',
+    unreadCount: (count: number) => `${count} unread`,
     markAll: 'Mark all read',
     all: 'See all notifications',
     none: 'Nothing new',

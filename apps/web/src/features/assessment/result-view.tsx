@@ -6,7 +6,7 @@ import { Badge } from '../../components/ui/badge.tsx';
 import { Button, ButtonLink } from '../../components/ui/button.tsx';
 import { Icon } from '../../components/ui/icon.tsx';
 import { TextLink } from '../../components/ui/text-link.tsx';
-import { text } from '../../i18n/index.ts';
+import { text, translate } from '../../i18n/index.ts';
 import { pathIcon } from '../paths/path-icons.ts';
 import { radarAxes } from './sections.ts';
 
@@ -21,21 +21,16 @@ const strongest = <T extends AssessmentScore>(scores: T[]) =>
 /** One sentence about the whole result. Nothing for results without scores. */
 function summarize({ dimensions, interests, paths }: AssessmentResult): string | undefined {
   if (dimensions.length === 0) return undefined;
-  const titles = paths.map((path) => path.title);
-  const directions = [titles.slice(0, -1).join(', '), ...titles.slice(-1)]
-    .filter(Boolean)
-    .join(' and ');
+  const { list } = text.common;
+  const directions = list(paths.map((path) => translate(path.title)));
   const standOut = strongest(dimensions)
     .slice(0, 2)
-    .map((item) => item.title);
-  const interest = strongest(interests)[0]?.title.replace('Interest', 'an interest');
-  const qualities = interest ? [...standOut, interest] : standOut;
-  if (qualities.length === 0) {
-    return `Your answers do not lean strongly in one direction, which leaves every path open. The closest ones are ${directions}.`;
-  }
-  const last = qualities.pop() ?? '';
-  const list = qualities.length > 0 ? `${qualities.join(', ')} and ${last}` : last;
-  return `What stands out in your answers: ${list}. You could use this every day in ${directions}.`;
+    .map((item) => translate(item.title));
+  const interest = strongest(interests)[0];
+  const qualities = interest ? [...standOut, text.assessment.interests[interest.id]] : standOut;
+  return qualities.length === 0
+    ? text.assessment.result.open(directions)
+    : text.assessment.result.standsOut(list(qualities), directions);
 }
 
 function Bar({ value, dark }: { value: number; dark?: boolean }) {
@@ -73,7 +68,7 @@ function Scores({ dimensions, interests }: Pick<AssessmentResult, 'dimensions' |
           {interests.map(({ id, title, score }) => (
             <li key={id}>
               <p className="mb-1.5 flex justify-between gap-3 text-sm">
-                {title}
+                {translate(title)}
                 <span className="mono text-muted">{score}</span>
               </p>
               <Bar value={score} />
@@ -92,11 +87,11 @@ function Scores({ dimensions, interests }: Pick<AssessmentResult, 'dimensions' |
               className="break-inside-avoid rounded-card border border-line bg-white p-5 sm:px-6 print:p-3"
             >
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-sans font-semibold">{title}</h3>
+                <h3 className="font-sans font-semibold">{translate(title)}</h3>
                 <span className="mono text-primary">{score} / 100</span>
               </div>
               <Bar value={score} dark={index === 0} />
-              <p className="mt-3 text-sm text-muted">{description}</p>
+              <p className="mt-3 text-sm text-muted">{translate(description)}</p>
             </li>
           ))}
         </ul>
@@ -116,9 +111,9 @@ function EarlierStrengths({ strengths }: Pick<AssessmentResult, 'strengths'>) {
       <ul className="divide-y divide-line rounded-card border border-line bg-white px-6">
         {strengths.map(({ title, picks, chances }) => (
           <li key={title} className="flex flex-wrap items-baseline justify-between gap-2 py-4">
-            <span className="font-semibold">{title}</span>
+            <span className="font-semibold">{translate(title)}</span>
             <span className="text-sm text-muted">
-              Chosen {picks} out of {chances} times
+              {text.assessment.result.chosen(picks, chances)}
             </span>
           </li>
         ))}
@@ -145,11 +140,12 @@ function PathCard({ path, isFirst }: { path: RecommendedPath; isFirst: boolean }
         </Badge>
         <Icon name={pathIcon(slug)} className="size-6 text-primary" />
       </div>
-      <h3 className="mt-5 text-h4">{title}</h3>
+      <h3 className="mt-5 text-h4">{translate(title)}</h3>
       <ul className="mt-3 mb-6 space-y-3 text-sm text-muted">
         {reasons.map((reason) => (
           <li key={reason.title}>
-            <span className="font-semibold text-ink">{reason.title}.</span> {reason.text}
+            <span className="font-semibold text-ink">{translate(reason.title)}.</span>{' '}
+            {translate(reason.text)}
           </li>
         ))}
       </ul>
@@ -157,14 +153,14 @@ function PathCard({ path, isFirst }: { path: RecommendedPath; isFirst: boolean }
         <h4 className="eyebrow border-t border-line pt-5">{t.learningPath}</h4>
         <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm">
           {steps.map((step) => (
-            <li key={step}>{step}</li>
+            <li key={step}>{translate(step)}</li>
           ))}
         </ol>
         <p className="mt-5 border-t border-line pt-5 text-sm">
           {course ? (
             <>
               {t.course}: <TextLink to={`/courses/${course.slug}`}>{course.title}</TextLink>{' '}
-              {course.isDemo && <Badge tone="dark">Demo</Badge>}
+              {course.isDemo && <Badge tone="dark">{text.common.demo}</Badge>}
             </>
           ) : (
             <span className="text-muted">{t.noCourse}</span>
@@ -175,7 +171,7 @@ function PathCard({ path, isFirst }: { path: RecommendedPath; isFirst: boolean }
           variant={isFirst ? 'primary' : 'secondary'}
           className="mt-5 w-full print:hidden"
         >
-          {t.explore} {title}
+          {t.explore} {translate(title)}
           <Icon name="arrow_forward" className="size-4" />
         </ButtonLink>
       </div>

@@ -31,7 +31,7 @@ function ComingUp() {
       <EventList compact events={upcoming.slice(0, SHOWN)} />
       {upcoming.length > SHOWN && (
         <p className="mt-5">
-          <TextLink to="/dashboard/events">See all {upcoming.length} events</TextLink>
+          <TextLink to="/dashboard/events">{t.allEvents(upcoming.length)}</TextLink>
         </p>
       )}
     </section>
@@ -87,7 +87,7 @@ export function DashboardPage() {
   if (!user) return null;
   return (
     <div className="container-page space-y-12 py-10">
-      <PageMeta title="Dashboard" />
+      <PageMeta title={text.nav.dashboard} />
       <Welcome user={user} />
       <div className="grid items-start gap-x-8 gap-y-12 lg:grid-cols-[800fr_384fr]">
         <div className="min-w-0 space-y-12">
@@ -102,7 +102,7 @@ export function DashboardPage() {
                   <MyCourses items={items.slice(0, SHOWN)} />
                   {items.length > SHOWN && (
                     <p className="mt-5">
-                      <TextLink to="/dashboard/courses">See all {items.length} courses</TextLink>
+                      <TextLink to="/dashboard/courses">{t.allCourses(items.length)}</TextLink>
                     </p>
                   )}
                 </>

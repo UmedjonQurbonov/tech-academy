@@ -57,7 +57,11 @@ export default defineConfig({
       command: 'npx vite',
       cwd: '../apps/web',
       url: origin,
-      env: { WEB_PORT, API_URL: `http://127.0.0.1:${API_PORT}` },
+      env: {
+        WEB_PORT,
+        WEB_CACHE_DIR: 'node_modules/.vite-e2e',
+        API_URL: `http://127.0.0.1:${API_PORT}`,
+      },
     },
   ],
 });

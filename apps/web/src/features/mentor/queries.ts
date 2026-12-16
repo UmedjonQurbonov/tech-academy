@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MentorConversation, MentorEvent, MentorOverview, MentorSettings } from '@wta/shared';
+import { translate } from '../../i18n/index.ts';
 import { api, networkError, request } from '../../lib/api.ts';
 
 const OVERVIEW = ['mentor', 'overview'];
@@ -119,7 +120,7 @@ export function useAsk({ onStart, onText }: Listeners) {
             return;
           case 'error':
             update((messages) => messages.filter((message) => message.id !== questionId));
-            throw new Error(event.message);
+            throw new Error(translate(event.message));
         }
       }
       // The connection broke in the middle. What the server kept comes with the next load.

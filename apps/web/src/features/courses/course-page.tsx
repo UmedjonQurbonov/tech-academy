@@ -8,22 +8,23 @@ import { Avatar } from '../../components/ui/avatar.tsx';
 import { Badge } from '../../components/ui/badge.tsx';
 import { Icon } from '../../components/ui/icon.tsx';
 import { TextLink } from '../../components/ui/text-link.tsx';
-import { text } from '../../i18n/index.ts';
+import { text, translate } from '../../i18n/index.ts';
 import { isNotFound } from '../../lib/api.ts';
-import { formatDuration, formatEnum, formatShortDay, plural } from '../../lib/format.ts';
+import { countOf, formatDuration, formatEnum, formatShortDay } from '../../lib/format.ts';
 import { SaveButton } from '../bookmarks/save-button.tsx';
 import { EnrollPanel } from './enroll-panel.tsx';
 import { useCourse } from './queries.ts';
 
 const t = text.course;
+const { units } = text.common;
 
 function Facts({ course }: { course: CourseDetail }) {
   const cohort = course.cohorts[0];
   const facts = [
     cohort
-      ? [plural(cohort.weeks, 'Week'), `${plural(cohort.weeklyHours, 'hour')} ${t.hoursPerWeek}`]
-      : [formatDuration(course.durationMinutes), plural(course.lessonCount, 'lesson')],
-    [formatEnum(course.level), `${formatEnum(course.format)} ${t.format}`],
+      ? [countOf(cohort.weeks, units.week), t.perWeek(countOf(cohort.weeklyHours, units.hour))]
+      : [formatDuration(course.durationMinutes), countOf(course.lessonCount, units.lesson)],
+    [formatEnum(course.level), t.formatNote(formatEnum(course.format))],
     cohort
       ? [t.nextCohort, `${formatShortDay(cohort.startsOn)}, ${formatEnum(cohort.language)}`]
       : [t.anyDay, t.anyDayNote],
@@ -115,10 +116,11 @@ function CourseView({ course }: { course: CourseDetail }) {
       <div className="grid grid-cols-1 gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,689fr)_minmax(0,479fr)]">
         <header>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Badge>{course.careerPath.title}</Badge>
-            {course.isDemo && <Badge tone="dark">Demo</Badge>}
+            <Badge>{translate(course.careerPath.title)}</Badge>
+            {course.isDemo && <Badge tone="dark">{text.common.demo}</Badge>}
             <span className="mono text-muted">
-              {plural(course.modules.length, 'Module')} • {plural(course.lessonCount, 'Lesson')}
+              {countOf(course.modules.length, units.module)} •{' '}
+              {countOf(course.lessonCount, units.lesson)}
             </span>
           </p>
           <h1 className="mt-4 text-h1">{course.title}</h1>
@@ -151,7 +153,7 @@ function CourseView({ course }: { course: CourseDetail }) {
             <Markdown>{course.description}</Markdown>
             <p className="mt-5">
               <TextLink to={`/paths/${course.careerPath.slug}`}>
-                {text.result.explore} {course.careerPath.title}
+                {text.result.explore} {translate(course.careerPath.title)}
               </TextLink>
             </p>
           </section>

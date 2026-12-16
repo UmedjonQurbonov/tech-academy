@@ -1,12 +1,14 @@
 import type { ApiErrorBody, ErrorCode } from '@wta/shared';
+import { translate } from '../i18n/index.ts';
 
 export class ApiError extends Error {
   constructor(
     readonly code: ErrorCode | 'NETWORK_ERROR',
+    /** In English, as the API sends it. */
     message: string,
     readonly fields: Record<string, string> = {},
   ) {
-    super(message);
+    super(translate(message));
     this.name = 'ApiError';
   }
 }

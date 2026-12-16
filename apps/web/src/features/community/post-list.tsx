@@ -2,7 +2,7 @@ import type { Post } from '@wta/shared';
 import { Link } from 'react-router';
 import { Badge } from '../../components/ui/badge.tsx';
 import { text } from '../../i18n/index.ts';
-import { plural } from '../../lib/format.ts';
+import { countOf } from '../../lib/format.ts';
 import { AuthorLine } from './author-line.tsx';
 
 const t = text.community;
@@ -41,8 +41,8 @@ export const PostList = ({ posts }: { posts: Post[] }) => (
           </p>
         )}
         <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-          <span>{plural(post.commentCount, t.oneComment, t.manyComments)}</span>
-          <span>{plural(post.likeCount, 'like')}</span>
+          <span>{countOf(post.commentCount, text.common.units.comment)}</span>
+          <span>{countOf(post.likeCount, text.common.units.like)}</span>
           {post.tags.map((tag) => (
             <span key={tag} className="wrap-anywhere text-primary">
               #{tag}

@@ -67,8 +67,16 @@ export async function fill(page: Page, fields: Record<string, string>) {
 }
 
 export async function openMenu(page: Page) {
-  // isVisible() does not wait, so the header of the site or the admin sidebar must be there first.
-  await page.getByRole('banner').or(page.getByRole('complementary')).first().waitFor();
+  // isVisible() does not wait, so the admin sidebar or the header must be there first. The header
+  // folds into a menu earlier for staff, so it has to know who is signed in.
+  const signedIn = page.getByRole('button', { name: 'Sign out', includeHidden: true });
+  const visitor = page.getByRole('link', { name: 'Sign in', includeHidden: true });
+  await page
+    .getByRole('complementary')
+    .or(signedIn)
+    .or(visitor)
+    .first()
+    .waitFor({ state: 'attached' });
   const toggle = page.getByRole('button', { name: 'Open menu' });
   if (await toggle.isVisible()) await toggle.click();
 }

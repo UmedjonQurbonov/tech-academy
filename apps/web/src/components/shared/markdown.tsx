@@ -1,4 +1,5 @@
 import ReactMarkdown from 'react-markdown';
+import { commonText } from '../../i18n/index.ts';
 
 const newTab = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -18,7 +19,7 @@ export function Markdown({ children }: { children: string }) {
           a: ({ href, children: text }) => (
             <a href={href} {...newTab}>
               {text}
-              <span className="sr-only"> (opens in a new tab)</span>
+              <span className="sr-only"> {commonText().newTab}</span>
             </a>
           ),
           // Images would load from other sites, which the Content-Security-Policy forbids.
