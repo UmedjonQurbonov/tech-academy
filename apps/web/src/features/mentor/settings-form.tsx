@@ -1,4 +1,4 @@
-import type { MentorSettings } from '@wta/shared';
+import type { MentorProvider, MentorSettings } from '@wta/shared';
 import { MENTOR_KEEP_DAYS } from '@wta/shared';
 import { useState } from 'react';
 import { Alert } from '../../components/ui/alert.tsx';
@@ -13,10 +13,12 @@ const t = text.mentor.consent;
 const initial: MentorSettings = { keepDays: 30, shareProfile: false };
 
 export function SettingsForm({
+  provider,
   settings = initial,
   action,
   onSaved,
 }: {
+  provider: MentorProvider;
   settings?: MentorSettings;
   action: string;
   onSaved?: () => void;
@@ -42,7 +44,7 @@ export function SettingsForm({
       />
       <CheckboxField
         label={t.share}
-        hint={t.shareHint}
+        hint={t.shareHint(provider)}
         checked={values.shareProfile}
         onChange={({ target }) => setValues({ ...values, shareProfile: target.checked })}
       />

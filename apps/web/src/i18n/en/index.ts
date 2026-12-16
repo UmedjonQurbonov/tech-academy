@@ -1,3 +1,4 @@
+import type { MentorProvider } from '@wta/shared';
 import { books } from './books.ts';
 import { common, enums } from './common.ts';
 import { community } from './community.ts';
@@ -312,16 +313,25 @@ export const dictionary = {
       'The academy has not connected its AI mentor. Everything else works: compare career paths or take the assessment in the meantime.',
     consent: {
       title: 'Before you talk to Aira',
-      points: [
+      points: (provider: MentorProvider) => [
         'Aira is an AI. It can be wrong, so check what matters.',
-        'Your questions are sent to Anthropic, the company whose Claude model writes the answers. Your name and email address are not sent.',
+        ...(provider === 'GOOGLE'
+          ? [
+              'Your questions are sent to Google, the company whose Gemini model writes the answers. Your name and email address are not sent.',
+              'Google may use the questions and answers to improve its products, and people at Google may read them.',
+              'Google allows its model only for people aged 18 or over. Please agree only if you are.',
+            ]
+          : [
+              'Your questions are sent to Anthropic, the company whose Claude model writes the answers. Your name and email address are not sent.',
+            ]),
         'Leave out passwords, documents, addresses and other private details.',
         'The academy does not read your conversations on the site, and neither do your teachers.',
       ],
       keep: 'Delete a conversation after its last message',
       keepDays: { 1: 'After one day', 30: 'After 30 days', 365: 'After a year' },
       share: 'Tell Aira my assessment result and my courses',
-      shareHint: 'Answers can then refer to them. They are sent to Anthropic too.',
+      shareHint: (provider: MentorProvider) =>
+        `Answers can then refer to them. They are sent to ${provider === 'GOOGLE' ? 'Google' : 'Anthropic'} too.`,
       privacy: 'Privacy Policy',
       agree: 'Agree and start',
     },

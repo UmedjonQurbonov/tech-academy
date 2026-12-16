@@ -48,11 +48,11 @@ We use this data to let you sign in, show your courses, suggest career paths, an
 - Some employers accept applications on their own website. What you enter there is covered by their rules, not ours.
 - If you teach, your name and what you write for your course pages are public. The text about yourself in your profile is not.
 
-## Aira and Anthropic
+## Aira and the companies behind it
 
-Aira's answers are written by Claude, an AI model of the company Anthropic. When you ask a question, our server sends Anthropic that question and the latest messages of the conversation. If you allow it in the settings, your latest assessment result and the titles and progress of your courses go with them. Your name, email address and IP address are not sent. What you write yourself is sent as it is, so leave out private details.
+Aira's answers are written by an AI model of another company: Claude by Anthropic or Gemini by Google. Before your first question the site tells you which one it is and asks for your agreement. If the company changes, it asks again. When you ask a question, our server sends this company that question and the latest messages of the conversation. If you allow it in the settings, your latest assessment result and the titles and progress of your courses go with them. Your name, email address and IP address are not sent. What you write yourself is sent as it is, so leave out private details.
 
-Anthropic processes this data under its own terms. Nobody at the academy can read your conversations on the site.
+The company processes this data under its own terms. Google may use questions and answers to improve its products, its staff may read them, and its model is only for people aged 18 or over. Nobody at the academy can read your conversations on the site.
 
 ## Cookies and browser storage
 

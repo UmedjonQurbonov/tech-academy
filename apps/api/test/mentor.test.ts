@@ -5,10 +5,12 @@ import type { AddressInfo } from 'node:net';
 import type { MentorEvent, MentorOverview } from '@wta/shared';
 import { pino } from 'pino';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createGeminiModel } from '../src/modules/mentor/gemini.model.ts';
 import type { Answer, Question } from '../src/modules/mentor/mentor.model.ts';
 import { createClaudeModel } from '../src/modules/mentor/mentor.model.ts';
 import { createMentorRepository } from '../src/modules/mentor/mentor.repository.ts';
 import { makeTitle, recall } from '../src/modules/mentor/mentor.service.ts';
+import { createAskModel, mentorProvider } from '../src/modules/mentor/provider.ts';
 import { createTestApp, PASSWORD, publishCourse, signInAs } from './helpers.ts';
 
 const complete = (text: string): Answer => ({
@@ -345,5 +347,121 @@ describe('the Claude client', () => {
     expect((await ask(stream('refusal'))).answer.outcome).toBe('REFUSED');
     expect((await ask(stream('max_tokens'))).answer.outcome).toBe('INTERRUPTED');
     expect((await ask(401)).answer).toMatchObject({ outcome: 'INTERRUPTED', text: '' });
+  });
+});
+
+describe('the company behind Aira', () => {
+  it('is Claude when both keys are set, and Gemini when only its key is', () => {
+    const keys = (ANTHROPIC_API_KEY?: string, GEMINI_API_KEY?: string) => ({
+      ANTHROPIC_API_KEY,
+      GEMINI_API_KEY,
+    });
+    const logger = pino({ level: 'silent' });
+    expect(mentorProvider(keys('a', 'g'))).toBe('ANTHROPIC');
+    expect(mentorProvider(keys(undefined, 'g'))).toBe('GOOGLE');
+    expect(createAskModel(keys(undefined, 'g'), logger)).toBeTypeOf('function');
+    expect(createAskModel(keys(), logger)).toBeUndefined();
+  });
+
+  it('needs a new consent when it changes, and the conversations stay', async () => {
+    const { agent, email } = await student();
+    await start(agent);
+    const google = createTestApp({ GEMINI_API_KEY: 'test-only' }, undefined, () =>
+      Promise.resolve(complete('Yes')),
+    );
+    const later = google.agent();
+    await later.post('/api/v1/auth/login').send({ email, password: PASSWORD }).expect(200);
+    expect(await overview(later)).toMatchObject({ provider: 'GOOGLE', settings: null });
+    await later.post('/api/v1/mentor/conversations').send({ content: 'Hi' }).expect(403);
+    await later.put('/api/v1/mentor/settings').send(settings).expect(204);
+    expect((await overview(later)).conversations).toHaveLength(1);
+    expect(await overview(agent)).toMatchObject({ provider: 'ANTHROPIC', settings: null });
+    await google.db.$disconnect();
+  });
+});
+
+describe('the Gemini client', () => {
+  async function ask(status: number, chunks: Buffer[] = [], signal = new AbortController().signal) {
+    let request = { url: '', key: '', body: {} as Record<string, unknown> };
+    const server = createServer((req, res) => {
+      let raw = '';
+      req.on('data', (part: Buffer) => (raw += part.toString()));
+      req.on('end', () => {
+        const body = JSON.parse(raw) as Record<string, unknown>;
+        request = { url: req.url ?? '', key: String(req.headers['x-goog-api-key']), body };
+        res.writeHead(status, { 'Content-Type': 'text/event-stream' });
+        void (async () => {
+          for (const chunk of chunks) {
+            res.write(chunk);
+            await new Promise((resolve) => setTimeout(resolve, 20));
+          }
+          res.end();
+        })();
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as AddressInfo;
+    const parts: string[] = [];
+    const url = `http://127.0.0.1:${port}`;
+    const answer = await createGeminiModel(
+      'test-key',
+      pino({ level: 'silent' }),
+      url,
+    )({
+      instructions: 'Be kind.',
+      profile: 'Nothing.',
+      messages: [
+        { role: 'user', content: 'Hi' },
+        { role: 'assistant', content: 'Hello' },
+        { role: 'user', content: 'And?' },
+      ],
+      signal,
+      onText: (part) => parts.push(part),
+    });
+    server.close();
+    return { answer, parts, request };
+  }
+  const event = (data: object) => Buffer.from(`data: ${JSON.stringify(data)}\r\n\r\n`);
+  const said = (text: string, finishReason?: string) =>
+    event({ candidates: [{ content: { role: 'model', parts: [{ text }] }, finishReason }] });
+
+  it('reads a stream cut anywhere, leaves thoughts out and counts tokens', async () => {
+    const stream = Buffer.concat([
+      event({ candidates: [{ content: { parts: [{ text: 'Hmm', thought: true }] } }] }),
+      said('Салом, '),
+      event({
+        candidates: [{ content: { parts: [{ text: 'ҷаҳон' }] }, finishReason: 'STOP' }],
+        usageMetadata: { promptTokenCount: 7, candidatesTokenCount: 3, thoughtsTokenCount: 2 },
+      }),
+    ]);
+    // In the middle of a letter that takes two bytes.
+    const cut = stream.indexOf('ҷ') + 1;
+    const { answer, parts, request } = await ask(200, [
+      stream.subarray(0, cut),
+      stream.subarray(cut),
+    ]);
+    expect(parts).toEqual(['Салом, ', 'ҷаҳон']);
+    expect(answer).toEqual({
+      outcome: 'COMPLETE',
+      text: 'Салом, ҷаҳон',
+      inputTokens: 7,
+      outputTokens: 5,
+    });
+    expect(request.key).toBe('test-key');
+    expect(request.url).not.toContain('test-key');
+    expect(request.body).toMatchObject({
+      systemInstruction: { parts: [{ text: 'Be kind.' }, { text: 'Nothing.' }] },
+      contents: [{ role: 'user' }, { role: 'model' }, { role: 'user', parts: [{ text: 'And?' }] }],
+    });
+  });
+
+  it('tells a refusal, a cut, a failure and a stop apart', async () => {
+    const blocked = event({ promptFeedback: { blockReason: 'SAFETY' } });
+    expect((await ask(200, [blocked])).answer.outcome).toBe('REFUSED');
+    expect((await ask(200, [said('So', 'SAFETY')])).answer.outcome).toBe('REFUSED');
+    expect((await ask(200, [said('So', 'MAX_TOKENS')])).answer.outcome).toBe('INTERRUPTED');
+    expect((await ask(200, [said('So')])).answer.outcome).toBe('INTERRUPTED');
+    expect((await ask(429)).answer).toMatchObject({ outcome: 'INTERRUPTED', text: '' });
+    expect((await ask(200, [], AbortSignal.abort())).answer.outcome).toBe('STOPPED');
   });
 });

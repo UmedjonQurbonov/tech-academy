@@ -43,10 +43,14 @@ export interface MentorConversation extends MentorConversationSummary {
   messages: MentorMessage[];
 }
 
+/** The company whose model answers as Aira, and which therefore gets the questions. */
+export type MentorProvider = 'ANTHROPIC' | 'GOOGLE';
+
 export interface MentorOverview {
   /** False when the academy has not connected Aira. */
   available: boolean;
-  /** null until the student has agreed to how Aira works. */
+  provider: MentorProvider;
+  /** null until the student has agreed to how Aira works with this provider. */
   settings: MentorSettings | null;
   dailyLimit: number;
   /** Questions left today. The day ends at midnight UTC. */

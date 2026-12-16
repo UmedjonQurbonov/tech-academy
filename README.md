@@ -48,7 +48,7 @@ npm run admin:create -- --email you@example.com --name "Your Name"
 
 ### Aira
 
-AI-ментору нужен ключ Claude API: создайте его в [Claude Console](https://platform.claude.com/), запишите в `.env` как `ANTHROPIC_API_KEY` и перезапустите API. Без ключа сайт честно сообщает, что Aira недоступна. Запросы платные, расход ограничивают `AIRA_DAILY_MESSAGES` (вопросов в день на человека) и `AIRA_DAILY_TOTAL` (на всю академию). Предел расходов стоит задать и в самой консоли.
+AI-ментору нужен ключ Claude или Gemini. Для Claude создайте его в [Claude Console](https://platform.claude.com/), запишите в `.env` как `ANTHROPIC_API_KEY` и перезапустите API. Без ключа сайт честно сообщает, что Aira недоступна. Вместо него можно задать `GEMINI_API_KEY`: у Gemini есть бесплатный режим, но с [важными ограничениями](docs/deployment.md#aira-на-gemini). Запросы к Claude платные, расход ограничивают `AIRA_DAILY_MESSAGES` (вопросов в день на человека) и `AIRA_DAILY_TOTAL` (на всю академию). Предел расходов стоит задать и в самой консоли.
 
 ## Команды
 

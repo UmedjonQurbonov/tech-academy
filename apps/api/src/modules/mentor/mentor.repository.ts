@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { MentorMessageStatus, MentorSettings } from '@wta/shared';
+import type { MentorMessageStatus, MentorProvider, MentorSettings } from '@wta/shared';
 import { toDay, today } from '../../lib/day.ts';
 import type { Db } from '../../lib/prisma.ts';
 
@@ -19,8 +19,9 @@ const messageSelect = {
 const oldest = (keepDays: number) => new Date(Date.now() - keepDays * DAY_MS);
 
 export const createMentorRepository = (db: Db) => ({
-  async findSettings(userId: string): Promise<MentorSettings | null> {
-    const row = await db.mentorSettings.findUnique({ where: { userId } });
+  /** A consent to another provider does not count. */
+  async findSettings(userId: string, provider: MentorProvider): Promise<MentorSettings | null> {
+    const row = await db.mentorSettings.findUnique({ where: { userId, provider } });
     return (
       row && {
         keepDays: row.keepDays as MentorSettings['keepDays'],
@@ -29,12 +30,16 @@ export const createMentorRepository = (db: Db) => ({
     );
   },
 
-  saveSettings: (userId: string, settings: MentorSettings) =>
-    db.mentorSettings.upsert({
-      where: { userId },
-      create: { userId, ...settings },
-      update: settings,
-    }),
+  saveSettings: (userId: string, settings: MentorSettings, provider: MentorProvider) =>
+    db.$transaction([
+      // So that the new consent gets its own date.
+      db.mentorSettings.deleteMany({ where: { userId, provider: { not: provider } } }),
+      db.mentorSettings.upsert({
+        where: { userId },
+        create: { userId, provider, ...settings },
+        update: settings,
+      }),
+    ]),
 
   /** Withdraws the consent, so everything written under it goes too. */
   forget: (userId: string) =>

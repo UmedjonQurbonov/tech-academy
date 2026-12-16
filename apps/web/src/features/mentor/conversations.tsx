@@ -64,6 +64,7 @@ function SettingsDialog({ overview, onClose }: { overview: MentorOverview; onClo
     <Dialog title={t.settings.title} onCancel={onClose}>
       <div className="mt-6">
         <SettingsForm
+          provider={overview.provider}
           settings={overview.settings ?? undefined}
           action={t.settings.save}
           onSaved={onClose}

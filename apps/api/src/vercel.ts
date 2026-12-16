@@ -7,7 +7,7 @@ import { parseEnv } from './config/env.ts';
 import { createLogger } from './lib/logger.ts';
 import { createSmtpMailer } from './lib/mailer.ts';
 import { createPrisma } from './lib/prisma.ts';
-import { createClaudeModel } from './modules/mentor/mentor.model.ts';
+import { createAskModel } from './modules/mentor/provider.ts';
 
 const { VERCEL_ENV, VERCEL_PROJECT_PRODUCTION_URL, VERCEL_BRANCH_URL, VERCEL_URL } = process.env;
 const host =
@@ -36,7 +36,7 @@ export default createApp({
   db: createPrisma(pool),
   mailer: createSmtpMailer(env),
   logger,
-  ask: env.ANTHROPIC_API_KEY ? createClaudeModel(env.ANTHROPIC_API_KEY, logger) : undefined,
+  ask: createAskModel(env, logger),
   // Holds index.html alone (scripts/vercel-build.mjs). The CDN serves the other files.
   webDist: fileURLToPath(new URL('./site', import.meta.url)),
   keepAlive: waitUntil,

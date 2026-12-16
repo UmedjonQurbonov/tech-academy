@@ -68,3 +68,21 @@ test('a student changes her settings and leaves Aira', async ({ page, email, isM
   await page.getByRole('button', { name: 'Delete everything' }).click();
   await expect(page.getByRole('heading', { name: 'Before you talk to Aira' })).toBeVisible();
 });
+
+for (const language of ['en', 'ru', 'tg']) {
+  test(`the consent in ${language} names Google when Gemini answers`, async ({ page, email }) => {
+    await page.route('**/api/v1/mentor', async (route) => {
+      const response = await route.fetch();
+      const overview = (await response.json()) as object;
+      await route.fulfill({ response, json: { ...overview, provider: 'GOOGLE' } });
+    });
+    await register(page, email);
+    await page.evaluate((value) => localStorage.setItem('language', value), language);
+    await page.goto('/mentor');
+    const main = page.getByRole('main');
+    await expect(main.getByText(/Google.*Gemini/)).toBeVisible();
+    await expect(main.getByText(/18/)).toBeVisible();
+    await expect(main).not.toContainText('Anthropic');
+    await checkPage(page, `mentor-consent-google-${language}`);
+  });
+}

@@ -1,3 +1,4 @@
+import type { MentorProvider } from '@wta/shared';
 import { Navigate, useParams } from 'react-router';
 import { mainProps } from '../../components/layout/app-shell.tsx';
 import { Footer } from '../../components/layout/footer.tsx';
@@ -60,21 +61,21 @@ function Intro() {
   );
 }
 
-function Consent() {
+function Consent({ provider }: { provider: MentorProvider }) {
   const { consent } = t;
   return (
     <div className="container-page py-12">
       <PageHeader title={consent.title}>{t.tagline}.</PageHeader>
       <Card className="max-w-2xl">
         <ul className="mb-8 space-y-4">
-          {consent.points.map((point) => (
+          {consent.points(provider).map((point) => (
             <li key={point} className="flex gap-3">
               <Icon name="check" className="mt-1 size-4 text-primary" />
               {point}
             </li>
           ))}
         </ul>
-        <SettingsForm action={consent.agree} />
+        <SettingsForm provider={provider} action={consent.agree} />
         <p className="mt-6 text-sm">
           <TextLink to="/privacy">{consent.privacy}</TextLink>
         </p>
@@ -112,7 +113,7 @@ function Mentor() {
     );
   }
   if (!overview.data.available) return <Unavailable />;
-  if (!overview.data.settings) return <Consent />;
+  if (!overview.data.settings) return <Consent provider={overview.data.provider} />;
   return (
     <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
       <Conversations overview={overview.data} currentId={conversationId} />

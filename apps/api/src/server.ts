@@ -6,7 +6,7 @@ import { loadEnvFile } from './config/load-env-file.ts';
 import { createLogger } from './lib/logger.ts';
 import { createSmtpMailer } from './lib/mailer.ts';
 import { createPrisma } from './lib/prisma.ts';
-import { createClaudeModel } from './modules/mentor/mentor.model.ts';
+import { createAskModel } from './modules/mentor/provider.ts';
 import { createUpkeep } from './upkeep.ts';
 
 loadEnvFile();
@@ -23,7 +23,7 @@ const app = createApp({
   db,
   mailer: createSmtpMailer(env),
   logger,
-  ask: env.ANTHROPIC_API_KEY ? createClaudeModel(env.ANTHROPIC_API_KEY, logger) : undefined,
+  ask: createAskModel(env, logger),
   webDist: serveWeb ? webDist : undefined,
 });
 

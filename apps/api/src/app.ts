@@ -80,6 +80,7 @@ import type { AskModel } from './modules/mentor/mentor.model.ts';
 import { createMentorRepository } from './modules/mentor/mentor.repository.ts';
 import { createMentorRoutes } from './modules/mentor/mentor.routes.ts';
 import { createMentorService } from './modules/mentor/mentor.service.ts';
+import { mentorProvider } from './modules/mentor/provider.ts';
 import { createNotificationsRepository } from './modules/notifications/notifications.repository.ts';
 import { createNotificationRoutes } from './modules/notifications/notifications.routes.ts';
 import { createNotificationsService } from './modules/notifications/notifications.service.ts';
@@ -178,6 +179,7 @@ export function createApp({
     assessment,
     courses,
     ask,
+    provider: mentorProvider(env),
     limits: { perStudent: env.AIRA_DAILY_MESSAGES, total: env.AIRA_DAILY_TOTAL },
   });
 

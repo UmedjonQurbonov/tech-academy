@@ -515,11 +515,13 @@ model Bookmark {
 
 /// Exists only after the student has agreed to how Aira works.
 model MentorSettings {
-  userId       String   @id @db.Uuid
+  userId       String         @id @db.Uuid
   /// Conversations are deleted this many days after their last message.
   keepDays     Int
   shareProfile Boolean
-  consentedAt  DateTime @default(now()) @db.Timestamptz(3)
+  /// Whom the student allowed to process the questions. Another company needs a new consent.
+  provider     MentorProvider
+  consentedAt  DateTime       @default(now()) @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -535,6 +537,12 @@ model MentorConversation {
   messages MentorMessage[]
 
   @@index([userId, lastMessageAt])
+}
+
+/// The company whose model answers as Aira.
+enum MentorProvider {
+  ANTHROPIC
+  GOOGLE
 }
 
 enum MentorRole {

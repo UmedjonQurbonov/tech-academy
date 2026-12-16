@@ -4,6 +4,7 @@ import type {
   MentorEvent,
   MentorMessage,
   MentorOverview,
+  MentorProvider,
   MentorSettings,
 } from '@wta/shared';
 import { AppError, conflict, forbidden, notFound } from '../../lib/errors.ts';
@@ -25,6 +26,7 @@ interface MentorDeps {
   courses: CoursesService;
   /** Absent when no API key is configured. */
   ask: AskModel | undefined;
+  provider: MentorProvider;
   limits: { perStudent: number; total: number };
 }
 
@@ -60,9 +62,16 @@ export function recall(messages: MentorMessage[]): Question['messages'] {
     .map(({ role, content }) => ({ role: role === 'AIRA' ? 'assistant' : 'user', content }));
 }
 
-export function createMentorService({ repository, assessment, courses, ask, limits }: MentorDeps) {
+export function createMentorService({
+  repository,
+  assessment,
+  courses,
+  ask,
+  provider,
+  limits,
+}: MentorDeps) {
   async function requireSettings(userId: string): Promise<MentorSettings> {
-    const settings = await repository.findSettings(userId);
+    const settings = await repository.findSettings(userId, provider);
     if (!settings) throw forbidden();
     return settings;
   }
@@ -111,13 +120,14 @@ export function createMentorService({ repository, assessment, courses, ask, limi
 
   return {
     async overview(userId: string): Promise<MentorOverview> {
-      const settings = await repository.findSettings(userId);
+      const settings = await repository.findSettings(userId, provider);
       const [questions, conversations] = await Promise.all([
         repository.countQuestions(userId),
         settings ? repository.listConversations(userId, settings.keepDays) : [],
       ]);
       return {
         available: ask !== undefined,
+        provider,
         settings,
         dailyLimit: limits.perStudent,
         remaining: Math.max(
@@ -131,7 +141,7 @@ export function createMentorService({ repository, assessment, courses, ask, limi
     getConversation,
 
     async saveSettings(userId: string, settings: MentorSettings): Promise<void> {
-      await repository.saveSettings(userId, settings);
+      await repository.saveSettings(userId, settings, provider);
     },
 
     async forget(userId: string): Promise<void> {
