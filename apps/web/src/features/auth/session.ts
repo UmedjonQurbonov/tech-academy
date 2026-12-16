@@ -1,4 +1,5 @@
 import type { SessionResponse } from '@wta/shared';
+import type { QueryClient } from '@tanstack/react-query';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { api } from '../../lib/api.ts';
@@ -26,6 +27,12 @@ export function useSessionMutation<T>(method: 'POST' | 'PATCH', path: string) {
   });
 }
 
+/** Drops everything cached, so that the next person on this device sees none of it. */
+export function forgetSession(queryClient: QueryClient) {
+  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] });
+  queryClient.setQueryData(SESSION_KEY, { user: null });
+}
+
 export function useLogout() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -35,9 +42,7 @@ export function useLogout() {
       // Leave the protected page first. Without flushSync its guard could still be on screen when
       // the session is cleared, and would send the next person who logs in back to this page.
       await navigate('/', { flushSync: true });
-      // Drop everything cached so the next person on this device sees none of it.
-      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] });
-      queryClient.setQueryData(SESSION_KEY, { user: null });
+      forgetSession(queryClient);
     },
   });
 }

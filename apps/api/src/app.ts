@@ -11,6 +11,8 @@ import type { Db } from './lib/prisma.ts';
 import { loadSession } from './middleware/auth.ts';
 import { handleError, handleNotFound } from './middleware/error-handler.ts';
 import { requireSameOrigin } from './middleware/origin.ts';
+import { createActivityRepository } from './modules/activity/activity.repository.ts';
+import { createActivityRoutes } from './modules/activity/activity.routes.ts';
 import { createAssessmentRepository } from './modules/assessment/assessment.repository.ts';
 import { createAssessmentRoutes } from './modules/assessment/assessment.routes.ts';
 import { createAssessmentService } from './modules/assessment/assessment.service.ts';
@@ -75,7 +77,13 @@ import type { AskModel } from './modules/mentor/mentor.model.ts';
 import { createMentorRepository } from './modules/mentor/mentor.repository.ts';
 import { createMentorRoutes } from './modules/mentor/mentor.routes.ts';
 import { createMentorService } from './modules/mentor/mentor.service.ts';
+import { createNotificationsRepository } from './modules/notifications/notifications.repository.ts';
+import { createNotificationRoutes } from './modules/notifications/notifications.routes.ts';
+import { createNotificationsService } from './modules/notifications/notifications.service.ts';
 import { createSiteRoutes } from './modules/site/site.routes.ts';
+import { createStatsRepository } from './modules/stats/stats.repository.ts';
+import { createStatsRoutes } from './modules/stats/stats.routes.ts';
+import { createStatsService } from './modules/stats/stats.service.ts';
 import { createSubmissionsRepository } from './modules/submissions/submissions.repository.ts';
 import {
   createManageSubmissionRoutes,
@@ -99,18 +107,22 @@ export interface AppDeps {
 
 export function createApp({ env, db, mailer, logger, ask, webDist }: AppDeps) {
   const cookie = createSessionCookie(env);
+  const sendLater = createMailSender({ mailer, logger });
+  const notifications = createNotificationsService(createNotificationsRepository(db), logger);
+  const { notify } = notifications;
   const auth = createAuthService({
     repository: createAuthRepository(db),
     mailer,
+    sendLater,
     webOrigin: env.WEB_ORIGIN,
     sessionTtlDays: env.SESSION_TTL_DAYS,
   });
   const users = createUsersService(createUsersRepository(db));
-  const sendLater = createMailSender({ mailer, logger });
   const webOrigin = env.WEB_ORIGIN;
   const cohorts = createCohortsService({
     repository: createCohortsRepository(db),
     sendLater,
+    notify,
     webOrigin,
   });
   const courses = createCoursesService(
@@ -122,18 +134,20 @@ export function createApp({ env, db, mailer, logger, ask, webDist }: AppDeps) {
     repository: createSubmissionsRepository(db),
     cohorts,
     sendLater,
+    notify,
     webOrigin,
   });
   const careerPaths = createCareerPathsService(createCareerPathsRepository(db));
   const events = createEventsService({
     repository: createEventsRepository(db),
     sendLater,
+    notify,
     webOrigin,
   });
   const jobs = createJobsService(createJobsRepository(db));
   const books = createBooksService(createBooksRepository(db));
-  const community = createCommunityService(createCommunityRepository(db));
-  const moderation = createModerationService(createModerationRepository(db));
+  const community = createCommunityService(createCommunityRepository(db), notify);
+  const moderation = createModerationService(createModerationRepository(db), notify);
   const bookmarks = createBookmarksService(createBookmarksRepository(db));
   const assessment = createAssessmentService(createAssessmentRepository(db));
   const mentor = createMentorService({
@@ -142,6 +156,15 @@ export function createApp({ env, db, mailer, logger, ask, webDist }: AppDeps) {
     courses,
     ask,
     limits: { perStudent: env.AIRA_DAILY_MESSAGES, total: env.AIRA_DAILY_TOTAL },
+  });
+
+  const stats = createStatsService({
+    repository: createStatsRepository(db),
+    mentor: {
+      available: ask !== undefined,
+      perStudent: env.AIRA_DAILY_MESSAGES,
+      dailyTotal: env.AIRA_DAILY_TOTAL,
+    },
   });
 
   const app = express();
@@ -202,6 +225,8 @@ export function createApp({ env, db, mailer, logger, ask, webDist }: AppDeps) {
   api.use('/reading-room', createReadingRoomRoutes(books));
   api.use('/books', createBookRoutes(books));
   api.use('/community', createCommunityRoutes(community));
+  api.use('/me/notifications', createNotificationRoutes(notifications));
+  api.use('/me/activity', createActivityRoutes(createActivityRepository(db)));
   api.use('/me/events', createMyEventRoutes(events));
   api.use('/me/applications', createMyApplicationRoutes(jobs));
   api.use('/me/bookmarks', createBookmarkRoutes(bookmarks));
@@ -210,6 +235,7 @@ export function createApp({ env, db, mailer, logger, ask, webDist }: AppDeps) {
   api.use('/me/cohorts', createMyCohortRoutes(cohorts));
   api.use('/me/courses', createMyCourseRoutes(courses));
   api.use('/me', createMeRoutes(users));
+  api.use('/admin/stats', createStatsRoutes(stats));
   api.use('/admin/users', createAdminUserRoutes(users));
   api.use(
     '/admin/courses',

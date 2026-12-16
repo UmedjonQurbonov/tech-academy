@@ -158,13 +158,11 @@ export const createCohortsRepository = (db: Db) => ({
     ]);
   },
 
-  listEmails: async (cohortId: string, statuses: CohortApplicationStatus[]) => {
-    const applications = await db.cohortApplication.findMany({
-      where: { cohortId, status: { in: statuses } },
-      select: { user: { select: { email: true } } },
-    });
-    return applications.map(({ user }) => user.email);
-  },
+  listApplicants: (cohortId: string, statuses: CohortApplicationStatus[]) =>
+    db.user.findMany({
+      where: { cohortApplications: { some: { cohortId, status: { in: statuses } } } },
+      select: { id: true, email: true },
+    }),
 
   /**
    * Runs changes in a transaction that holds the cohort row, so that two decisions cannot give

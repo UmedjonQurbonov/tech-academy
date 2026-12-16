@@ -20,6 +20,9 @@
   --color-berry: #762b56;
   /* 3.5:1 on white: for decoration only. */
   --color-pink: #c46c9a;
+  /* Series of charts. The brand purple itself is too grey next to another colour. */
+  --color-chart-1: #75458a;
+  --color-chart-2: #c46c9a;
   --color-line: #e5e2dd;
   --color-line-strong: #cfc3ce;
   --color-line-dark: #50415d;

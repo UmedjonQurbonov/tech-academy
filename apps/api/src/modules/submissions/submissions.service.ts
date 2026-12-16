@@ -12,6 +12,7 @@ import { conflict, notFound } from '../../lib/errors.ts';
 import type { SendLater } from '../../lib/mail-sender.ts';
 import type { CohortsService } from '../cohorts/cohorts.service.ts';
 import { canManage, managedTeacherId } from '../courses/course-access.ts';
+import type { Notify } from '../notifications/notifications.service.ts';
 import { toSubmission } from './submission.mapper.ts';
 import type { SubmissionsRepository } from './submissions.repository.ts';
 
@@ -32,11 +33,12 @@ interface SubmissionsServiceDeps {
   repository: SubmissionsRepository;
   cohorts: CohortsService;
   sendLater: SendLater;
+  notify: Notify;
   webOrigin: string;
 }
 
 export function createSubmissionsService(deps: SubmissionsServiceDeps) {
-  const { repository, cohorts, sendLater, webOrigin } = deps;
+  const { repository, cohorts, sendLater, notify, webOrigin } = deps;
 
   async function requireManageable(user: SessionUser, id: string) {
     const submission = await repository.find(id);
@@ -88,6 +90,12 @@ export function createSubmissionsService(deps: SubmissionsServiceDeps) {
       }
       const reviewed = await requireManageable(user, id);
       const accepted = input.status === 'ACCEPTED';
+      const link = `/dashboard/courses/${courseOf(reviewed).id}/lessons/${reviewed.lesson.id}`;
+      await notify([reviewed.enrollment.userId], {
+        type: accepted ? 'WORK_ACCEPTED' : 'WORK_CHANGES_REQUESTED',
+        subject: reviewed.lesson.title,
+        link,
+      });
       sendLater({ submissionId: id }, () => [
         {
           to: reviewed.enrollment.user.email,
@@ -97,7 +105,7 @@ export function createSubmissionsService(deps: SubmissionsServiceDeps) {
               ? `Your work for "${reviewed.lesson.title}" in "${courseOf(reviewed).title}" is accepted.`
               : `Your teacher has read your work for "${reviewed.lesson.title}" in "${courseOf(reviewed).title}" and suggests some changes.`,
             'Read the answer next to the task:',
-            `${webOrigin}/dashboard/courses/${courseOf(reviewed).id}/lessons/${reviewed.lesson.id}`,
+            `${webOrigin}${link}`,
           ].join('\n\n'),
         },
       ]);

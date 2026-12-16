@@ -6,6 +6,7 @@ import type {
   SessionUser,
 } from '@wta/shared';
 import { AppError, conflict, notFound } from '../../lib/errors.ts';
+import type { Notify } from '../notifications/notifications.service.ts';
 import { joinText } from './community.repository.ts';
 import type { ModerationRepository, ReportRow } from './moderation.repository.ts';
 
@@ -34,7 +35,15 @@ function toReport(report: ReportRow): Report {
   };
 }
 
-export function createModerationService(repository: ModerationRepository) {
+const SUBJECT_MAX = 80;
+
+/** The beginning of the text, so that its author knows which one is meant. */
+function beginning(text: string): string {
+  const line = text.split('\n', 1)[0] ?? '';
+  return line.length > SUBJECT_MAX ? `${line.slice(0, SUBJECT_MAX)}…` : line;
+}
+
+export function createModerationService(repository: ModerationRepository, notify: Notify) {
   async function find(reportId: string, moderator: SessionUser) {
     const report = await repository.find(reportId);
     if (!report) throw notFound('Report');
@@ -64,6 +73,14 @@ export function createModerationService(repository: ModerationRepository) {
       if (!(await repository.decide(report, moderator.id, input))) {
         throw conflict('This report is already closed.');
       }
+      if (input.decision === 'HIDDEN') {
+        // The community page has the rules.
+        await notify([report.authorId], {
+          type: 'CONTENT_HIDDEN',
+          subject: beginning(report.text),
+          link: '/community',
+        });
+      }
     },
 
     async restore(moderator: SessionUser, reportId: string): Promise<void> {
@@ -71,6 +88,11 @@ export function createModerationService(repository: ModerationRepository) {
       if (!report.post && !report.comment) throw conflict('The author has deleted this.');
       if (report.status !== 'HIDDEN') throw conflict('This content is not hidden.');
       await repository.restore(report, moderator.id);
+      await notify([report.authorId], {
+        type: 'CONTENT_RESTORED',
+        subject: beginning(report.text),
+        link: `/community/posts/${report.postId ?? report.comment?.postId}`,
+      });
     },
   };
 }

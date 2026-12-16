@@ -1,4 +1,5 @@
 import { enBooks } from './en-books.ts';
+import { enDashboard } from './en-dashboard.ts';
 import { enCommunity } from './en-community.ts';
 
 /** A line break in a title applies on wide screens only. */
@@ -506,4 +507,5 @@ export const en = {
   },
   books: enBooks,
   community: enCommunity,
+  dashboard: enDashboard,
 };

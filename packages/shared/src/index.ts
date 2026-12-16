@@ -1,3 +1,4 @@
+export * from './activity.ts';
 export * from './api.ts';
 export * from './assessment.ts';
 export * from './auth.ts';
@@ -11,7 +12,9 @@ export * from './events.ts';
 export * from './jobs.ts';
 export * from './learning.ts';
 export * from './mentor.ts';
+export * from './notifications.ts';
 export * from './pages.ts';
+export * from './stats.ts';
 export * from './submissions.ts';
 export * from './time-zone.ts';
 export * from './users.ts';

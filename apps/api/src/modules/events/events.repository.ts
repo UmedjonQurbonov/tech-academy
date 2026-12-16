@@ -47,6 +47,8 @@ const createEventEditor = (tx: Prisma.TransactionClient, eventId: string) => ({
   read: () => tx.event.findUnique({ where: { id: eventId }, select: managedSelect }),
   update: (data: EventInput | { status: EventStatus }) =>
     tx.event.update({ where: { id: eventId }, data, select: managedSelect }),
+  /** After the start has changed, people are reminded of the new one. */
+  remindAgain: () => tx.event.update({ where: { id: eventId }, data: { remindedAt: null } }),
   remove: () => tx.event.delete({ where: { id: eventId } }),
   isRegistered: async (userId: string) =>
     (await tx.eventRegistration.count({ where: { eventId, userId } })) > 0,
@@ -146,13 +148,11 @@ export const createEventsRepository = (db: Db) => ({
   create: (input: EventInput, slug: string) =>
     db.event.create({ data: { ...input, slug }, select: managedSelect }),
 
-  listRegisteredEmails: async (eventId: string) => {
-    const users = await db.user.findMany({
+  listRegistered: (eventId: string) =>
+    db.user.findMany({
       where: { status: 'ACTIVE', eventRegistrations: { some: { eventId } } },
-      select: { email: true },
-    });
-    return users.map((user) => user.email);
-  },
+      select: { id: true, email: true },
+    }),
 });
 
 export type EventsRepository = ReturnType<typeof createEventsRepository>;

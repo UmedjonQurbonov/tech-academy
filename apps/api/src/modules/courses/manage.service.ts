@@ -109,6 +109,16 @@ export function createManageService(repository: ManageRepository) {
         return editor.update({ status, publishedAt: course.publishedAt ?? new Date() });
       }),
 
+    /** The cohorts and the work of its students follow the course. */
+    async handOver(admin: SessionUser, courseId: string, email: string) {
+      const teacher = await repository.findTeacher(email);
+      if (!teacher) {
+        const message = 'No teacher has this email. Give the person the role of a teacher first.';
+        throw invalid('email', message);
+      }
+      return edit(admin, courseId, (editor) => editor.update({ teacherId: teacher.id }));
+    },
+
     /** Only drafts: once published, a course may have students whose progress would vanish. */
     remove: (user: SessionUser, courseId: string): Promise<void> =>
       repository.edit(courseId, async (editor) => {

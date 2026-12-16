@@ -17,6 +17,7 @@ const text = `
 - **The Reading Room:** the books you read and how far you are.
 - **Community:** your posts, notes on books, comments and likes, what you write for your community page and whether others can open it.
 - **Reports:** if you report a text, your reason and a copy of that text.
+- **Notifications:** what we told you on the site about your courses, events and texts.
 - **Saved items:** the courses, books and jobs you save for later.
 
 Without an account, your assessment answers stay in your browser tab. They are sent to our server to calculate the result and are not stored there.
@@ -25,7 +26,7 @@ We do not ask for your age, address, phone number or payment details.
 
 ## Why we store it
 
-We use this data to let you sign in, show your courses, suggest career paths, answer your questions to Aira, keep your progress, publish what you write for other members, hold your seat at an event, pass your work and applications to your teachers, and pass on your job applications. We write to your email address when an event or a cohort you joined changes or is cancelled, and when a teacher answers your application or your work. We do not sell it or use it for advertising.
+We use this data to let you sign in, show your courses, suggest career paths, answer your questions to Aira, keep your progress, publish what you write for other members, hold your seat at an event, pass your work and applications to your teachers, and pass on your job applications. We write to your email address when an event or a cohort you joined changes or is cancelled, and when a teacher answers your application or your work, and when your password or your account changes. We do not sell it or use it for advertising.
 
 ## Who can see it
 
@@ -35,6 +36,7 @@ We use this data to let you sign in, show your courses, suggest career paths, an
 - **Nobody else** sees your assessment answers or results on the site, not even teachers and administrators.
 - **Administrators** see your name, email, role, account status and joining date, so they can manage access. They also read the job applications you send here, and can see everything that teachers see.
 - **Moderators** and administrators read reports, with the name of the person who sent them. The author of the reported text does not learn it.
+- **Administrators** also see totals, such as how many people enrolled in a month or how many questions Aira was asked. These figures name nobody.
 - For events, administrators see how many people registered, not who they are.
 - Some employers accept applications on their own website. What you enter there is covered by their rules, not ours.
 - If you teach, your name and what you write for your course pages are public. The text about yourself in your profile is not.
@@ -57,13 +59,15 @@ Our server writes down the address and time of requests so that we can find and 
 
 ## How long we keep it
 
-We keep your data while you have an account. Login sessions and password reset links are removed after they expire. You choose how long conversations with Aira are kept after the last message: one day, 30 days or a year.
+We keep your data while you have an account. Notifications are deleted after three months. Login sessions and password reset links are removed after they expire. You choose how long conversations with Aira are kept after the last message: one day, 30 days or a year.
 
 ## Your choices
 
 You can delete any conversation with Aira, or stop using Aira, which deletes all of them at once.
 
-You can correct your name and profile at any time, cancel a registration before the event starts, remove saved items and withdraw an application to a job or a cohort. Withdrawing deletes its text from our database. You can delete your posts, notes and comments. A text that somebody has reported stays in the report. You can change work you handed in until the teacher accepts it. An application that a teacher has declined, and work you handed in, stay stored while you have an account. Deleting an account from the dashboard is not available yet. It will be added before the academy opens to the public.
+You can correct your name and profile at any time, cancel a registration before the event starts, remove saved items and withdraw an application to a job or a cohort. Withdrawing deletes its text from our database. You can delete your posts, notes and comments. A text that somebody has reported stays in the report. You can change work you handed in until the teacher accepts it. An application that a teacher has declined, and work you handed in, stay stored while you have an account.
+
+You can delete your account in the settings of your dashboard. This removes everything listed above from our database at once, including reports about your texts, and cannot be undone. Reports you sent about others stay without your name. Emails we have already sent you, and backup copies until they are replaced, are not affected.
 `;
 
 export const PrivacyPage = () => <LegalPage path="/privacy" text={text} />;

@@ -13,6 +13,7 @@ import { formatMoment } from '@wta/shared';
 import { conflict, invalid, notFound } from '../../lib/errors.ts';
 import type { SendLater } from '../../lib/mail-sender.ts';
 import { uniqueSlug } from '../../lib/slug.ts';
+import type { Notify } from '../notifications/notifications.service.ts';
 import type {
   EventCardRow,
   EventEditor,
@@ -55,10 +56,13 @@ const describeWhen = ({ startsAt, timeZone }: ManagedEventRow) =>
 interface EventsServiceDeps {
   repository: EventsRepository;
   sendLater: SendLater;
+  notify: Notify;
   webOrigin: string;
 }
 
-export function createEventsService({ repository, sendLater, webOrigin }: EventsServiceDeps) {
+export function createEventsService(deps: EventsServiceDeps) {
+  const { repository, sendLater, notify, webOrigin } = deps;
+
   const edit = <T>(
     eventId: string,
     work: (editor: EventEditor, event: ManagedEventRow) => Promise<T>,
@@ -70,11 +74,21 @@ export function createEventsService({ repository, sendLater, webOrigin }: Events
     });
 
   /** Writes to everyone who registered. */
-  const notifyLater = (event: ManagedEventRow, subject: string, lines: string[]) =>
+  const writeToRegistered = (
+    event: ManagedEventRow,
+    type: 'EVENT_CHANGED' | 'EVENT_CANCELLED',
+    subject: string,
+    lines: string[],
+  ) =>
     sendLater({ eventId: event.id }, async () => {
-      const text = [...lines, `${webOrigin}/events/${event.slug}`].join('\n\n');
-      const emails = await repository.listRegisteredEmails(event.id);
-      return emails.map((to) => ({ to, subject, text }));
+      const link = `/events/${event.slug}`;
+      const text = [...lines, `${webOrigin}${link}`].join('\n\n');
+      const people = await repository.listRegistered(event.id);
+      await notify(
+        people.map(({ id }) => id),
+        { type, subject: event.title, link },
+      );
+      return people.map(({ email }) => ({ to: email, subject, text }));
     });
 
   const checkBook = async ({ bookId }: EventInput) => {
@@ -163,6 +177,7 @@ export function createEventsService({ repository, sendLater, webOrigin }: Events
             throw conflict(`${event._count.registrations} people have already registered.`);
           }
         }
+        if (Date.parse(input.startsAt) !== event.startsAt.getTime()) await editor.remindAgain();
         return { before: event, after: await editor.update(input) };
       });
       const changed =
@@ -172,7 +187,7 @@ export function createEventsService({ repository, sendLater, webOrigin }: Events
         before.place !== after.place ||
         before.joinUrl !== after.joinUrl;
       if (after.status === 'PUBLISHED' && changed && after.startsAt > now) {
-        notifyLater(after, `Changed: ${after.title}`, [
+        writeToRegistered(after, 'EVENT_CHANGED', `Changed: ${after.title}`, [
           `The time or place of "${after.title}" has changed.`,
           `When: ${describeWhen(after)}`,
           `Where: ${after.isOnline ? 'online, the link is on the event page' : after.place}`,
@@ -199,7 +214,7 @@ export function createEventsService({ repository, sendLater, webOrigin }: Events
         return { event: await editor.update({ status: 'CANCELLED' }), justCancelled: true };
       });
       if (justCancelled) {
-        notifyLater(event, `Cancelled: ${event.title}`, [
+        writeToRegistered(event, 'EVENT_CANCELLED', `Cancelled: ${event.title}`, [
           `"${event.title}" will not take place.`,
           `It was planned for ${describeWhen(event)}.`,
           'We are sorry. You do not need to do anything.',

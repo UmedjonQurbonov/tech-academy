@@ -27,6 +27,9 @@ import type {
 } from '@wta/shared';
 import { api } from '../../lib/api.ts';
 
+/** The figures of the overview. */
+export const STATS_KEY = ['manage', 'stats'];
+
 const courseKey = (id: string) => ['manage', 'course', id];
 
 export const useManagedCourses = (query: string) =>
@@ -132,6 +135,7 @@ export const useManagedItemChange = <K extends ItemKind>(kind: K, id: string) =>
       ['manage', kind, 'list'],
       ['manage', kind, 'applications'],
       ['manage', kind, 'pending'],
+      STATS_KEY,
       [kind],
       // Reading lists stand among the books.
       ['books'],

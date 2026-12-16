@@ -3,10 +3,12 @@ import type { ReactNode } from 'react';
 interface TableProps {
   label: string;
   columns: string[];
+  /** For a few short columns that fit a phone. */
+  narrow?: boolean;
   children: ReactNode;
 }
 
-export function Table({ label, columns, children }: TableProps) {
+export function Table({ label, columns, narrow, children }: TableProps) {
   return (
     // Scrolls on narrow screens, so it must be reachable by keyboard.
     <div
@@ -16,7 +18,13 @@ export function Table({ label, columns, children }: TableProps) {
       tabIndex={0}
       className="overflow-x-auto rounded-card border border-line bg-white"
     >
-      <table className="w-full min-w-3xl text-left text-sm [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5 [&_th]:font-semibold">
+      <table
+        className={`w-full text-left text-sm [&_th]:font-semibold ${
+          narrow
+            ? '[&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2'
+            : 'min-w-3xl [&_td]:px-5 [&_td]:py-3.5 [&_th]:px-5 [&_th]:py-3.5'
+        }`}
+      >
         <thead className="border-b border-line text-muted">
           <tr>
             {columns.map((column) => (

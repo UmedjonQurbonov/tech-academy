@@ -16,6 +16,7 @@ import type {
 import { toDay, today } from '../../lib/day.ts';
 import { conflict, notFound } from '../../lib/errors.ts';
 import type { SendLater } from '../../lib/mail-sender.ts';
+import type { Notify } from '../notifications/notifications.service.ts';
 import { canManage, managedTeacherId } from '../courses/course-access.ts';
 import { isAccepting, isOver, toCohortCard, toDays, toMyCohort } from './cohort.mapper.ts';
 import type { CohortEditor, CohortsRepository, ManagedCohortRow } from './cohorts.repository.ts';
@@ -53,10 +54,13 @@ const rank: Record<CohortApplicationStatus, number> = { APPROVED: 0, PENDING: 1,
 interface CohortsServiceDeps {
   repository: CohortsRepository;
   sendLater: SendLater;
+  notify: Notify;
   webOrigin: string;
 }
 
-export function createCohortsService({ repository, sendLater, webOrigin }: CohortsServiceDeps) {
+export function createCohortsService(deps: CohortsServiceDeps) {
+  const { repository, sendLater, notify, webOrigin } = deps;
+
   const edit = <T>(
     cohortId: string,
     work: (editor: CohortEditor, cohort: ManagedCohortRow) => Promise<T>,
@@ -87,16 +91,22 @@ export function createCohortsService({ repository, sendLater, webOrigin }: Cohor
   const writeToApplicants = (
     cohort: ManagedCohortRow,
     statuses: CohortApplicationStatus[],
+    type: 'COHORT_CHANGED' | 'COHORT_CANCELLED',
     subject: string,
     paragraphs: string[],
   ) =>
-    sendLater({ cohortId: cohort.id }, async () =>
-      (await repository.listEmails(cohort.id, statuses)).map((to) => ({
-        to,
+    sendLater({ cohortId: cohort.id }, async () => {
+      const applicants = await repository.listApplicants(cohort.id, statuses);
+      await notify(
+        applicants.map(({ id }) => id),
+        { type, subject: cohort.course.title, link: '/dashboard/courses' },
+      );
+      return applicants.map(({ email }) => ({
+        to: email,
         subject,
         text: [...paragraphs, `${webOrigin}/dashboard/courses`].join('\n\n'),
-      })),
-    );
+      }));
+    });
 
   return {
     /** For the page of a published course. */
@@ -183,6 +193,7 @@ export function createCohortsService({ repository, sendLater, webOrigin }: Cohor
         writeToApplicants(
           after,
           replanned ? ['PENDING', 'APPROVED'] : ['APPROVED'],
+          'COHORT_CHANGED',
           `Changed: your cohort of ${after.course.title}`,
           [
             replanned
@@ -212,6 +223,7 @@ export function createCohortsService({ repository, sendLater, webOrigin }: Cohor
         writeToApplicants(
           after,
           ['PENDING', 'APPROVED'],
+          'COHORT_CANCELLED',
           `Cancelled: your cohort of ${after.course.title}`,
           [
             `The cohort of "${after.course.title}" that was planned for ${longDay.format(after.startsOn)} will not take place.`,
@@ -253,11 +265,11 @@ export function createCohortsService({ repository, sendLater, webOrigin }: Cohor
       applicationId: string,
       status: CohortDecision,
     ): Promise<ManagedCohort> {
-      const { cohort, email } = await manage(user, cohortId, async (editor, current) => {
+      const { cohort, student } = await manage(user, cohortId, async (editor, current) => {
         if (current.status === 'CANCELLED') throw conflict('This cohort is cancelled.');
         const application = await editor.findApplication(applicationId);
         if (!application) throw notFound('Application');
-        if (application.status === status) return { cohort: current, email: null };
+        if (application.status === status) return { cohort: current, student: null };
         if (status === 'APPROVED') {
           if (current.capacity !== null && count(current, 'APPROVED') >= current.capacity) {
             throw conflict('All seats in this cohort are taken.');
@@ -266,9 +278,12 @@ export function createCohortsService({ repository, sendLater, webOrigin }: Cohor
         }
         // The student may have withdrawn the application a moment ago.
         if ((await editor.decide(applicationId, status)).count === 0) throw notFound('Application');
-        return { cohort: (await editor.read()) ?? current, email: application.user.email };
+        return {
+          cohort: (await editor.read()) ?? current,
+          student: { id: application.userId, email: application.user.email },
+        };
       });
-      if (email) {
+      if (student) {
         const { title, slug } = cohort.course;
         const mail =
           status === 'APPROVED'
@@ -289,7 +304,14 @@ export function createCohortsService({ repository, sendLater, webOrigin }: Cohor
                   `${webOrigin}/courses/${slug}`,
                 ],
               };
-        sendLater({ cohortId }, () => [{ ...mail, to: email, text: mail.text.join('\n\n') }]);
+        sendLater({ cohortId }, async () => {
+          await notify([student.id], {
+            type: status === 'APPROVED' ? 'COHORT_APPROVED' : 'COHORT_DECLINED',
+            subject: title,
+            link: status === 'APPROVED' ? '/dashboard/courses' : `/courses/${slug}`,
+          });
+          return [{ ...mail, to: student.email, text: mail.text.join('\n\n') }];
+        });
       }
       return toManaged(cohort);
     },

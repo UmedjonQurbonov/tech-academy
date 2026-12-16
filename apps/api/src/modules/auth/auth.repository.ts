@@ -37,6 +37,33 @@ export const createAuthRepository = (db: Db) => ({
       db.passwordResetToken.create({ data }),
     ]),
 
+  findPasswordHash: async (userId: string) =>
+    (await db.user.findUnique({ where: { id: userId }, select: { passwordHash: true } }))
+      ?.passwordHash,
+
+  /** Signs out every other device. */
+  changePassword: (userId: string, passwordHash: string, currentTokenHash: string) =>
+    db.$transaction([
+      db.user.update({ where: { id: userId }, data: { passwordHash } }),
+      db.session.deleteMany({ where: { userId, tokenHash: { not: currentTokenHash } } }),
+      db.passwordResetToken.deleteMany({ where: { userId } }),
+    ]),
+
+  /**
+   * Deletes a person and, through the relations in the schema, everything that belongs to them.
+   * The administrators are locked, so that the last two cannot leave at the same moment.
+   */
+  deleteUser: (userId: string) =>
+    db.$transaction(async (tx) => {
+      const admins = await tx.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "User" WHERE "role" = 'ADMIN' AND "status" = 'ACTIVE'
+        ORDER BY "id" FOR UPDATE`;
+      if (admins.length === 1 && admins[0]?.id === userId) return 'LAST_ADMIN' as const;
+      if ((await tx.course.count({ where: { teacherId: userId } })) > 0) return 'TEACHES' as const;
+      await tx.user.deleteMany({ where: { id: userId } });
+      return 'DELETED' as const;
+    }),
+
   /**
    * Spends the token, sets the password and signs out every device, or does nothing.
    * Concurrent requests with the same link race to delete one row, so only one can win.

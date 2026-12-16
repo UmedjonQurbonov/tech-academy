@@ -28,6 +28,7 @@ const moderatorMenu: MenuItem[] = [
   { to: '/admin/book-lists', label: 'Reading Lists', icon: 'bookmark' },
 ];
 const adminMenu: MenuItem[] = [
+  { to: '/admin/overview', label: 'Overview & Stats', icon: 'analytics' },
   { to: '/admin/users', label: 'Users & Students', icon: 'group' },
   ...teacherMenu,
   { to: '/admin/events', label: 'Events', icon: 'calendar_month' },
@@ -152,6 +153,7 @@ export function ManageLayout() {
 
 /** The first page of the menu that everyone in that role can open. */
 export function ManageIndex() {
-  const isModerator = useSession().data?.user?.role === 'MODERATOR';
-  return <Navigate to={isModerator ? '/admin/community' : '/admin/courses'} replace />;
+  const role = useSession().data?.user?.role;
+  const [first] = role && role !== 'STUDENT' ? menus[role] : [];
+  return first && <Navigate to={first.to} replace />;
 }

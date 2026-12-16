@@ -37,6 +37,20 @@ export const resetPasswordSchema = z.object({
   password: newPasswordSchema,
 });
 
+const currentPasswordSchema = z
+  .string()
+  .min(1, 'Enter your current password.')
+  .max(PASSWORD_MAX, 'Password is too long.');
+
+export const changePasswordSchema = z.object({
+  currentPassword: currentPasswordSchema,
+  password: newPasswordSchema,
+});
+
+export const deleteAccountSchema = z.object({ currentPassword: currentPasswordSchema });
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;

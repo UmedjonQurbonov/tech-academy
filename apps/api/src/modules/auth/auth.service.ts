@@ -1,6 +1,13 @@
-import type { LoginInput, RegisterInput, ResetPasswordInput, SessionUser } from '@wta/shared';
+import type {
+  ChangePasswordInput,
+  LoginInput,
+  RegisterInput,
+  ResetPasswordInput,
+  SessionUser,
+} from '@wta/shared';
 import { Prisma } from '../../generated/prisma/client.ts';
-import { AppError } from '../../lib/errors.ts';
+import { AppError, conflict, invalid } from '../../lib/errors.ts';
+import type { SendLater } from '../../lib/mail-sender.ts';
 import type { Mailer } from '../../lib/mailer.ts';
 import { createToken, hashToken } from '../../lib/tokens.ts';
 import { toSessionUser } from '../users/user.mapper.ts';
@@ -19,6 +26,7 @@ export interface NewSession {
 interface AuthServiceDeps {
   repository: AuthRepository;
   mailer: Mailer;
+  sendLater: SendLater;
   webOrigin: string;
   sessionTtlDays: number;
 }
@@ -26,6 +34,7 @@ interface AuthServiceDeps {
 export function createAuthService({
   repository,
   mailer,
+  sendLater,
   webOrigin,
   sessionTtlDays,
 }: AuthServiceDeps) {
@@ -34,6 +43,13 @@ export function createAuthService({
     const expiresAt = new Date(Date.now() + sessionTtlDays * DAY_MS);
     await repository.createSession({ tokenHash: hashToken(token), userId: user.id, expiresAt });
     return { user, token, expiresAt };
+  }
+
+  /** Asked again before anything that a borrowed, unlocked device should not be able to do. */
+  async function requirePassword(userId: string, password: string) {
+    if (!(await verifyPassword(await repository.findPasswordHash(userId), password))) {
+      throw invalid('currentPassword', 'This is not your current password.');
+    }
   }
 
   return {
@@ -70,6 +86,46 @@ export function createAuthService({
     async getSessionUser(token: string): Promise<SessionUser | undefined> {
       const session = await repository.findActiveSession(hashToken(token), new Date());
       return session ? toSessionUser(session.user) : undefined;
+    },
+
+    async changePassword(
+      user: SessionUser,
+      token: string,
+      { currentPassword, password }: ChangePasswordInput,
+    ): Promise<void> {
+      await requirePassword(user.id, currentPassword);
+      await repository.changePassword(user.id, await hashPassword(password), hashToken(token));
+      sendLater({ userId: user.id }, () => [
+        {
+          to: user.email,
+          subject: 'Your Women in Tech Academy password was changed',
+          text: [
+            'The password of your account was changed, and other devices were signed out.',
+            `If this was not you, choose a new password at once:\n${webOrigin}/forgot-password`,
+          ].join('\n\n'),
+        },
+      ]);
+    },
+
+    async deleteAccount(user: SessionUser, currentPassword: string): Promise<void> {
+      await requirePassword(user.id, currentPassword);
+      const result = await repository.deleteUser(user.id);
+      if (result === 'LAST_ADMIN') {
+        throw conflict('You are the only administrator. Give somebody else this role first.');
+      }
+      if (result === 'TEACHES') {
+        throw conflict(
+          'Courses are still in your name. Delete your drafts and ask an administrator to hand over the other courses.',
+        );
+      }
+      // Without the id: the log must not keep what was just deleted.
+      sendLater({ about: 'deleted account' }, () => [
+        {
+          to: user.email,
+          subject: 'Your Women in Tech Academy account is deleted',
+          text: 'Your account and everything that belonged to it are deleted, as you asked. We will not write to you again.',
+        },
+      ]);
     },
 
     async sendPasswordReset(email: string): Promise<void> {

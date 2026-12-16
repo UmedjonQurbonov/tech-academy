@@ -176,6 +176,13 @@ export function createCommunityRepository(db: Db) {
     removeComment: async (id: string, authorId: string) =>
       (await db.comment.deleteMany({ where: { id, authorId, ...visibleComment } })).count > 0,
 
+    /** Whom to tell about a new comment, and what it belongs to. */
+    findThread: (id: string) =>
+      db.post.findFirst({
+        where: { id, ...visiblePost },
+        select: { authorId: true, title: true, book: { select: { title: true } } },
+      }),
+
     /** The author and the text of something members can see. */
     async findContent(kind: ContentKind, id: string) {
       if (kind === 'posts') {

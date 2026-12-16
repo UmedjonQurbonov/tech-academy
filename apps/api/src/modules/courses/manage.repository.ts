@@ -127,6 +127,12 @@ export const createManageRepository = (db: Db) => ({
   findLesson: (courseId: string, id: string) =>
     db.lesson.findFirst({ where: { id, module: { courseId } }, omit: { position: true } }),
 
+  findTeacher: (email: string) =>
+    db.user.findFirst({
+      where: { email, status: 'ACTIVE', role: { in: ['TEACHER', 'ADMIN'] } },
+      select: { id: true },
+    }),
+
   careerPathExists: async (id: string) => (await db.careerPath.count({ where: { id } })) > 0,
 
   slugExists: async (slug: string) => (await db.course.count({ where: { slug } })) > 0,

@@ -8,8 +8,10 @@ import { Card } from '../../components/ui/card.tsx';
 import { TextLink } from '../../components/ui/text-link.tsx';
 import { api, isNotFound } from '../../lib/api.ts';
 import { plural } from '../../lib/format.ts';
+import { useSession } from '../auth/session.ts';
 import { useCareerPaths } from '../courses/queries.ts';
 import { CourseCohorts } from './course-cohorts.tsx';
+import { CourseTeacher } from './course-teacher.tsx';
 import { CourseForm } from './course-form.tsx';
 import { CourseStructure } from './course-structure.tsx';
 import { useCourseChange, useManagedCourse } from './queries.ts';
@@ -61,6 +63,7 @@ function CourseEditor({ course }: { course: ManagedCourse }) {
   const paths = useCareerPaths();
   const update = useCourseChange(course.id);
   const status = useCourseChange(course.id);
+  const isAdmin = useSession().data?.user?.role === 'ADMIN';
   const isPublished = course.status === 'PUBLISHED';
   return (
     <>
@@ -92,6 +95,7 @@ function CourseEditor({ course }: { course: ManagedCourse }) {
         <div className="min-w-0 space-y-12">
           <CourseStructure course={course} />
           <CourseCohorts courseId={course.id} />
+          {isAdmin && <CourseTeacher course={course} />}
         </div>
         <Card aria-labelledby="details-heading">
           <h2 id="details-heading" className="mb-6 text-h3">

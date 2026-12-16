@@ -137,6 +137,16 @@ export const router = createBrowserRouter([
                     'ProfilePage',
                   ),
                   page(
+                    'notifications',
+                    () => import('../features/notifications/notifications-page.tsx'),
+                    'NotificationsPage',
+                  ),
+                  page(
+                    'settings',
+                    () => import('../features/dashboard/settings-page.tsx'),
+                    'SettingsPage',
+                  ),
+                  page(
                     'assessment',
                     () => import('../features/assessment/history-page.tsx'),
                     'HistoryPage',
@@ -287,6 +297,11 @@ export const router = createBrowserRouter([
               {
                 element: <RequireAuth roles={['ADMIN']} />,
                 children: [
+                  page(
+                    'overview',
+                    () => import('../features/manage/overview-page.tsx'),
+                    'OverviewPage',
+                  ),
                   page('users', () => import('../features/manage/users-page.tsx'), 'UsersPage'),
                   page('events', () => import('../features/manage/events-page.tsx'), 'EventsPage'),
                   page(

@@ -49,6 +49,7 @@ model User {
   sentReports         Report[]             @relation("reporter")
   receivedReports     Report[]             @relation("author")
   decidedReports      Report[]             @relation("decidedBy")
+  notifications       Notification[]
 
   @@index([createdAt])
 }
@@ -383,6 +384,8 @@ model Event {
   capacity    Int?
   /// The book under discussion, for events of The Reading Room.
   bookId      String?     @db.Uuid
+  /// When people were reminded that it starts soon. Emptied when the start changes.
+  remindedAt  DateTime?   @db.Timestamptz(3)
   createdAt   DateTime    @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime    @updatedAt @db.Timestamptz(3)
 
@@ -743,6 +746,40 @@ model Like {
   @@unique([userId, commentId])
   @@index([postId])
   @@index([commentId])
+}
+
+enum NotificationType {
+  WORK_ACCEPTED
+  WORK_CHANGES_REQUESTED
+  COHORT_APPROVED
+  COHORT_DECLINED
+  COHORT_CHANGED
+  COHORT_CANCELLED
+  EVENT_SOON
+  EVENT_CHANGED
+  EVENT_CANCELLED
+  POST_COMMENTED
+  CONTENT_HIDDEN
+  CONTENT_RESTORED
+}
+
+/// Something that happened to a person. The site puts it into words, so that the words follow the
+/// language of the reader. Names of other people are never stored here.
+model Notification {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  /// What it is about: the title of a course, an event, a lesson or a post.
+  subject   String           @db.VarChar(120)
+  /// A page of the site.
+  link      String           @db.VarChar(200)
+  readAt    DateTime?        @db.Timestamptz(3)
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 enum ReportReason {

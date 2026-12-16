@@ -1,5 +1,7 @@
 import type { SessionResponse } from '@wta/shared';
 import {
+  changePasswordSchema,
+  deleteAccountSchema,
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
@@ -7,6 +9,8 @@ import {
 } from '@wta/shared';
 import type { Response } from 'express';
 import { Router } from 'express';
+import { unauthenticated } from '../../lib/errors.ts';
+import { currentUser, requireAuth } from '../../middleware/auth.ts';
 import { createRateLimit } from '../../middleware/rate-limit.ts';
 import type { AuthService, NewSession } from './auth.service.ts';
 import type { SessionCookie } from './session-cookie.ts';
@@ -24,6 +28,12 @@ export function createAuthRoutes(auth: AuthService, cookie: SessionCookie): Rout
   });
   const forgotIpLimit = createRateLimit({ windowMinutes: 60, limit: 20 });
   const forgotEmailLimit = createRateLimit({ windowMinutes: 60, limit: 4, perEmail: true });
+  const ownPasswordLimit = createRateLimit({
+    windowMinutes: 15,
+    limit: 8,
+    perUser: true,
+    onlyFailures: true,
+  });
   const resetLimit = createRateLimit({ windowMinutes: 60, limit: 20 });
 
   function sendSession(res: Response, status: number, session: NewSession) {
@@ -48,6 +58,20 @@ export function createAuthRoutes(auth: AuthService, cookie: SessionCookie): Rout
   router.post('/logout', async (req, res) => {
     const token = cookie.read(req);
     if (token) await auth.logout(token);
+    cookie.clear(res);
+    res.status(204).end();
+  });
+
+  router.post('/change-password', requireAuth, ownPasswordLimit, async (req, res) => {
+    const token = cookie.read(req);
+    if (!token) throw unauthenticated();
+    await auth.changePassword(currentUser(res), token, changePasswordSchema.parse(req.body));
+    res.status(204).end();
+  });
+
+  router.post('/delete-account', requireAuth, ownPasswordLimit, async (req, res) => {
+    const { currentPassword } = deleteAccountSchema.parse(req.body);
+    await auth.deleteAccount(currentUser(res), currentPassword);
     cookie.clear(res);
     res.status(204).end();
   });

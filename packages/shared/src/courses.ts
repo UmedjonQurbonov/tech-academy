@@ -64,6 +64,13 @@ export const courseInputSchema = z.object({
 export type CourseInput = z.infer<typeof courseInputSchema>;
 
 export const courseStatusSchema = z.object({ status: z.enum(['PUBLISHED', 'ARCHIVED']) });
+
+/** An administrator hands a course over to another teacher. */
+export const courseTeacherSchema = z.object({
+  email: z.string().trim().toLowerCase().min(1, 'Enter the email of the new teacher.').max(254),
+});
+export type CourseTeacherInput = z.infer<typeof courseTeacherSchema>;
+
 export const moduleInputSchema = z.object({ title: titleSchema });
 export const orderSchema = z.object({ ids: z.array(z.uuid()).min(1).max(200) });
 

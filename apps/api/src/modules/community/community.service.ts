@@ -14,6 +14,7 @@ import type {
 } from '@wta/shared';
 import { POST_TOPICS } from '@wta/shared';
 import { conflict, invalid, notFound } from '../../lib/errors.ts';
+import type { Notify } from '../notifications/notifications.service.ts';
 import type {
   AuthorRow,
   CommentRow,
@@ -56,7 +57,7 @@ const toComment = (
   isMine: author.id === viewerId,
 });
 
-export function createCommunityService(repository: CommunityRepository) {
+export function createCommunityService(repository: CommunityRepository, notify: Notify) {
   const toPosts = (
     [posts, total]: [PostRow[], number],
     { page, pageSize }: Range,
@@ -170,9 +171,18 @@ export function createCommunityService(repository: CommunityRepository) {
     },
 
     async createComment(userId: string, postId: string, input: CommentInput): Promise<Comment> {
-      await findContent('posts', postId);
+      const post = await repository.findThread(postId);
+      if (!post) throw notFound('Post');
       refuseRepeat(await repository.hasSameComment(userId, postId, input.body, recently()));
-      return toComment(await repository.createComment(userId, postId, input), userId);
+      const comment = await repository.createComment(userId, postId, input);
+      if (post.authorId !== userId) {
+        await notify([post.authorId], {
+          type: 'POST_COMMENTED',
+          subject: post.book?.title ?? post.title,
+          link: `/community/posts/${postId}`,
+        });
+      }
+      return toComment(comment, userId);
     },
 
     async removeComment(userId: string, commentId: string): Promise<void> {

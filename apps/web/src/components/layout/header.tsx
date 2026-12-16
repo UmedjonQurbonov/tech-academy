@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
 import { useLogout, useSession } from '../../features/auth/session.ts';
+import { NotificationBell } from '../../features/notifications/bell.tsx';
 import { text } from '../../i18n/index.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button, ButtonLink } from '../ui/button.tsx';
@@ -44,6 +45,7 @@ export function Header() {
     <header className="sticky top-0 z-40 print:hidden border-b border-line bg-cream">
       <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between gap-x-6 px-4 sm:px-6">
         <Wordmark />
+        {user && <NotificationBell className="ml-auto flex nav:hidden" />}
         <button
           type="button"
           className="flex size-11 cursor-pointer items-center justify-center rounded-control nav:hidden"
@@ -72,6 +74,7 @@ export function Header() {
           <div className="mt-4 flex w-full flex-col items-start gap-2 border-t border-line pt-6 nav:mt-0 nav:ml-auto nav:w-auto nav:flex-row nav:items-center nav:border-0 nav:pt-0">
             {user && (
               <>
+                <NotificationBell className="hidden nav:flex" />
                 <NavLink to="/dashboard" className={navLink}>
                   {text.nav.dashboard}
                 </NavLink>

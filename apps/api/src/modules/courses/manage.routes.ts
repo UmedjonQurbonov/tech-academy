@@ -1,6 +1,7 @@
 import {
   courseInputSchema,
   courseStatusSchema,
+  courseTeacherSchema,
   lessonInputSchema,
   managedCourseQuerySchema,
   moduleInputSchema,
@@ -42,6 +43,12 @@ export function createManageCourseRoutes(manage: ManageService): Router {
   router.post('/:id/status', async (req, res) => {
     const { status } = courseStatusSchema.parse(req.body);
     res.json(await manage.setStatus(currentUser(res), idParam(req.params.id, 'Course'), status));
+  });
+
+  router.post('/:id/teacher', requireRole('ADMIN'), async (req, res) => {
+    const { email } = courseTeacherSchema.parse(req.body);
+    const courseId = idParam(req.params.id, 'Course');
+    res.json(await manage.handOver(currentUser(res), courseId, email));
   });
 
   router.post('/:id/modules', async (req, res) => {
